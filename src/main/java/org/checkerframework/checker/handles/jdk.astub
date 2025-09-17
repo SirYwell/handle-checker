@@ -1,0 +1,5 @@
+package java.lang.invoke;
+import org.checkerframework.checker.handles.qual.*;
+class MethodHandles {
+    @HandleMethod(receiver = "MethodHandles") MethodHandle identity(Class<?> clazz);
+}
