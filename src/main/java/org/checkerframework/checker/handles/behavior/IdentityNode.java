@@ -15,7 +15,7 @@ public record IdentityNode(ClassNode classNode) implements BehaviorNode {
         List<ClassType> classTypes = classNode.types();
         for (int i = 0; i < classTypes.size(); i++) {
             final ClassType type = classTypes.get(i);
-            types[i] = "(" + type.fqName() + ")" + type.fqName();
+            types[i] = "(" + type.type() + ")" + type.type();
         }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Signature.class)
             .setValue("value", types)

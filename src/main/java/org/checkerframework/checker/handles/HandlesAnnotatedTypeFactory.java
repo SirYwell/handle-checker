@@ -5,7 +5,6 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import javax.lang.model.element.AnnotationMirror;
-import javax.lang.model.element.AnnotationValue;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.util.Elements;
 
@@ -13,14 +12,18 @@ import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
+import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
+import org.checkerframework.checker.handles.parser.SignatureParser;
+import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.HandleMethod;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.SignatureBottom;
 import org.checkerframework.checker.handles.qual.UnknownSignature;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
@@ -36,6 +39,7 @@ import org.checkerframework.javacutil.TreeUtils;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
+@SuppressWarnings("this-escape")
 public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     protected final AnnotationMirror HANDLES_TOP =
         AnnotationBuilder.fromClass(elements, UnknownSignature.class);
@@ -84,7 +88,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (b == null) {
                 return null;
             }
-            b.evaluate(new EvaluationContext(getProcessingEnv(), annotatedTypeMirror));
+            b.evaluate(new EvaluationContext(getProcessingEnv(), annotatedTypeMirror, getChecker(), node));
             return super.visitMethodInvocation(node, annotatedTypeMirror);
         }
 
@@ -95,18 +99,45 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final String identifier = mst.getIdentifier().toString();
             return switch (receiver) {
                 case "MethodHandles" -> handleMethodHandlesMethod(identifier, node);
+                case "MethodHandle" -> handleMethodHandleMethod(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
+            return switch (identifier) {
+                case "bindTo" ->
+                    new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
                 default -> null;
             };
         }
 
         private BehaviorNode handleMethodHandlesMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
-                case "identity" -> new IdentityNode(extractClassArgument(node.getArguments(), 0));
+                case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments(), 0));
                 default -> null;
             };
         }
 
-        private ClassNode extractClassArgument(final List<? extends ExpressionTree> arguments, final int index) {
+        private ClassType extractStaticType(final List<? extends ExpressionTree> arguments, int index) {
+            final ExpressionTree expressionTree = arguments.get(index);
+            final AnnotatedTypeMirror type = getAnnotatedType(expressionTree);
+            return new ClassType(type.getUnderlyingType());
+        }
+
+        private List<SignatureType> extractSignature(final ExpressionTree node) {
+            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final AnnotationMirror annotation = type.getAnnotation(Signature.class);
+            if (annotation == null) {
+                return List.of();
+            }
+            final EvaluationContext context = new EvaluationContext(getProcessingEnv(), type, getChecker(), node);
+            final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
+            return raw.stream().map(value -> SignatureParser.INSTANCE.parse(value, context)).toList();
+        }
+
+        private ClassNode extractClassArgument(final MethodInvocationTree node,
+                                               final List<? extends ExpressionTree> arguments, final int index) {
             final ExpressionTree expressionTree = arguments.get(index);
             final var classValATF = getTypeFactoryOfSubchecker(ClassValChecker.class);
             final AnnotatedTypeMirror type = classValATF.getAnnotatedType(expressionTree);
@@ -114,22 +145,22 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (annotation == null) {
                 return null;
             }
+            final EvaluationContext context = new EvaluationContext(getProcessingEnv(), type, getChecker(), node);
             final List<ClassType> classTypes =
                 getElementValueArray(annotation, classValValueMethod, String.class)
-                    .stream().map(ClassType::new)
+                    .stream()
+                    .map(r -> TypeParser.INSTANCE.parse(r, context))
                     .toList();
             return new ClassNode(classTypes);
+        }
+
+        private ExpressionTree receiver(MethodInvocationTree invocation) {
+            return ((MemberSelectTree) invocation.getMethodSelect()).getExpression();
         }
     }
 
     class SignatureQualifierHierarchy extends ElementQualifierHierarchy {
 
-        /**
-         * Creates a ElementQualifierHierarchy from the given classes.
-         *
-         * @param qualifierClasses classes of annotations that are the qualifiers for this hierarchy
-         * @param elements         element utils
-         */
         protected SignatureQualifierHierarchy(
             final Collection<Class<? extends Annotation>> qualifierClasses,
             final Elements elements) {

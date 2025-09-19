@@ -1,5 +1,7 @@
 package org.checkerframework.checker.handles.parser;
 
+import static java.lang.Character.isJavaIdentifierPart;
+
 public class Lexer {
     private int pos;
     private String value;
@@ -19,7 +21,7 @@ public class Lexer {
 
     public String ident() {
         int start = pos;
-        while (pos < value.length() && Character.isJavaIdentifierPart(value.charAt(pos)) || value.charAt(pos) == '.') {
+        while (pos < value.length() && (isJavaIdentifierPart(value.charAt(pos)) || value.charAt(pos) == '.')) {
             pos++;
         }
         return value.substring(start, pos);

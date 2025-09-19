@@ -1,6 +1,8 @@
 package org.checkerframework.checker.handles.parser;
 
-public sealed interface Parser<T> permits SignatureParser {
+import org.checkerframework.checker.handles.behavior.EvaluationContext;
 
-    T parse(String value);
+public sealed interface Parser<T> permits SignatureParser, TypeParser {
+
+    T parse(String value, EvaluationContext context);
 }

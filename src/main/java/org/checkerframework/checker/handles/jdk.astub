@@ -3,3 +3,7 @@ import org.checkerframework.checker.handles.qual.*;
 class MethodHandles {
     @HandleMethod(receiver = "MethodHandles") MethodHandle identity(Class<?> clazz);
 }
+
+class MethodHandle {
+    @HandleMethod(receiver = "MethodHandle") MethodHandle bindTo(Object obj);
+}
