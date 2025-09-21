@@ -1,15 +1,15 @@
 package org.checkerframework.checker.handles.parser;
 
+import java.util.Objects;
 import javax.lang.model.type.TypeMirror;
 
-import com.sun.source.tree.ExpressionTree;
 import com.sun.source.util.TreePath;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.dataflow.expression.ClassName;
 import org.checkerframework.dataflow.expression.JavaExpression;
 import org.checkerframework.framework.util.JavaExpressionParseUtil;
-import org.checkerframework.javacutil.ElementUtils;
+import org.checkerframework.javacutil.TreePathUtil;
 import org.checkerframework.javacutil.TreeUtils;
 
 public enum TypeParser implements Parser<ClassType> {
@@ -17,21 +17,20 @@ public enum TypeParser implements Parser<ClassType> {
 
     @Override
     public ClassType parse(final String value, final EvaluationContext context) {
-        final TreePath compilationUnit = context.checker().getPathToCompilationUnit();
-        final TreePath path = TreePath.getPath(compilationUnit, context.expressionTree());
-        return new ClassType(parseType(value, enclosingType(context.expressionTree()), path, compilationUnit, context));
+        final TreePath path = context.typeFactory().getPath(context.tree());
+        return new ClassType(parseType(value, path, context));
     }
 
-    private TypeMirror enclosingType(final ExpressionTree tree) {
-        return ElementUtils.enclosingTypeElement(TreeUtils.elementFromUse(tree)).asType();
+    private TypeMirror enclosingType(final TreePath path) {
+        return TreeUtils.elementFromDeclaration(Objects.requireNonNull(TreePathUtil.enclosingClass(path))).asType();
     }
 
-    private TypeMirror parseType(final String r, final TypeMirror enclosingType, final TreePath path,
-                                 final TreePath pathToCompilationUnit, final EvaluationContext context) {
+    private TypeMirror parseType(final String r, final TreePath path,
+                                 final EvaluationContext context) {
         try {
             final JavaExpression parse =
-                JavaExpressionParseUtil.parse(r + ".class", enclosingType, null, null, path,
-                    pathToCompilationUnit,
+                JavaExpressionParseUtil.parse(r + ".class", enclosingType(path), null, null, path,
+                    context.checker().getPathToCompilationUnit(),
                     context.processingEnv());
             if (!(parse instanceof ClassName cn)) {
                 throw new RuntimeException("Expected ClassName, got " + parse.getClass().getSimpleName());

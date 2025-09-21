@@ -2,11 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import java.util.List;
 
-import javax.lang.model.element.AnnotationMirror;
-
-import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.ClassType;
-import org.checkerframework.javacutil.AnnotationBuilder;
 
 public record IdentityNode(ClassNode classNode) implements BehaviorNode {
     @Override
@@ -17,9 +13,7 @@ public record IdentityNode(ClassNode classNode) implements BehaviorNode {
             final ClassType type = classTypes.get(i);
             types[i] = "(" + type.type() + ")" + type.type();
         }
-        final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Signature.class)
-            .setValue("value", types)
-            .build();
-        context.annotations().replaceAnnotation(type);
+        replaceSignature(context, types);
     }
+
 }

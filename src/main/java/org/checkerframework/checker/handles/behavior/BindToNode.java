@@ -22,10 +22,7 @@ public record BindToNode(List<SignatureType> signatures, ClassType staticBindToT
             context.annotations().replaceAnnotation(AnnotationBuilder.fromClass(context.processingEnv()
                 .getElementUtils(), UnknownSignature.class));
         } else {
-            final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Signature.class)
-                .setValue("value", list)
-                .build();
-            context.annotations().replaceAnnotation(type);
+            replaceSignature(context, list);
         }
     }
 

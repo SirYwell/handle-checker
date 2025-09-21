@@ -20,4 +20,13 @@ class BindToTest {
         // :: error: (assignment.type.incompatible)
         @Signature("()void") MethodHandle res = mh.bindTo(o);
     }
+    void bindToInteger3(@Signature("(Integer)void") MethodHandle mh, Object o) {
+        // cast to int ensures that o is an Integer
+        @Signature("()void") MethodHandle res = mh.bindTo((int) o);
+    }
+    void bindToInteger3(@Signature("(Integer)void") MethodHandle mh, String s) {
+        // guaranteed to fail at runtime
+        // :: error: (assignment.type.incompatible)
+        @Signature("()void") MethodHandle res = mh.bindTo(s);
+    }
 }
