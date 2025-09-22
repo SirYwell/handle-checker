@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles;
 
 import java.lang.annotation.Annotation;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -17,10 +18,12 @@ import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
+import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
+import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
@@ -30,12 +33,15 @@ import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.SignatureBottom;
 import org.checkerframework.checker.handles.qual.UnknownSignature;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.ClassValChecker;
 import org.checkerframework.common.reflection.qual.ClassVal;
+import org.checkerframework.common.value.ValueChecker;
+import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
 import org.checkerframework.framework.type.QualifierHierarchy;
@@ -59,6 +65,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement signatureValueMethod =
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement intValValueMethod =
+        TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
 
     public HandlesAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
@@ -138,7 +146,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             };
         }
 
-        private BehaviorNode handleMethodTypeMethod(final String identifier, final MethodInvocationTree node) {
+        private BehaviorNode<?> handleMethodTypeMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
                 case "methodType" -> {
                     final List<ClassNode> arguments = mapArguments(node);
@@ -147,12 +155,36 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     }
                     yield new MethodTypeNode(arguments);
                 }
-                case "changeReturnType" -> new ChangeReturnTypeNode(extractSignature(receiver(node)),
-                    extractClassArgument(node, node.getArguments().getFirst()));
                 case "appendParameterTypes" ->
                     new AppendParameterTypesNode(extractSignature(receiver(node)), mapArguments(node));
+                case "changeParameterType" ->
+                    new ChangeParameterTypeNode(
+                        extractSignature(receiver(node)),
+                        extractIntArgument(node.getArguments().getFirst()),
+                        extractClassArgument(node, node.getArguments().getLast())
+                    );
+                case "changeReturnType" -> new ChangeReturnTypeNode(extractSignature(receiver(node)),
+                    extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
+        }
+
+        private IntNode extractIntArgument(final ExpressionTree argument) {
+            final var factory = getTypeFactoryOfSubchecker(ValueChecker.class);
+            final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
+            final AnnotationMirror annotation = type.getAnnotation(IntVal.class);
+            if (annotation == null) {
+                return null;
+            }
+            final List<Long> intValues = getElementValueArray(annotation, intValValueMethod, Long.class);
+            final List<IntType> list = new ArrayList<>();
+            for (final Long intValue : intValues) {
+                if (intValue < Integer.MIN_VALUE || intValue > Integer.MAX_VALUE) {
+                    return null;
+                }
+                list.add(new IntType(intValue.intValue()));
+            }
+            return new IntNode(list);
         }
 
         private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {

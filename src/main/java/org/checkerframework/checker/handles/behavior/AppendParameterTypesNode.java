@@ -9,6 +9,8 @@ import javax.lang.model.type.TypeMirror;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
+import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
+
 public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNode> parameterTypes)
     implements BehaviorNode<SignatureType> {
     @Override
@@ -28,18 +30,6 @@ public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNo
             stream = stream.flatMap(signature -> appendParameterType(signature, parameterType));
         }
         return stream;
-    }
-
-    private boolean anyVoid(final List<ClassNode> classNodes, final EvaluationContext context) {
-        final TypeMirror voidType = context.processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
-        for (final ClassNode classNode : classNodes) {
-            for (final ClassType type : classNode.types()) {
-                if (type.type().equals(voidType)) {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     static Stream<SignatureType> appendParameterType(final SignatureType signature, final ClassNode parameterType) {

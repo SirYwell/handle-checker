@@ -11,6 +11,9 @@ import org.checkerframework.javacutil.AnnotationBuilder;
 public interface BehaviorNode<T extends Type> {
 
     default void replaceSignature(EvaluationContext context, String[] types) {
+        if (types.length == 0) {
+            return;
+        }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Signature.class)
             .setValue("value", types)
             .build();

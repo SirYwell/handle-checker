@@ -1,4 +1,4 @@
 package org.checkerframework.checker.handles.type;
 
-public sealed interface Type permits ClassType, SignatureType {
+public sealed interface Type permits ClassType, IntType, SignatureType {
 }
