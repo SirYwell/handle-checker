@@ -1,12 +1,18 @@
 package org.checkerframework.checker.handles.behavior;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.checkerframework.checker.handles.type.ClassType;
 
-public record ClassNode(List<ClassType> types) implements BehaviorNode {
+public record ClassNode(List<ClassType> types) implements BehaviorNode<ClassType> {
     @Override
-    public void evaluate(final EvaluationContext context) {
+    public void apply(final EvaluationContext context) {
 
+    }
+
+    @Override
+    public Stream<ClassType> evaluate(final EvaluationContext context) {
+        return types().stream();
     }
 }

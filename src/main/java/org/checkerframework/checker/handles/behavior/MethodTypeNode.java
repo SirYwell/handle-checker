@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
@@ -9,29 +10,20 @@ import javax.lang.model.type.TypeMirror;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record MethodTypeNode(List<ClassNode> arguments) implements BehaviorNode {
+public record MethodTypeNode(List<ClassNode> arguments) implements BehaviorNode<SignatureType> {
     @Override
-    public void evaluate(final EvaluationContext context) {
-        // TODO properly deal with multiple variants
-        final ClassNode retType = arguments().getFirst();
-        if (retType.types().size() != 1) {
-            return;
-        }
-        final ClassType first = retType.types().getFirst();
-        final List<ClassNode> tail = arguments().subList(1, arguments().size());
-        List<ClassType> params = new ArrayList<>(tail.size());
+    public void apply(final EvaluationContext context) {
+        replaceSignature(context, evaluate(context));
+    }
+
+    @Override
+    public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final TypeMirror voidType = context.processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
-        for (ClassNode classNode : tail) {
-            if (classNode.types().size() != 1) {
-                return;
-            }
-            if (classNode.types().getFirst().type().equals(voidType)) {
-                context.checker().reportError(context.tree(), "methodtype.parameter.void");
-                return;
-            }
-            params.add(classNode.types().getFirst());
-        }
-        final String arg = new SignatureType(params, first).toString();
-        replaceSignature(context, new String[] {arg});
+        final SignatureType baseSignature = new SignatureType(List.of(), new ClassType(voidType));
+        final ClassNode retType = arguments().getFirst();
+        final Stream<SignatureType> stream =
+            new ChangeReturnTypeNode(new SignatureNode(List.of(baseSignature)), retType).evaluate(context);
+        final List<ClassNode> tail = arguments().subList(1, arguments().size());
+        return new AppendParameterTypesNode(new SignatureNode(stream.toList()), tail).evaluate(context);
     }
 }

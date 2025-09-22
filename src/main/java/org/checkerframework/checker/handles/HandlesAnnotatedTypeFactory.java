@@ -117,15 +117,15 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 return null;
             }
             String receiver = AnnotationUtils.getElementValue(annotation, receiverMethod, String.class);
-            final BehaviorNode b = handleMethodCall(receiver, node);
+            final BehaviorNode<?> b = handleMethodCall(receiver, node);
             if (b == null) {
                 return null;
             }
-            b.evaluate(new EvaluationContext(HandlesAnnotatedTypeFactory.this, annotatedTypeMirror, node));
+            b.apply(new EvaluationContext(HandlesAnnotatedTypeFactory.this, annotatedTypeMirror, node));
             return super.visitMethodInvocation(node, annotatedTypeMirror);
         }
 
-        private BehaviorNode handleMethodCall(final String receiver, final MethodInvocationTree node) {
+        private BehaviorNode<?> handleMethodCall(final String receiver, final MethodInvocationTree node) {
             if (!(node.getMethodSelect() instanceof MemberSelectTree mst)) {
                 return null;
             }
@@ -155,7 +155,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             };
         }
 
-        private BehaviorNode handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
+        private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
                 case "bindTo" ->
                     new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
@@ -163,7 +163,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             };
         }
 
-        private BehaviorNode handleMethodHandlesMethod(final String identifier, final MethodInvocationTree node) {
+        private BehaviorNode<?> handleMethodHandlesMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;

@@ -10,19 +10,24 @@ import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNode> parameterTypes)
-    implements BehaviorNode {
+    implements BehaviorNode<SignatureType> {
     @Override
-    public void evaluate(final EvaluationContext context) {
+    public void apply(final EvaluationContext context) {
+        final String[] array = evaluate(context).map(SignatureType::toString).toArray(String[]::new);
+        replaceSignature(context, array);
+    }
+
+    @Override
+    public Stream<SignatureType> evaluate(final EvaluationContext context) {
         if (anyVoid(parameterTypes(), context)) {
             context.checker().reportError(context.tree(), "methodtype.parameter.void");
-            return;
+            return Stream.empty();
         }
         Stream<SignatureType> stream = signatureNode().signatures().stream();
         for (final ClassNode parameterType : parameterTypes()) {
             stream = stream.flatMap(signature -> appendParameterType(signature, parameterType));
         }
-        final String[] array = stream.map(SignatureType::toString).toArray(String[]::new);
-        replaceSignature(context, array);
+        return stream;
     }
 
     private boolean anyVoid(final List<ClassNode> classNodes, final EvaluationContext context) {
