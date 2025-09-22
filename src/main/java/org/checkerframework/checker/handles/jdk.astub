@@ -13,4 +13,5 @@ class MethodType {
     @HandleMethod(receiver = "MethodType") static MethodType methodType(Class<?> rt, Class<?> p0);
     @HandleMethod(receiver = "MethodType") static MethodType methodType(Class<?> rt, Class<?>[] classes);
     @HandleMethod(receiver = "MethodType") static MethodType methodType(Class<?> rt);
+    @HandleMethod(receiver = "MethodType") MethodType changeReturnType(Class<?> rt);
 }

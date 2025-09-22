@@ -5,24 +5,18 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import javax.lang.model.element.AnnotationMirror;
-import javax.lang.model.element.Element;
 import javax.lang.model.element.ExecutableElement;
-import javax.lang.model.type.PrimitiveType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Elements;
-import javax.lang.model.util.Types;
 
-import com.sun.source.tree.AnnotatedTypeTree;
-import com.sun.source.tree.AnnotationTree;
-import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
-import com.sun.source.tree.VariableTree;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
+import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
@@ -40,7 +34,6 @@ import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.ClassValChecker;
 import org.checkerframework.common.reflection.qual.ClassVal;
-import org.checkerframework.framework.type.AnnotatedTypeFactory;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
 import org.checkerframework.framework.type.QualifierHierarchy;
@@ -152,6 +145,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     }
                     yield new MethodTypeNode(arguments);
                 }
+                case "changeReturnType" -> new ChangeReturnTypeNode(extractSignature(receiver(node)),
+                    extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
         }
@@ -199,7 +194,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     && mst.getExpression() instanceof PrimitiveTypeTree ptt
                     && ptt.getPrimitiveTypeKind() == TypeKind.VOID
                 ) {
-                    return new ClassNode(List.of(new ClassType(getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
+                    return new ClassNode(
+                        List.of(new ClassType(getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
                 }
                 return null;
             }
