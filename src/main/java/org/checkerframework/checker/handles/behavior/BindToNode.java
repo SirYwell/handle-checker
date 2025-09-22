@@ -3,22 +3,20 @@ package org.checkerframework.checker.handles.behavior;
 import java.util.List;
 import java.util.stream.Stream;
 
-import javax.lang.model.element.AnnotationMirror;
-
-import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.UnknownSignature;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.TypesUtils;
 
-public record BindToNode(List<SignatureType> signatures, ClassType staticBindToType) implements BehaviorNode {
+public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType) implements BehaviorNode {
     @Override
     public void evaluate(final EvaluationContext context) {
-        final String[] list = signatures().stream().flatMap(signature -> bindTo(signature, context))
+        final String[] list = signatureNode().signatures().stream()
+            .flatMap(signature -> bindTo(signature, context))
             .map(SignatureType::toString)
             .toArray(String[]::new);
-        if (list.length != signatures().size()) {
+        if (list.length != signatureNode().signatures().size()) {
             context.annotations().replaceAnnotation(AnnotationBuilder.fromClass(context.processingEnv()
                 .getElementUtils(), UnknownSignature.class));
         } else {

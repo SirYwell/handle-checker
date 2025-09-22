@@ -14,6 +14,7 @@ import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
+import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
@@ -21,6 +22,7 @@ import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
+import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.HandleMethod;
@@ -147,6 +149,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 }
                 case "changeReturnType" -> new ChangeReturnTypeNode(extractSignature(receiver(node)),
                     extractClassArgument(node, node.getArguments().getFirst()));
+                case "appendParameterTypes" ->
+                    new AppendParameterTypesNode(extractSignature(receiver(node)), mapArguments(node));
                 default -> null;
             };
         }
@@ -172,15 +176,18 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             return new ClassType(type.getUnderlyingType());
         }
 
-        private List<SignatureType> extractSignature(final ExpressionTree node) {
+        private SignatureNode extractSignature(final ExpressionTree node) {
             final AnnotatedTypeMirror type = getAnnotatedType(node);
             final AnnotationMirror annotation = type.getAnnotation(Signature.class);
             if (annotation == null) {
-                return List.of();
+                return new SignatureNode(List.of());
             }
             final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
             final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
-            return raw.stream().map(value -> SignatureParser.INSTANCE.parse(value, context)).toList();
+            final List<SignatureType> normalized = raw.stream()
+                .map(value -> SignatureParser.INSTANCE.parse(value, context))
+                .toList();
+            return new SignatureNode(normalized);
         }
 
         private ClassNode extractClassArgument(final MethodInvocationTree node,

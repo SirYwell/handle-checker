@@ -1,5 +1,6 @@
 package org.checkerframework.checker.handles.type;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.lang.model.type.TypeMirror;
@@ -7,6 +8,12 @@ import javax.lang.model.type.TypeMirror;
 public record SignatureType(List<ClassType> parameterTypes, ClassType returnType) implements Type {
     public SignatureType {
         parameterTypes = List.copyOf(parameterTypes);
+    }
+
+    public SignatureType appendParameterType(ClassType parameterType) {
+        final List<ClassType> newParameterTypes = new ArrayList<>(parameterTypes);
+        newParameterTypes.add(parameterType);
+        return new SignatureType(newParameterTypes, returnType);
     }
 
     @Override
