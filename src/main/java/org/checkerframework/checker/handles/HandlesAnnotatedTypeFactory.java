@@ -21,6 +21,7 @@ import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
+import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
@@ -157,14 +158,18 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 }
                 case "appendParameterTypes" ->
                     new AppendParameterTypesNode(extractSignature(receiver(node)), mapArguments(node));
-                case "changeParameterType" ->
-                    new ChangeParameterTypeNode(
-                        extractSignature(receiver(node)),
-                        extractIntArgument(node.getArguments().getFirst()),
-                        extractClassArgument(node, node.getArguments().getLast())
-                    );
+                case "changeParameterType" -> new ChangeParameterTypeNode(
+                    extractSignature(receiver(node)),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    extractClassArgument(node, node.getArguments().getLast())
+                );
                 case "changeReturnType" -> new ChangeReturnTypeNode(extractSignature(receiver(node)),
                     extractClassArgument(node, node.getArguments().getFirst()));
+                case "dropParameterTypes" -> new DropParameterTypesNode(
+                    extractSignature(receiver(node)),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    extractIntArgument(node.getArguments().getLast())
+                );
                 default -> null;
             };
         }
