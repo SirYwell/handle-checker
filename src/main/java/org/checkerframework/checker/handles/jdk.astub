@@ -17,4 +17,5 @@ class MethodType {
     @HandleMethod(receiver = "MethodType") MethodType changeParameterType(int pos, Class<?> nweType);
     @HandleMethod(receiver = "MethodType") MethodType changeReturnType(Class<?> rt);
     @HandleMethod(receiver = "MethodType") MethodType dropParameterTypes(int start, int end);
+    @HandleMethod(receiver = "MethodType") MethodType erase();
 }
