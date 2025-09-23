@@ -19,4 +19,5 @@ class MethodType {
     @HandleMethod(receiver = "MethodType") MethodType dropParameterTypes(int start, int end);
     @HandleMethod(receiver = "MethodType") MethodType erase();
     @HandleMethod(receiver = "MethodType") MethodType generic();
+    @HandleMethod(receiver = "MethodType") MethodType wrap();
 }

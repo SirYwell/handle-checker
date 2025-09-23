@@ -29,6 +29,7 @@ import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
+import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.HandleMethod;
@@ -174,6 +175,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 );
                 case "erase" -> new EraseNode(extractSignature(receiver(node)));
                 case "generic" -> new GenericNode(extractSignature(receiver(node)));
+                case "wrap" -> new WrapNode(extractSignature(receiver(node)));
                 default -> null;
             };
         }
