@@ -3,7 +3,7 @@ import org.checkerframework.checker.handles.qual.*;
 import java.lang.invoke.*;
 
 class InvokeExactTest {
-    void invokeExactTest(
+    void testInvokeExact(
         @Signature("(Object)void") MethodHandle mh00,
         @Signature("(int)int") MethodHandle mh01,
         @Signature("()double") MethodHandle mh02

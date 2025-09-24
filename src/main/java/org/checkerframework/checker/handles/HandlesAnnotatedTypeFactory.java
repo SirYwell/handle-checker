@@ -34,6 +34,7 @@ import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
+import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
@@ -238,6 +239,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "bindTo" ->
                     new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
                 case "invokeExact" -> new InvokeExactNode(extractSignature(receiver(node)), staticArgumentTypes(node), staticReturnType(node));
+                case "type" -> new TypeNode(extractSignature(receiver(node)));
                 default -> null;
             };
         }
