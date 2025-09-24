@@ -17,7 +17,7 @@ class BindToTest {
     }
     void bindToInteger2(@Signature("(Integer)void") MethodHandle mh, Object o) {
         // cannot guarantee that o is an Integer
-        // :: error: (assignment.type.incompatible)
+        // :: error: (assignment)
         @Signature("()void") MethodHandle res = mh.bindTo(o);
     }
     void bindToInteger3(@Signature("(Integer)void") MethodHandle mh, Object o) {
@@ -26,7 +26,7 @@ class BindToTest {
     }
     void bindToInteger3(@Signature("(Integer)void") MethodHandle mh, String s) {
         // guaranteed to fail at runtime
-        // :: error: (assignment.type.incompatible)
+        // :: error: (assignment)
         @Signature("()void") MethodHandle res = mh.bindTo(s);
     }
 }

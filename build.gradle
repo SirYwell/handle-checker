@@ -15,7 +15,7 @@ configurations {
 }
 
 ext.versions = [
-        eisopVersion: '3.49.1-eisop1',
+        checkerFramework: "3.51.0",
 ]
 
 def checkerframework_local = false  // Set this variable to [true] while using local version of checker framework.
@@ -27,15 +27,15 @@ dependencies {
         implementation files('${CHECKERFRAMEWORK}/checker/dist/checker.jar')
     }
     else {
-        implementation "io.github.eisop:checker:${versions.eisopVersion}"
-        implementation "io.github.eisop:checker-qual:${versions.eisopVersion}"
+        implementation "org.checkerframework:checker:${versions.checkerFramework}"
+        implementation "org.checkerframework:checker-qual:${versions.checkerFramework}"
     }
 
     compileOnly "com.google.errorprone:javac:9+181-r4173-1"
 
     // Testing
     testImplementation 'junit:junit:4.13.2'
-    testImplementation "io.github.eisop:framework-test:${versions.eisopVersion}"
+    testImplementation "org.checkerframework:framework-test:${versions.checkerFramework}"
 
     errorproneJavac "com.google.errorprone:javac:9+181-r4173-1"
 }
@@ -65,7 +65,6 @@ test {
         jvmArgs "-Xbootclasspath/p:${configurations.errorproneJavac.asPath}"
     } else {
         // A list of add-export and add-open arguments to be used when running the Checker Framework.
-        // Keep this list in sync with the list in the Checker Framework manual.
         var compilerArgsForRunningCF = [
                 // These are required in Java 16+ because the --illegal-access option is set to deny
                 // by default.  None of these packages are accessed via reflection, so the module
@@ -78,9 +77,11 @@ test {
                 "--add-exports", "jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED",
                 "--add-exports", "jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
                 "--add-exports", "jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+                "--add-exports", "jdk.compiler/com.sun.tools.javac.parser=ALL-UNNAMED",
                 // Required because the Checker Framework reflectively accesses private members in com.sun.tools.javac.comp.
                 "--add-opens", "jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
         ]
+        // Keep this list in sync with the list in the Checker Framework manual.
         jvmArgs += compilerArgsForRunningCF
     }
     testLogging {

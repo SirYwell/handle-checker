@@ -8,7 +8,8 @@ import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.dataflow.expression.ClassName;
 import org.checkerframework.dataflow.expression.JavaExpression;
-import org.checkerframework.framework.util.JavaExpressionParseUtil;
+import org.checkerframework.dataflow.expression.JavaExpressionParseException;
+import org.checkerframework.dataflow.expression.JavaExpressionParseUtil;
 import org.checkerframework.javacutil.TreePathUtil;
 import org.checkerframework.javacutil.TreeUtils;
 
@@ -36,7 +37,7 @@ public enum TypeParser implements Parser<ClassType> {
                 throw new RuntimeException("Expected ClassName, got " + parse.getClass().getSimpleName());
             }
             return cn.getType();
-        } catch (JavaExpressionParseUtil.JavaExpressionParseException e) {
+        } catch (JavaExpressionParseException e) {
             throw new RuntimeException(e);
         }
     }
