@@ -11,18 +11,25 @@ public class Lexer {
         this.value = value;
     }
 
-    public void expect(char c) {
+    public void expect(char c, char... alternatives) {
         if (pos < value.length() && value.charAt(pos) == c) {
             pos++;
             return;
         }
-        throw new IllegalArgumentException("Expected '" + c + "' at position " + pos + " in '" + value + "'");
+        StringBuilder expected = new StringBuilder("'" + c + "'");
+        for (char alt : alternatives) {
+            expected.append(" or '").append(alt).append("'");
+        }
+        throw new IllegalArgumentException("Expected " + expected + " at position " + pos + " in '" + value + "'");
     }
 
-    public String ident() {
+    public String classReferenceLike() {
         int start = pos;
         while (pos < value.length() && (isJavaIdentifierPart(value.charAt(pos)) || value.charAt(pos) == '.')) {
             pos++;
+        }
+        while (pos + 2 < value.length() && value.charAt(pos) == '[' && value.charAt(pos + 1) == ']') {
+            pos += 2;
         }
         return value.substring(start, pos);
     }

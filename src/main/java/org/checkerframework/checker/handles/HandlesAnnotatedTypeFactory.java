@@ -18,12 +18,14 @@ import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
+import org.checkerframework.checker.handles.behavior.BooleanNode;
 import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
@@ -37,6 +39,7 @@ import org.checkerframework.checker.handles.qual.HandleMethod;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.SignatureBottom;
 import org.checkerframework.checker.handles.qual.UnknownSignature;
+import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
@@ -46,6 +49,7 @@ import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.ClassValChecker;
 import org.checkerframework.common.reflection.qual.ClassVal;
 import org.checkerframework.common.value.ValueChecker;
+import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
@@ -72,6 +76,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
         TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement boolValValueMethod =
+        TreeUtils.getMethod(BoolVal.class, "value", 0, getProcessingEnv());
 
     public HandlesAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
@@ -176,10 +182,34 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 );
                 case "erase" -> new EraseNode(extractSignature(receiver(node)));
                 case "generic" -> new GenericNode(extractSignature(receiver(node)));
+                case "genericMethodType" -> {
+                    BooleanNode finalArray;
+                    if (node.getArguments().size() == 1) {
+                        finalArray = new BooleanNode(List.of(BooleanType.FALSE));
+                    } else {
+                        finalArray = extractBooleanArgument(node.getArguments().getLast());
+                    }
+                    yield new GenericMethodTypeNode(extractIntArgument(node.getArguments().getFirst()), finalArray);
+                }
                 case "unwrap" -> new UnwrapNode(extractSignature(receiver(node)));
                 case "wrap" -> new WrapNode(extractSignature(receiver(node)));
                 default -> null;
             };
+        }
+
+        private BooleanNode extractBooleanArgument(final ExpressionTree argument) {
+            final var factory = getTypeFactoryOfSubchecker(ValueChecker.class);
+            final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
+            final AnnotationMirror annotation = type.getAnnotation(BoolVal.class);
+            if (annotation == null) {
+                return null;
+            }
+            final List<Boolean> boolValues = getElementValueArray(annotation, boolValValueMethod, Boolean.class);
+            final List<BooleanType> list = new ArrayList<>();
+            for (final Boolean boolValue : boolValues) {
+                list.add(boolValue ? BooleanType.TRUE : BooleanType.FALSE);
+            }
+            return new BooleanNode(list);
         }
 
         private IntNode extractIntArgument(final ExpressionTree argument) {
