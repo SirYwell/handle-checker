@@ -18,6 +18,7 @@ import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
+import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
@@ -72,17 +73,17 @@ import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArra
 @SuppressWarnings("this-escape")
 public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     protected final AnnotationMirror HANDLES_TOP =
-            AnnotationBuilder.fromClass(elements, UnknownSignature.class);
+        AnnotationBuilder.fromClass(elements, UnknownSignature.class);
     private final ExecutableElement receiverMethod =
-            TreeUtils.getMethod(HandleMethod.class, "receiver", 0, getProcessingEnv());
+        TreeUtils.getMethod(HandleMethod.class, "receiver", 0, getProcessingEnv());
     private final ExecutableElement classValValueMethod =
-            TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
+        TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement signatureValueMethod =
-            TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
+        TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
-            TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
+        TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement boolValValueMethod =
-            TreeUtils.getMethod(BoolVal.class, "value", 0, getProcessingEnv());
+        TreeUtils.getMethod(BoolVal.class, "value", 0, getProcessingEnv());
 
     public HandlesAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
@@ -101,12 +102,12 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final List<String> signatures = getElementValueArray(annotation, signatureValueMethod, String.class);
             final EvaluationContext context = new EvaluationContext(this, type, tree);
             final List<String> list = signatures.stream()
-                    .map(s -> SignatureParser.INSTANCE.parse(s, context))
-                    .map(SignatureType::toString)
-                    .toList();
+                .map(s -> SignatureParser.INSTANCE.parse(s, context))
+                .map(SignatureType::toString)
+                .toList();
             final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), Signature.class)
-                    .setValue("value", list)
-                    .build();
+                .setValue("value", list)
+                .build();
             type.replaceAnnotation(replacement);
         }
         super.addComputedTypeAnnotations(tree, type, useFlow);
@@ -136,7 +137,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         @Override
         public Void visitMethodInvocation(final MethodInvocationTree node,
                                           final AnnotatedTypeMirror annotatedTypeMirror) {
-            final BehaviorNode<?> b = handleMethodCall(TreeUtils.elementFromUse(node).getEnclosingElement().toString(), node);
+            final BehaviorNode<?> b =
+                handleMethodCall(TreeUtils.elementFromUse(node).getEnclosingElement().toString(), node);
             if (b == null) {
                 return null;
             }
@@ -167,18 +169,18 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     yield new MethodTypeNode(arguments);
                 }
                 case "appendParameterTypes" ->
-                        new AppendParameterTypesNode(extractSignature(receiver(node)), mapArguments(node));
+                    new AppendParameterTypesNode(extractSignature(receiver(node)), mapArguments(node));
                 case "changeParameterType" -> new ChangeParameterTypeNode(
-                        extractSignature(receiver(node)),
-                        extractIntArgument(node.getArguments().getFirst()),
-                        extractClassArgument(node, node.getArguments().getLast())
+                    extractSignature(receiver(node)),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    extractClassArgument(node, node.getArguments().getLast())
                 );
                 case "changeReturnType" -> new ChangeReturnTypeNode(extractSignature(receiver(node)),
-                        extractClassArgument(node, node.getArguments().getFirst()));
+                    extractClassArgument(node, node.getArguments().getFirst()));
                 case "dropParameterTypes" -> new DropParameterTypesNode(
-                        extractSignature(receiver(node)),
-                        extractIntArgument(node.getArguments().getFirst()),
-                        extractIntArgument(node.getArguments().getLast())
+                    extractSignature(receiver(node)),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    extractIntArgument(node.getArguments().getLast())
                 );
                 case "erase" -> new EraseNode(extractSignature(receiver(node)));
                 case "generic" -> new GenericNode(extractSignature(receiver(node)));
@@ -192,9 +194,9 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     yield new GenericMethodTypeNode(extractIntArgument(node.getArguments().getFirst()), finalArray);
                 }
                 case "insertParameterTypes" -> new InsertParameterTypesNode(
-                        extractSignature(receiver(node)),
-                        extractIntArgument(node.getArguments().getFirst()),
-                        mapArguments(node, node.getArguments().stream().skip(1))
+                    extractSignature(receiver(node)),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    mapArguments(node, node.getArguments().stream().skip(1))
                 );
                 case "unwrap" -> new UnwrapNode(extractSignature(receiver(node)));
                 case "wrap" -> new WrapNode(extractSignature(receiver(node)));
@@ -238,9 +240,9 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
                 case "bindTo" ->
-                        new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
-                case "invokeExact" ->
-                        new InvokeExactNode(extractSignature(receiver(node)), staticArgumentTypes(node), staticReturnType(node));
+                    new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
+                case "invokeExact" -> new InvokeExactNode(extractSignature(receiver(node)), staticArgumentTypes(node),
+                    staticReturnType(node));
                 case "type" -> new TypeNode(extractSignature(receiver(node)));
                 default -> null;
             };
@@ -253,7 +255,9 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private BehaviorNode<?> handleMethodHandlesMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
                 case "arrayConstructor" ->
-                        new ArrayConstructorNode(extractClassArgument(node, node.getArguments().getFirst()));
+                    new ArrayConstructorNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "arrayElementGetter" ->
+                    new ArrayElementGetterNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
@@ -274,8 +278,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
             final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
             final List<SignatureType> normalized = raw.stream()
-                    .map(value -> SignatureParser.INSTANCE.parse(value, context))
-                    .toList();
+                .map(value -> SignatureParser.INSTANCE.parse(value, context))
+                .toList();
             return new SignatureNode(normalized);
         }
 
@@ -287,28 +291,28 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (annotation == null) {
                 // TODO properly deal with void types
                 if (expressionTree instanceof MemberSelectTree mst
-                        && mst.getExpression() instanceof PrimitiveTypeTree ptt
-                        && ptt.getPrimitiveTypeKind() == TypeKind.VOID
+                    && mst.getExpression() instanceof PrimitiveTypeTree ptt
+                    && ptt.getPrimitiveTypeKind() == TypeKind.VOID
                 ) {
                     return new ClassNode(
-                            List.of(new ClassType(getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
+                        List.of(new ClassType(getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
                 }
                 return null;
             }
             final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
             final List<ClassType> classTypes =
-                    getElementValueArray(annotation, classValValueMethod, String.class)
-                            .stream()
-                            .map(r -> TypeParser.INSTANCE.parse(r, context))
-                            .toList();
+                getElementValueArray(annotation, classValValueMethod, String.class)
+                    .stream()
+                    .map(r -> TypeParser.INSTANCE.parse(r, context))
+                    .toList();
             return new ClassNode(classTypes);
         }
 
         private List<ClassType> staticArgumentTypes(final MethodInvocationTree node) {
             return node.getArguments().stream()
-                    .map(TreeUtils::typeOf)
-                    .map(ClassType::new)
-                    .toList();
+                .map(TreeUtils::typeOf)
+                .map(ClassType::new)
+                .toList();
         }
 
         private List<ClassNode> mapArguments(final MethodInvocationTree node) {
@@ -319,8 +323,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private List<ClassNode> mapArguments(final MethodInvocationTree node,
                                              final Stream<? extends ExpressionTree> stream) {
             return stream
-                    .map(e -> extractClassArgument(node, e))
-                    .toList();
+                .map(e -> extractClassArgument(node, e))
+                .toList();
         }
 
         private ExpressionTree receiver(MethodInvocationTree invocation) {
@@ -339,8 +343,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     class SignatureQualifierHierarchy extends ElementQualifierHierarchy {
 
         protected SignatureQualifierHierarchy(
-                final Collection<Class<? extends Annotation>> qualifierClasses,
-                final Elements elements) {
+            final Collection<Class<? extends Annotation>> qualifierClasses,
+            final Elements elements) {
             super(qualifierClasses, elements, HandlesAnnotatedTypeFactory.this);
         }
 
@@ -348,12 +352,12 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         protected boolean isSubtypeQualifiers(final AnnotationMirror subQualifier,
                                               final AnnotationMirror superQualifier) {
             if (AnnotationUtils.areSame(subQualifier, superQualifier)
-                    || areSameByClass(superQualifier, UnknownSignature.class)
-                    || areSameByClass(subQualifier, SignatureBottom.class)) {
+                || areSameByClass(superQualifier, UnknownSignature.class)
+                || areSameByClass(subQualifier, SignatureBottom.class)) {
                 return true;
             }
             if (areSameByClass(subQualifier, UnknownSignature.class)
-                    || areSameByClass(superQualifier, SignatureBottom.class)) {
+                || areSameByClass(superQualifier, SignatureBottom.class)) {
                 return false;
             }
 
