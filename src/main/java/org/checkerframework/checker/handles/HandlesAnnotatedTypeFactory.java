@@ -19,6 +19,7 @@ import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
+import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
@@ -258,6 +259,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     new ArrayConstructorNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "arrayElementGetter" ->
                     new ArrayElementGetterNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "arrayElementSetter" ->
+                    new ArrayElementSetterNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
