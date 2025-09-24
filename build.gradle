@@ -50,7 +50,7 @@ tasks.withType(JavaCompile).all {
 publishing {
     publications {
         maven(MavenPublication) {
-            groupId = 'io.github.eisop'
+            groupId = 'de.sirywell'
             artifactId = 'handles-checker'
             version = '0.1-SNAPSHOT'
 
