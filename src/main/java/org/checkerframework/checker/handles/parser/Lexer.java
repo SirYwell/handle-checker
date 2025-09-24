@@ -28,7 +28,7 @@ public class Lexer {
         while (pos < value.length() && (isJavaIdentifierPart(value.charAt(pos)) || value.charAt(pos) == '.')) {
             pos++;
         }
-        while (pos + 2 < value.length() && value.charAt(pos) == '[' && value.charAt(pos + 1) == ']') {
+        while (pos + 1 < value.length() && value.charAt(pos) == '[' && value.charAt(pos + 1) == ']') {
             pos += 2;
         }
         return value.substring(start, pos);
