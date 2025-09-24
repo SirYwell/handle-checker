@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.type.TypeKind;
@@ -28,6 +29,7 @@ import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
+import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
@@ -43,6 +45,7 @@ import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
@@ -191,6 +194,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     }
                     yield new GenericMethodTypeNode(extractIntArgument(node.getArguments().getFirst()), finalArray);
                 }
+                case "insertParameterTypes" -> new InsertParameterTypesNode(
+                    extractSignature(receiver(node)),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    mapArguments(node, node.getArguments().stream().skip(1))
+                );
                 case "unwrap" -> new UnwrapNode(extractSignature(receiver(node)));
                 case "wrap" -> new WrapNode(extractSignature(receiver(node)));
                 default -> null;
@@ -291,7 +299,13 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         }
 
         private List<ClassNode> mapArguments(final MethodInvocationTree node) {
-            return node.getArguments().stream()
+            final Stream<? extends ExpressionTree> stream = node.getArguments().stream();
+            return mapArguments(node, stream);
+        }
+
+        private List<ClassNode> mapArguments(final MethodInvocationTree node,
+                                             final Stream<? extends ExpressionTree> stream) {
+            return stream
                 .map(e -> extractClassArgument(node, e))
                 .toList();
         }

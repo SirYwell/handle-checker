@@ -21,6 +21,7 @@ class MethodType {
     @HandleMethod(receiver = "MethodType") MethodType generic();
     @HandleMethod(receiver = "MethodType") static MethodType genericMethodType(int paramCount);
     @HandleMethod(receiver = "MethodType") static MethodType genericMethodType(int paramCount, boolean trailingArray);
+    @HandleMethod(receiver = "MethodType") MethodType insertParameterTypes(int pos, Class<?>... toInsert);
     @HandleMethod(receiver = "MethodType") MethodType unwrap();
     @HandleMethod(receiver = "MethodType") MethodType wrap();
 }
