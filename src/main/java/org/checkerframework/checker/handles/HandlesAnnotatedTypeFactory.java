@@ -24,6 +24,7 @@ import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
+import org.checkerframework.checker.handles.behavior.CatchExceptionNode;
 import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
@@ -263,6 +264,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "arrayElementSetter" ->
                     new ArrayElementSetterNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "arrayLength" -> new ArrayLengthNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "catchException" -> new CatchExceptionNode(
+                    extractSignature(node.getArguments().getFirst()),
+                    extractClassArgument(node, node.getArguments().get(1)),
+                    extractSignature(node.getArguments().getLast())
+                );
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
