@@ -29,6 +29,7 @@ import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
+import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
@@ -274,6 +275,10 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(node.getArguments().getFirst()),
                     extractIntArgument(node.getArguments().get(1)),
                     extractSignature(node.getArguments().getLast())
+                );
+                case "constant" -> new ConstantNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    extractStaticType(node.getArguments(), 1)
                 );
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
