@@ -40,9 +40,15 @@ dependencies {
     errorproneJavac "com.google.errorprone:javac:9+181-r4173-1"
 }
 
-tasks.withType(JavaCompile).all {
-    sourceCompatibility = 21
+tasks.withType(JavaCompile).configureEach {
+    sourceCompatibility = 25
     options.compilerArgs.add("-Xlint:all")
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
 }
 
 // Add `mavenLocal()` in `repositories`, then run `./gradlew publishToMavenLocal`

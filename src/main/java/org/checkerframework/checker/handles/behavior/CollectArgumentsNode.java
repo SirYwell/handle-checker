@@ -3,7 +3,6 @@ package org.checkerframework.checker.handles.behavior;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
-
 import javax.lang.model.type.TypeKind;
 
 import org.checkerframework.checker.handles.type.ClassType;

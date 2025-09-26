@@ -2,12 +2,10 @@ package org.checkerframework.checker.handles.behavior;
 
 import java.util.List;
 import java.util.stream.Stream;
-import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Types;
 
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
-import org.checkerframework.javacutil.TypesUtils;
 
 public record ConstantNode(ClassNode classNode, ClassType staticObjectType) implements BehaviorNode<SignatureType> {
     @Override
