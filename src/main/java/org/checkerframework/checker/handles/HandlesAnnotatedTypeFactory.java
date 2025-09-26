@@ -102,8 +102,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     }
 
     @Override
-    protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type, boolean useFlow) {
-        final AnnotationMirror annotation = type.getPrimaryAnnotation(Signature.class);
+    protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type) {
+        final AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
             final List<String> signatures = getElementValueArray(annotation, signatureValueMethod, String.class);
             final EvaluationContext context = new EvaluationContext(this, type, tree);
@@ -116,7 +116,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .build();
             type.replaceAnnotation(replacement);
         }
-        super.addComputedTypeAnnotations(tree, type, useFlow);
+        super.addComputedTypeAnnotations(tree, type);
     }
 
     @Override
@@ -213,7 +213,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private BooleanNode extractBooleanArgument(final ExpressionTree argument) {
             final var factory = getTypeFactoryOfSubchecker(ValueChecker.class);
             final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
-            final AnnotationMirror annotation = type.getPrimaryAnnotation(BoolVal.class);
+            final AnnotationMirror annotation = type.getAnnotation(BoolVal.class);
             if (annotation == null) {
                 return null;
             }
@@ -228,7 +228,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private IntNode extractIntArgument(final ExpressionTree argument) {
             final var factory = getTypeFactoryOfSubchecker(ValueChecker.class);
             final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
-            final AnnotationMirror annotation = type.getPrimaryAnnotation(IntVal.class);
+            final AnnotationMirror annotation = type.getAnnotation(IntVal.class);
             if (annotation == null) {
                 return null;
             }
@@ -295,7 +295,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private SignatureNode extractSignature(final ExpressionTree node) {
             final AnnotatedTypeMirror type = getAnnotatedType(node);
-            final AnnotationMirror annotation = type.getPrimaryAnnotation(Signature.class);
+            final AnnotationMirror annotation = type.getAnnotation(Signature.class);
             if (annotation == null) {
                 return new SignatureNode(List.of());
             }
@@ -311,7 +311,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                                                final ExpressionTree expressionTree) {
             final var classValATF = getTypeFactoryOfSubchecker(ClassValChecker.class);
             final AnnotatedTypeMirror type = classValATF.getAnnotatedType(expressionTree);
-            final AnnotationMirror annotation = type.getPrimaryAnnotation(ClassVal.class);
+            final AnnotationMirror annotation = type.getAnnotation(ClassVal.class);
             if (annotation == null) {
                 // TODO properly deal with void types
                 if (expressionTree instanceof MemberSelectTree mst
