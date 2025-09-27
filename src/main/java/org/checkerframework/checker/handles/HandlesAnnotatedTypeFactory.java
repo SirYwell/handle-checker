@@ -32,6 +32,7 @@ import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
 import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.CountedLoopNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
+import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
@@ -293,6 +294,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     assert node.getArguments().size() == 4;
                     yield new CountedLoopNode(s0, s1, s2, extractSignature(node.getArguments().getLast()));
                 }
+                case "doWhileLoop" -> new DoWhileLoopNode(
+                    extractSignature(node.getArguments().get(0)),
+                    extractSignature(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
+                );
                 case "empty" -> new EmptyNode(extractSignature(node.getArguments().getFirst()));
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
