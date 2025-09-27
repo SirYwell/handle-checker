@@ -8,12 +8,7 @@ import org.checkerframework.checker.handles.type.SignatureType;
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
 
 public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNode> parameterTypes)
-    implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final String[] array = evaluate(context).map(SignatureType::toString).toArray(String[]::new);
-        replaceSignature(context, array);
-    }
+    implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
@@ -21,7 +16,7 @@ public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNo
             context.checker().reportError(context.tree(), "methodtype.parameter.void");
             return Stream.empty();
         }
-        Stream<SignatureType> stream = signatureNode().signatures().stream();
+        Stream<SignatureType> stream = signatureNode().evaluate(context);
         for (final ClassNode parameterType : parameterTypes()) {
             stream = stream.flatMap(signature -> appendParameterType(signature, parameterType));
         }

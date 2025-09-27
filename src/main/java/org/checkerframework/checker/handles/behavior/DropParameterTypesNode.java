@@ -7,12 +7,7 @@ import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record DropParameterTypesNode(SignatureNode receiver, IntNode start, IntNode end) implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+public record DropParameterTypesNode(SignatureNode receiver, IntNode start, IntNode end) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
@@ -20,7 +15,7 @@ public record DropParameterTypesNode(SignatureNode receiver, IntNode start, IntN
         final int maxEnd = end().ints().stream().mapToInt(IntType::value).max().orElseThrow();
         final int minStart = start().ints().stream().mapToInt(IntType::value).min().orElseThrow();
         final int maxStart = start().ints().stream().mapToInt(IntType::value).max().orElseThrow();
-        final int minLength = receiver().signatures().stream()
+        final int minLength = receiver().evaluate(context)
             .mapToInt(s -> s.parameterTypes().size())
             .min()
             .orElseThrow();
@@ -30,11 +25,11 @@ public record DropParameterTypesNode(SignatureNode receiver, IntNode start, IntN
         }
         record Range(int start, int end) {}
         return start().ints().stream().flatMap(s -> end().ints().stream().map(e -> new Range(s.value(), e.value())))
-            .flatMap(r -> dropInRange(r.start(), r.end()));
+            .flatMap(r -> dropInRange(r.start(), r.end(), context));
     }
 
-    private Stream<SignatureType> dropInRange(final int start, final int end) {
-        return receiver().signatures().stream().map(s -> {
+    private Stream<SignatureType> dropInRange(final int start, final int end, final EvaluationContext context) {
+        return receiver().evaluate(context).map(s -> {
             final ArrayList<ClassType> newParams = new ArrayList<>(s.parameterTypes());
             newParams.subList(start, end).clear();
             return new SignatureType(newParams, s.returnType());

@@ -8,12 +8,7 @@ import javax.lang.model.type.TypeKind;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record ArrayElementGetterNode(ClassNode classNode) implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+public record ArrayElementGetterNode(ClassNode classNode) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(EvaluationContext context) {

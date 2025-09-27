@@ -30,6 +30,8 @@ import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
 import org.checkerframework.checker.handles.behavior.ConstantNode;
+import org.checkerframework.checker.handles.behavior.CountedLoopNode;
+import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
@@ -281,6 +283,16 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractClassArgument(node, node.getArguments().getFirst()),
                     extractStaticType(node.getArguments(), 1)
                 );
+                case "countedLoop" -> {
+                    final SignatureNode s0 = extractSignature(node.getArguments().get(0));
+                    final SignatureNode s1 = extractSignature(node.getArguments().get(1));
+                    final SignatureNode s2 = extractSignature(node.getArguments().get(2));
+                    if (node.getArguments().size() == 3) {
+                        yield new CountedLoopNode(new EmptyNode(new TypeNode(s0)), s0, s1, s2);
+                    }
+                    assert node.getArguments().size() == 4;
+                    yield new CountedLoopNode(s0, s1, s2, extractSignature(node.getArguments().getLast()));
+                }
                 case "empty" -> new EmptyNode(extractSignature(node.getArguments().getFirst()));
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
@@ -297,14 +309,14 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final AnnotatedTypeMirror type = getAnnotatedType(node);
             final AnnotationMirror annotation = type.getAnnotation(Signature.class);
             if (annotation == null) {
-                return new SignatureNode(List.of());
+                return new DirectSignatureNode(List.of());
             }
             final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
             final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
             final List<SignatureType> normalized = raw.stream()
                 .map(value -> SignatureParser.INSTANCE.parse(value, context))
                 .toList();
-            return new SignatureNode(normalized);
+            return new DirectSignatureNode(normalized);
         }
 
         private ClassNode extractClassArgument(final MethodInvocationTree node,

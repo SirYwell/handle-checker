@@ -9,13 +9,13 @@ import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.TypesUtils;
 
-public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType) implements BehaviorNode<SignatureType> {
+public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType) implements SignatureNode {
     @Override
     public void apply(final EvaluationContext context) {
         final String[] list = evaluate(context)
             .map(SignatureType::toString)
             .toArray(String[]::new);
-        if (list.length != signatureNode().signatures().size()) {
+        if (list.length != signatureNode().evaluate(context).count()) {
             context.annotations().replaceAnnotation(AnnotationBuilder.fromClass(context.processingEnv()
                 .getElementUtils(), UnknownSignature.class));
         } else {
@@ -25,7 +25,7 @@ public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        return signatureNode().signatures().stream()
+        return signatureNode().evaluate(context)
             .flatMap(signature -> bindTo(signature, context));
     }
 

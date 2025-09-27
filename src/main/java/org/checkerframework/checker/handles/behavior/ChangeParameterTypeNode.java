@@ -10,12 +10,7 @@ import org.checkerframework.checker.handles.type.SignatureType;
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
 
 public record ChangeParameterTypeNode(SignatureNode receiver, IntNode index, ClassNode newType)
-    implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+    implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {

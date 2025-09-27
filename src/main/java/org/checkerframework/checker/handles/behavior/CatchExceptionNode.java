@@ -8,17 +8,12 @@ import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 public record CatchExceptionNode(SignatureNode target, ClassNode exceptionType, SignatureNode handler)
-    implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+    implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final List<SignatureType> targetSignatures = target().signatures();
-        final List<SignatureType> handlerSignatures = handler().signatures();
+        final List<SignatureType> targetSignatures = target().evaluate(context).toList();
+        final List<SignatureType> handlerSignatures = handler().evaluate(context).toList();
         if (targetSignatures.size() != 1 || handlerSignatures.size() != 1
             || !targetSignatures.getFirst().returnType().equals(handlerSignatures.getFirst().returnType())) {
             context.checker().reportError(context.tree(), "methodhandles.catchexception.returntype");

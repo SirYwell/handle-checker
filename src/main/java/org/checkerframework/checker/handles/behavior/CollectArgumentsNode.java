@@ -10,12 +10,7 @@ import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 public record CollectArgumentsNode(SignatureNode target, IntNode pos, SignatureNode filter)
-    implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+    implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {

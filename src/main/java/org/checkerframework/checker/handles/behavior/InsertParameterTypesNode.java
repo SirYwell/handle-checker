@@ -9,12 +9,7 @@ import org.checkerframework.checker.handles.type.SignatureType;
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
 
 public record InsertParameterTypesNode(SignatureNode receiver, IntNode index, List<ClassNode> insertedTypes)
-    implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+    implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
@@ -36,7 +31,7 @@ public record InsertParameterTypesNode(SignatureNode receiver, IntNode index, Li
                 final SignatureType leading =
                     new SignatureType(sigType.parameterTypes().subList(0, index.value()), sigType.returnType());
                 List<ClassType> trailing = sigType.parameterTypes().subList(index.value(), sigType.parameterTypes().size());
-                return new AppendParameterTypesNode(new SignatureNode(List.of(leading)), insertedTypes()).evaluate(context)
+                return new AppendParameterTypesNode(new DirectSignatureNode(List.of(leading)), insertedTypes()).evaluate(context)
                     .map(appended -> {
                         for (final ClassType classType : trailing) {
                             appended = appended.appendParameterType(classType);

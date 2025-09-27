@@ -7,12 +7,7 @@ import javax.lang.model.util.Types;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record ConstantNode(ClassNode classNode, ClassType staticObjectType) implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(EvaluationContext context) {
-        final Stream<SignatureType> stream = evaluate(context);
-        replaceSignature(context, stream);
-    }
+public record ConstantNode(ClassNode classNode, ClassType staticObjectType) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(EvaluationContext context) {

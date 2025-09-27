@@ -5,7 +5,8 @@ import java.util.stream.Stream;
 
 import org.checkerframework.checker.handles.type.ClassType;
 
-public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgumentTypes, ClassType staticReturnType) implements BehaviorNode<ClassType> {
+public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgumentTypes, ClassType staticReturnType)
+    implements BehaviorNode<ClassType> {
     @Override
     public void apply(final EvaluationContext context) {
 

@@ -6,12 +6,7 @@ import java.util.stream.Stream;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record IdentityNode(ClassNode classNode) implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final Stream<SignatureType> signatures = evaluate(context);
-        replaceSignature(context, signatures.map(SignatureType::toString).toArray(String[]::new));
-    }
+public record IdentityNode(ClassNode classNode) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {

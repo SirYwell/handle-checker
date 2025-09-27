@@ -4,18 +4,11 @@ import java.util.stream.Stream;
 
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record ChangeReturnTypeNode(SignatureNode signatureNode, ClassNode newReturnType) implements BehaviorNode<SignatureType> {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final String[] list = evaluate(context)
-            .map(SignatureType::toString)
-            .toArray(String[]::new);
-        replaceSignature(context, list);
-    }
+public record ChangeReturnTypeNode(SignatureNode signatureNode, ClassNode newReturnType) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        return signatureNode().signatures().stream()
+        return signatureNode().evaluate(context)
             .flatMap(this::changeReturnType);
     }
 
