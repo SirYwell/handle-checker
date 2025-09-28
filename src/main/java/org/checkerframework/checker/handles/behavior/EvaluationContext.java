@@ -1,11 +1,14 @@
 package org.checkerframework.checker.handles.behavior;
 
+import java.util.List;
 import javax.annotation.processing.ProcessingEnvironment;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 
-import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.compilermsgs.qual.CompilerMessageKey;
+import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.framework.type.AnnotatedTypeFactory;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
@@ -26,5 +29,10 @@ public record EvaluationContext(
 
     public void error(@CompilerMessageKey String messageKey, Object... args) {
         checker().reportError(tree(), messageKey, args);
+    }
+
+    public SignatureType baseSignature() {
+        final TypeMirror voidType = processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
+        return new SignatureType(List.of(), new ClassType(voidType));
     }
 }

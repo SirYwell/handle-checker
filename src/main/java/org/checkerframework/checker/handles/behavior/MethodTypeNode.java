@@ -13,8 +13,7 @@ public record MethodTypeNode(List<ClassNode> arguments) implements SignatureNode
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final TypeMirror voidType = context.processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
-        final SignatureType baseSignature = new SignatureType(List.of(), new ClassType(voidType));
+        final SignatureType baseSignature = context.baseSignature();
         final ClassNode retType = arguments().getFirst();
         final Stream<SignatureType> stream =
             new ChangeReturnTypeNode(new DirectSignatureNode(List.of(baseSignature)), retType).evaluate(context);

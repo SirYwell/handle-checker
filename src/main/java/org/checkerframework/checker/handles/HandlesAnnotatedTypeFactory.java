@@ -33,6 +33,7 @@ import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.CountedLoopNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
+import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
@@ -76,6 +77,7 @@ import org.checkerframework.framework.type.typeannotator.TypeAnnotator;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.TreeUtils;
+import org.checkerframework.javacutil.TypesUtils;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
@@ -299,6 +301,16 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(node.getArguments().get(1)),
                     extractSignature(node.getArguments().get(2))
                 );
+                case "dropArguments" -> {
+                    if (node.getArguments().size() == 3 && !TypesUtils.isClass(TreeUtils.typeOf(node.getArguments().getLast()))) {
+                        yield null;
+                    }
+                    yield new DropArgumentsNode(
+                        extractSignature(node.getArguments().get(0)),
+                        extractIntArgument(node.getArguments().get(1)),
+                        mapArguments(node, node.getArguments().stream().skip(2))
+                    );
+                }
                 case "empty" -> new EmptyNode(extractSignature(node.getArguments().getFirst()));
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
