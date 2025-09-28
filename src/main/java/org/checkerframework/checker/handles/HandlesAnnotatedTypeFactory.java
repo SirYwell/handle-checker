@@ -35,6 +35,7 @@ import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
+import org.checkerframework.checker.handles.behavior.DropReturnNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
@@ -311,6 +312,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         mapArguments(node, node.getArguments().stream().skip(2))
                     );
                 }
+                case "dropReturn" -> new DropReturnNode(extractSignature(node.getArguments().getFirst()));
                 case "empty" -> new EmptyNode(extractSignature(node.getArguments().getFirst()));
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;

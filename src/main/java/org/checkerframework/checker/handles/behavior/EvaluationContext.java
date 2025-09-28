@@ -35,4 +35,8 @@ public record EvaluationContext(
         final TypeMirror voidType = processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
         return new SignatureType(List.of(), new ClassType(voidType));
     }
+
+    public TypeMirror voidType() {
+        return processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
+    }
 }

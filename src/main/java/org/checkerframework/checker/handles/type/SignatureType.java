@@ -16,6 +16,10 @@ public record SignatureType(List<ClassType> parameterTypes, ClassType returnType
         return new SignatureType(newParameterTypes, returnType);
     }
 
+    public SignatureType withReturnType(final ClassType newReturnType) {
+        return new SignatureType(parameterTypes(), newReturnType);
+    }
+
     @Override
     public String toString() {
         return "(" + parameterTypes.stream().map(ClassType::type).map(TypeMirror::toString).collect(Collectors.joining(",")) + ")" + returnType.type().toString();
