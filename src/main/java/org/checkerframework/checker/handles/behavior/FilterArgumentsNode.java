@@ -1,0 +1,84 @@
+package org.checkerframework.checker.handles.behavior;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+
+import javax.lang.model.type.TypeKind;
+import javax.lang.model.util.Types;
+
+import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.IntType;
+import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nullable SignatureNode> filters) implements SignatureNode {
+
+    @Override
+    public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        List<@Nullable List<SignatureType>> filterTypes = new ArrayList<>();
+        for (final SignatureNode filter : filters()) {
+            if (filter == null) {
+                filterTypes.add(null);
+                continue;
+            }
+            final var signature = filter.evaluate(context).toArray(SignatureType[]::new);
+            List<SignatureType> types = new ArrayList<>();
+            for (final SignatureType signatureType : signature) {
+                if (signatureType.parameterTypes().size() != 1) {
+                    context.error("methodhandles.filterarguments.parameter.count");
+                    return Stream.empty();
+                }
+                if (signatureType.returnType().type().getKind() == TypeKind.VOID) {
+                    context.error("methodhandles.filterarguments.return.void");
+                    return Stream.empty();
+                }
+                types.add(signatureType);
+            }
+            filterTypes.add(types);
+        }
+        final SignatureType[] array = target().evaluate(context).toArray(SignatureType[]::new);
+        final int[] pos = pos().evaluate(context).mapToInt(IntType::value).toArray();
+        List<SignatureType> result = new ArrayList<>();
+        final Types types = context.processingEnv().getTypeUtils();
+        for (final SignatureType signatureType : array) {
+            for (int p : pos) {
+                if (p < 0 || p > signatureType.parameterTypes().size()) { // p >= is valid for empty filter list
+                    context.error("methodhandles.filterarguments.pos.range");
+                    return Stream.empty();
+                }
+                List<List<ClassType>> all = new ArrayList<>();
+                all.add(new ArrayList<>(signatureType.parameterTypes()));
+                for (final List<SignatureType> filter : filterTypes) {
+                    List<List<ClassType>> newAll = new ArrayList<>();
+                    for (final List<ClassType> prevTypes : all) {
+                        if (prevTypes.size() <= p) {
+                            context.error("methodhandles.filterarguments.pos.range");
+                            return Stream.empty();
+                        }
+                        if (filter == null) {
+                            newAll.add(prevTypes);
+                            continue;
+                        }
+                        // add signatures with all the possible variants
+                        for (final SignatureType filterType : filter) {
+                            if (!types.isSameType(prevTypes.get(p).type(), filterType.returnType().type())) {
+                                context.error("methodhandles.filterarguments.type.mismatch");
+                                return Stream.empty();
+                            }
+                            final List<ClassType> newTypes = new ArrayList<>(prevTypes);
+                            newTypes.set(p, filterType.parameterTypes().getFirst());
+                            newAll.add(newTypes);
+                        }
+                    }
+                    all = newAll;
+                    p++; // next parameter
+                }
+                for (final List<ClassType> classTypes : all) {
+                    result.add(new SignatureType(classTypes, signatureType.returnType()));
+                }
+            }
+        }
+        return result.stream();
+    }
+}

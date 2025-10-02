@@ -39,6 +39,7 @@ import org.checkerframework.checker.handles.behavior.DropReturnNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
 import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
@@ -61,6 +62,7 @@ import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.ClassValChecker;
@@ -141,6 +143,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     }
 
     private class HandlesTreeAnnotator extends TreeAnnotator {
+
+        private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
 
         protected HandlesTreeAnnotator() {
             super(HandlesAnnotatedTypeFactory.this);
@@ -314,6 +318,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 }
                 case "dropReturn" -> new DropReturnNode(extractSignature(node.getArguments().getFirst()));
                 case "empty" -> new EmptyNode(extractSignature(node.getArguments().getFirst()));
+                case "filterArguments" -> new FilterArgumentsNode(
+                    extractSignature(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    mapToSignatures(node.getArguments().stream().skip(2))
+                );
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
@@ -325,11 +334,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             return new ClassType(type.getUnderlyingType());
         }
 
-        private SignatureNode extractSignature(final ExpressionTree node) {
+        private @PolyNull SignatureNode extractSignature(final ExpressionTree node, @PolyNull SignatureNode defaultValue) {
             final AnnotatedTypeMirror type = getAnnotatedType(node);
             final AnnotationMirror annotation = type.getAnnotation(Signature.class);
             if (annotation == null) {
-                return new DirectSignatureNode(List.of());
+                return defaultValue;
             }
             final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
             final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
@@ -337,6 +346,10 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .map(value -> SignatureParser.INSTANCE.parse(value, context))
                 .toList();
             return new DirectSignatureNode(normalized);
+        }
+
+        private SignatureNode extractSignature(final ExpressionTree node) {
+            return extractSignature(node, DEFAULT_SIGNATURE);
         }
 
         private ClassNode extractClassArgument(final MethodInvocationTree node,
@@ -380,6 +393,12 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                                              final Stream<? extends ExpressionTree> stream) {
             return stream
                 .map(e -> extractClassArgument(node, e))
+                .toList();
+        }
+
+        private List<@Nullable SignatureNode> mapToSignatures(final Stream<? extends ExpressionTree> stream) {
+            return stream
+                .map(arg -> extractSignature(arg, null))
                 .toList();
         }
 
