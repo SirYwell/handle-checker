@@ -36,4 +36,11 @@ enum NodeSupport {
         }
         return true;
     }
+
+    static boolean identical(final List<ClassType> a, final List<ClassType> b, final Types types) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        return effectivelyIdentical(a, b, types);
+    }
 }

@@ -1,0 +1,46 @@
+package org.checkerframework.checker.handles.behavior;
+
+import java.util.stream.Stream;
+import javax.lang.model.type.TypeKind;
+import javax.lang.model.util.Types;
+
+import org.checkerframework.checker.handles.type.SignatureType;
+
+public record GuardWithTestNode(SignatureNode test, SignatureNode target, SignatureNode fallback)
+    implements SignatureNode {
+
+    @Override
+    public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        final Types types = context.processingEnv().getTypeUtils();
+        final SignatureType[] test = test().evaluate(context).toArray(SignatureType[]::new);
+        final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
+        final SignatureType[] fallback = fallback().evaluate(context).toArray(SignatureType[]::new);
+        Stream.Builder<SignatureType> result = Stream.builder();
+        for (final SignatureType t : test) {
+            if (t.returnType().type().getKind() != TypeKind.BOOLEAN) {
+                context.error("methodhandles.guardwithtest.test.return.type");
+                return Stream.empty();
+            }
+        }
+        for (final SignatureType targetType : target) {
+            for (final SignatureType fallbackType : fallback) {
+                if (!NodeSupport.identical(targetType.parameterTypes(), fallbackType.parameterTypes(), types)) {
+                    context.error("methodhandles.guardwithtest.parameters.mismatch");
+                    return Stream.empty();
+                }
+                if (!types.isSameType(targetType.returnType().type(), fallbackType.returnType().type())) {
+                    context.error("methodhandles.guardwithtest.return.mismatch");
+                    return Stream.empty();
+                }
+                for (final SignatureType t : test) {
+                    if (!NodeSupport.effectivelyIdentical(t.parameterTypes(), targetType.parameterTypes(), types)) {
+                        context.error("methodhandles.guardwithtest.parameters.test.mismtach");
+                        return Stream.empty();
+                    }
+                }
+                result.add(targetType);
+            }
+        }
+        return result.build();
+    }
+}

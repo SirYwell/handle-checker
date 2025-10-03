@@ -44,6 +44,7 @@ import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
 import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
 import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
+import org.checkerframework.checker.handles.behavior.GuardWithTestNode;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
@@ -343,6 +344,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         extractSignature(node.getArguments().getLast())
                     );
                 }
+                case "guardWithTest" -> new GuardWithTestNode(
+                    extractSignature(node.getArguments().get(0)),
+                    extractSignature(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
+                );
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
