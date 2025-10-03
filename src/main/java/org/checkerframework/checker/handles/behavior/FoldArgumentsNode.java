@@ -1,0 +1,58 @@
+package org.checkerframework.checker.handles.behavior;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
+import javax.lang.model.type.TypeKind;
+import javax.lang.model.util.Types;
+
+import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.IntType;
+import org.checkerframework.checker.handles.type.SignatureType;
+
+public record FoldArgumentsNode(SignatureNode target, IntNode pos, SignatureNode combiner) implements SignatureNode {
+
+    @Override
+    public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        final Types types = context.processingEnv().getTypeUtils();
+        final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
+        final SignatureType[] combiner = combiner().evaluate(context).toArray(SignatureType[]::new);
+        final int[] pos = pos().evaluate(context).mapToInt(IntType::value).toArray();
+        final Stream.Builder<SignatureType> result = Stream.builder();
+        for (final int p : pos) {
+            if (p < 0) {
+                context.error("methodhandles.foldarguments.pos.negative");
+                return Stream.empty();
+            }
+            for (final SignatureType t : target) {
+                for (final SignatureType c : combiner) {
+                    final boolean isVoid = c.returnType().type().getKind() == TypeKind.VOID;
+                    int l = p + c.parameterTypes().size();
+                    if (l > t.parameterTypes().size() || (!isVoid && l >= t.parameterTypes().size())) {
+                        context.error("methodhandles.foldarguments.pos.range");
+                        return Stream.empty();
+                    }
+                    List<ClassType> newTypes = new ArrayList<>(t.parameterTypes());
+                    if (!isVoid) {
+                        final ClassType expectedReturnType = newTypes.get(p);
+                        if (!types.isSameType(expectedReturnType.type(), c.returnType().type())) {
+                            context.error("methodhandles.foldarguments.type.return");
+                            return Stream.empty();
+                        }
+                        newTypes.remove(p);
+                    }
+                    int i = 0;
+                    for (final ClassType classType : newTypes.subList(p, p + c.parameterTypes().size())) {
+                        if (!types.isSameType(classType.type(), c.parameterTypes().get(i).type())) {
+                            context.error("methodhandles.foldarguments.type.parameter");
+                            return Stream.empty();
+                        }
+                        i++;
+                    }
+                    result.add(new SignatureType(newTypes, t.returnType()));
+                }
+            }
+        }
+        return result.build();
+    }
+}
