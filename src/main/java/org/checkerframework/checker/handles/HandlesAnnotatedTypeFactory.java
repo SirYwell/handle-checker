@@ -46,6 +46,7 @@ import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
 import org.checkerframework.checker.handles.behavior.GuardWithTestNode;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
+import org.checkerframework.checker.handles.behavior.InsertArgumentsNode;
 import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
@@ -350,6 +351,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(node.getArguments().get(2))
                 );
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "insertArguments" -> new InsertArgumentsNode(
+                    extractSignature(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    staticArgumentTypes(node.getArguments().stream().skip(2))
+                );
                 default -> null;
             };
         }
@@ -404,7 +410,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         }
 
         private List<ClassType> staticArgumentTypes(final MethodInvocationTree node) {
-            return node.getArguments().stream()
+            return staticArgumentTypes(node.getArguments().stream());
+        }
+
+        private List<ClassType> staticArgumentTypes(final Stream<? extends ExpressionTree> stream) {
+            return stream
                 .map(TreeUtils::typeOf)
                 .map(ClassType::new)
                 .toList();
