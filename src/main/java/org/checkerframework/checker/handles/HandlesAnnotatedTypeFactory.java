@@ -53,6 +53,7 @@ import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
+import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
@@ -362,6 +363,10 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "tableSwitch" -> new TableSwitchNode(
                     extractSignature(node.getArguments().getFirst()),
                     mapToSignatures(node.getArguments().stream().skip(1))
+                );
+                case "throwException" -> new ThrowExceptionNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    extractClassArgument(node, node.getArguments().getLast())
                 );
                 default -> null;
             };
