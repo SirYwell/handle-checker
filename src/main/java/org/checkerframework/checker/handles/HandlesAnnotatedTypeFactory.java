@@ -52,6 +52,7 @@ import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
+import org.checkerframework.checker.handles.behavior.TableSwitchNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
@@ -90,6 +91,7 @@ import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArra
 
 @SuppressWarnings("this-escape")
 public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
+    private static final ScopedValue<Tree> TREE_CONTEXT = ScopedValue.newInstance();
     protected final AnnotationMirror HANDLES_TOP =
         AnnotationBuilder.fromClass(elements, UnknownSignature.class);
     private final ExecutableElement receiverMethod =
@@ -128,7 +130,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .build();
             type.replaceAnnotation(replacement);
         }
-        super.addComputedTypeAnnotations(tree, type);
+        ScopedValue.where(TREE_CONTEXT, tree)
+            .run(() -> super.addComputedTypeAnnotations(tree, type));
     }
 
     @Override
@@ -356,6 +359,10 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractIntArgument(node.getArguments().get(1)),
                     staticArgumentTypes(node.getArguments().stream().skip(2))
                 );
+                case "tableSwitch" -> new TableSwitchNode(
+                    extractSignature(node.getArguments().getFirst()),
+                    mapToSignatures(node.getArguments().stream().skip(1))
+                );
                 default -> null;
             };
         }
@@ -472,6 +479,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 return false;
             }
 
+            // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
             final List<String> sub = getElementValueArray(subQualifier, signatureValueMethod, String.class);
             final List<String> sup = getElementValueArray(superQualifier, signatureValueMethod, String.class);
 
@@ -487,6 +495,27 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 return qualifier1;
             } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
                 return qualifier2;
+            }
+            final String n1 = AnnotationUtils.annotationName(qualifier1);
+            final String n2 = AnnotationUtils.annotationName(qualifier2);
+            if (n1.equals(n2)) {
+                return switch (n1) {
+                    case "org.checkerframework.checker.handles.qual.Signature" -> {
+                        final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
+                        final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
+                        final EvaluationContext context =
+                            new EvaluationContext(HandlesAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
+                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
+                            .map(s -> SignatureParser.INSTANCE.parse(s, context))
+                            .map(SignatureType::toString)
+                            .distinct()
+                            .toList();
+                        yield new AnnotationBuilder(getProcessingEnv(), Signature.class)
+                            .setValue(signatureValueMethod, combined)
+                            .build();
+                    }
+                    default -> null;
+                };
             }
             throw new UnsupportedOperationException("not implemented");
         }

@@ -17,7 +17,10 @@ public enum TypeParser implements Parser<ClassType> {
 
     @Override
     public ClassType parse(final String value, final EvaluationContext context) {
-        final TreePath path = context.typeFactory().getPath(context.tree());
+        TreePath path = context.typeFactory().getVisitorTreePath();
+        if (path == null) {
+            path = context.typeFactory().getPath(context.tree());
+        }
         return new ClassType(parseType(value, path, context));
     }
 
