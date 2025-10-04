@@ -9,7 +9,9 @@ import com.sun.source.tree.Tree;
 import org.checkerframework.checker.compilermsgs.qual.CompilerMessageKey;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.signature.qual.FullyQualifiedName;
 import org.checkerframework.common.basetype.BaseTypeChecker;
+import org.checkerframework.framework.qual.QualifierArgument;
 import org.checkerframework.framework.type.AnnotatedTypeFactory;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 
@@ -38,5 +40,9 @@ public record EvaluationContext(
 
     public TypeMirror voidType() {
         return processingEnv().getTypeUtils().getNoType(TypeKind.VOID);
+    }
+
+    public TypeMirror getTypeByName(final @FullyQualifiedName String fqName) {
+        return processingEnv().getElementUtils().getTypeElement(fqName).asType();
     }
 }

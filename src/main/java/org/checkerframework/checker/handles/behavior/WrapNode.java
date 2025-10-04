@@ -30,8 +30,7 @@ public record WrapNode(SignatureNode receiver) implements SignatureNode {
             return new ClassType(context.processingEnv().getTypeUtils().boxedClass(pt).asType());
         }
         if (clazz.type().getKind() == TypeKind.VOID) {
-            final TypeElement voidType = context.processingEnv().getElementUtils().getTypeElement("java.lang.Void");
-            return new ClassType(context.processingEnv().getTypeUtils().getDeclaredType(voidType));
+            return new ClassType(context.getTypeByName("java.lang.Void"));
         }
         return clazz;
     }
