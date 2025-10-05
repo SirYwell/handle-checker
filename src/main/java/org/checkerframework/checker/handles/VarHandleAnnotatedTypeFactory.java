@@ -26,6 +26,7 @@ import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
+import org.checkerframework.checker.handles.behavior.ByteArrayViewVarHandleNode;
 import org.checkerframework.checker.handles.behavior.CatchExceptionNode;
 import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
@@ -233,6 +234,8 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             return switch (identifier) {
                 case "arrayElementVarHandle" ->
                     new ArrayElementVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "byteArrayViewVarHandle" ->
+                    new ByteArrayViewVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
         }
