@@ -17,6 +17,7 @@ import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
+import org.checkerframework.checker.handles.behavior.AccessorNode;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
@@ -33,8 +34,10 @@ import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
+import org.checkerframework.checker.handles.behavior.CollectCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.CountedLoopNode;
+import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
@@ -108,6 +111,8 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement accessorValueMethod =
         TreeUtils.getMethod(Accessor.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement signatureValueMethod =
+        TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
         TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement boolValValueMethod =
@@ -165,6 +170,7 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     private class VarHandleTreeAnnotator extends TreeAnnotator {
 
         private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
+        private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
 
         protected VarHandleTreeAnnotator() {
             super(VarHandleAnnotatedTypeFactory.this);
@@ -239,6 +245,11 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     new ByteArrayViewVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "byteBufferViewVarHandle" ->
                     new ByteBufferViewVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "collectCoordinates" -> new CollectCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
+                );
                 default -> null;
             };
         }
@@ -251,21 +262,41 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private @PolyNull SignatureNode extractSignature(final ExpressionTree node,
                                                          @PolyNull SignatureNode defaultValue) {
-            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final var classValATF = getTypeFactoryOfSubchecker(MethodHandleChecker.class);
+            final AnnotatedTypeMirror type = classValATF.getAnnotatedType(node);
             final AnnotationMirror annotation = type.getAnnotation(Signature.class);
             if (annotation == null) {
                 return defaultValue;
             }
             final EvaluationContext context = new EvaluationContext(VarHandleAnnotatedTypeFactory.this, type, node);
-            final List<String> raw = getElementValueArray(annotation, accessorValueMethod, String.class);
+            final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
             final List<SignatureType> normalized = raw.stream()
                 .map(value -> SignatureParser.INSTANCE.parse(value, context))
                 .toList();
             return new DirectSignatureNode(normalized);
         }
 
+        private @PolyNull AccessorNode extractAccessor(final ExpressionTree node,
+                                                       @PolyNull AccessorNode defaultValue) {
+            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final AnnotationMirror annotation = type.getAnnotation(Accessor.class);
+            if (annotation == null) {
+                return defaultValue;
+            }
+            final EvaluationContext context = new EvaluationContext(VarHandleAnnotatedTypeFactory.this, type, node);
+            final List<String> raw = getElementValueArray(annotation, accessorValueMethod, String.class);
+            final List<AccessorType> normalized = raw.stream()
+                .map(value -> AccessorParser.INSTANCE.parse(value, context))
+                .toList();
+            return new DirectAccessorNode(normalized);
+        }
+
         private SignatureNode extractSignature(final ExpressionTree node) {
             return extractSignature(node, DEFAULT_SIGNATURE);
+        }
+
+        private AccessorNode extractAccessor(final ExpressionTree node) {
+            return extractAccessor(node, DEFAULT_ACCESSOR);
         }
 
         private ClassNode extractClassArgument(final MethodInvocationTree node,
