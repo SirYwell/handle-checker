@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.ExecutableElement;
@@ -62,9 +63,11 @@ import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
+import org.checkerframework.checker.handles.qual.AccessorBottom;
 import org.checkerframework.checker.handles.qual.HandleMethod;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.SignatureBottom;
+import org.checkerframework.checker.handles.qual.UnknownAccessor;
 import org.checkerframework.checker.handles.qual.UnknownSignature;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -94,10 +97,8 @@ import org.checkerframework.javacutil.TypesUtils;
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
 @SuppressWarnings("this-escape")
-public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
+public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     private static final ScopedValue<Tree> TREE_CONTEXT = ScopedValue.newInstance();
-    protected final AnnotationMirror HANDLES_TOP =
-        AnnotationBuilder.fromClass(elements, UnknownSignature.class);
     private final ExecutableElement receiverMethod =
         TreeUtils.getMethod(HandleMethod.class, "receiver", 0, getProcessingEnv());
     private final ExecutableElement classValValueMethod =
@@ -109,14 +110,19 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     private final ExecutableElement boolValValueMethod =
         TreeUtils.getMethod(BoolVal.class, "value", 0, getProcessingEnv());
 
-    public HandlesAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
+    public MethodHandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
         postInit();
     }
 
-    public HandlesAnnotatedTypeFactory(final BaseTypeChecker checker) {
+    public MethodHandleAnnotatedTypeFactory(final BaseTypeChecker checker) {
         super(checker);
         postInit();
+    }
+
+    @Override
+    protected Set<Class<? extends Annotation>> createSupportedTypeQualifiers() {
+        return Set.of(UnknownSignature.class, Signature.class, SignatureBottom.class);
     }
 
     @Override
@@ -158,7 +164,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
 
         protected HandlesTreeAnnotator() {
-            super(HandlesAnnotatedTypeFactory.this);
+            super(MethodHandleAnnotatedTypeFactory.this);
         }
 
         @Override
@@ -169,7 +175,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (b == null) {
                 return null;
             }
-            b.apply(new EvaluationContext(HandlesAnnotatedTypeFactory.this, annotatedTypeMirror, node));
+            b.apply(new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, annotatedTypeMirror, node));
             return super.visitMethodInvocation(node, annotatedTypeMirror);
         }
 
@@ -399,7 +405,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (annotation == null) {
                 return defaultValue;
             }
-            final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
+            final EvaluationContext context = new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, type, node);
             final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
             final List<SignatureType> normalized = raw.stream()
                 .map(value -> SignatureParser.INSTANCE.parse(value, context))
@@ -427,7 +433,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 }
                 return null;
             }
-            final EvaluationContext context = new EvaluationContext(HandlesAnnotatedTypeFactory.this, type, node);
+            final EvaluationContext context = new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, type, node);
             final List<ClassType> classTypes =
                 getElementValueArray(annotation, classValValueMethod, String.class)
                     .stream()
@@ -474,7 +480,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     class HandlesTypeAnnotator extends TypeAnnotator {
 
         protected HandlesTypeAnnotator() {
-            super(HandlesAnnotatedTypeFactory.this);
+            super(MethodHandleAnnotatedTypeFactory.this);
         }
     }
 
@@ -483,7 +489,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         protected SignatureQualifierHierarchy(
             final Collection<Class<? extends Annotation>> qualifierClasses,
             final Elements elements) {
-            super(qualifierClasses, elements, HandlesAnnotatedTypeFactory.this);
+            super(qualifierClasses, elements, MethodHandleAnnotatedTypeFactory.this);
         }
 
         @Override
@@ -524,7 +530,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
                         final EvaluationContext context =
-                            new EvaluationContext(HandlesAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
+                            new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
                             .map(s -> SignatureParser.INSTANCE.parse(s, context))
                             .map(SignatureType::toString)

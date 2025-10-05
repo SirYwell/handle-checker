@@ -1,0 +1,17 @@
+package org.checkerframework.checker.handles.qual;
+
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import java.lang.invoke.VarHandle;
+
+import org.checkerframework.framework.qual.SubtypeOf;
+
+@SubtypeOf({UnknownAccessor.class})
+@Retention(RetentionPolicy.RUNTIME)
+@Target({ElementType.TYPE_USE, ElementType.TYPE_PARAMETER})
+public @interface Accessor {
+    String[] value();
+    VarHandle.AccessMode[] accessMode() default {};
+}

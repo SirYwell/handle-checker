@@ -1,6 +1,6 @@
 import java.io.File;
 import java.util.List;
-import org.checkerframework.checker.handles.HandlesChecker;
+import org.checkerframework.checker.handles.MethodHandleChecker;
 import org.checkerframework.framework.test.CheckerFrameworkPerDirectoryTest;
 import org.junit.runners.Parameterized.Parameters;
 
@@ -16,7 +16,7 @@ public class HandleTest extends CheckerFrameworkPerDirectoryTest {
     public HandleTest(List<File> testFiles) {
         super(
                 testFiles,
-                HandlesChecker.class,
+                MethodHandleChecker.class,
                 "handles",
                 "-Anomsgtext",
                 "-Astubs=stubs/",
