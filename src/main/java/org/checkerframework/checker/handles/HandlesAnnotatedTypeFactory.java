@@ -57,6 +57,7 @@ import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
 import org.checkerframework.checker.handles.behavior.TryFinallyNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
+import org.checkerframework.checker.handles.behavior.WhileLoopNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
@@ -372,6 +373,11 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "tryFinally" -> new TryFinallyNode(
                     extractSignature(node.getArguments().getFirst()),
                     extractSignature(node.getArguments().getLast())
+                );
+                case "whileLoop" -> new WhileLoopNode(
+                    extractSignature(node.getArguments().get(0)),
+                    extractSignature(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
                 );
                 default -> null;
             };
