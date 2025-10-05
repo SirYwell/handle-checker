@@ -59,6 +59,7 @@ import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WhileLoopNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
+import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.HandleMethod;
@@ -317,7 +318,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(node.getArguments().get(2))
                 );
                 case "dropArguments" -> {
-                    if (node.getArguments().size() == 3 && !TypesUtils.isClass(TreeUtils.typeOf(node.getArguments().getLast()))) {
+                    if (node.getArguments().size() == 3 &&
+                        !TypesUtils.isClass(TreeUtils.typeOf(node.getArguments().getLast()))) {
                         yield null;
                     }
                     yield new DropArgumentsNode(
@@ -379,6 +381,7 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(node.getArguments().get(1)),
                     extractSignature(node.getArguments().get(2))
                 );
+                case "zero" -> new ZeroNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
         }
@@ -389,7 +392,8 @@ public class HandlesAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             return new ClassType(type.getUnderlyingType());
         }
 
-        private @PolyNull SignatureNode extractSignature(final ExpressionTree node, @PolyNull SignatureNode defaultValue) {
+        private @PolyNull SignatureNode extractSignature(final ExpressionTree node,
+                                                         @PolyNull SignatureNode defaultValue) {
             final AnnotatedTypeMirror type = getAnnotatedType(node);
             final AnnotationMirror annotation = type.getAnnotation(Signature.class);
             if (annotation == null) {
