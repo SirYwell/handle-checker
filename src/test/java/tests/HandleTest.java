@@ -6,6 +6,7 @@ import org.checkerframework.checker.handles.VarHandleChecker;
 import org.checkerframework.framework.source.AggregateChecker;
 import org.checkerframework.framework.source.SourceChecker;
 import org.checkerframework.framework.test.CheckerFrameworkPerDirectoryTest;
+import org.junit.Ignore;
 import org.junit.runners.Parameterized.Parameters;
 
 /**
@@ -18,6 +19,7 @@ import org.junit.runners.Parameterized.Parameters;
  */
 public class HandleTest extends CheckerFrameworkPerDirectoryTest {
 
+    @Ignore
     public static class CombinedChecker extends AggregateChecker {
 
         @Override
