@@ -18,7 +18,7 @@ import org.junit.runners.Parameterized.Parameters;
  */
 public class HandleTest extends CheckerFrameworkPerDirectoryTest {
 
-    public static class TestChecker extends AggregateChecker {
+    public static class CombinedChecker extends AggregateChecker {
 
         @Override
         protected Collection<Class<? extends SourceChecker>> getSupportedCheckers() {
@@ -28,7 +28,7 @@ public class HandleTest extends CheckerFrameworkPerDirectoryTest {
     public HandleTest(List<File> testFiles) {
         super(
                 testFiles,
-                TestChecker.class,
+                CombinedChecker.class,
                 "handles",
                 "-Anomsgtext",
                 "-Astubs=stubs/",
