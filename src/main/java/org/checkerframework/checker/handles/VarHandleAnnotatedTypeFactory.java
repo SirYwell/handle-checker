@@ -21,6 +21,7 @@ import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
+import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
@@ -230,6 +231,8 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleMethodHandlesMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
+                case "arrayElementVarHandle" ->
+                    new ArrayElementVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
                 default -> null;
             };
         }
@@ -338,12 +341,12 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         protected boolean isSubtypeQualifiers(final AnnotationMirror subQualifier,
                                               final AnnotationMirror superQualifier) {
             if (AnnotationUtils.areSame(subQualifier, superQualifier)
-                || areSameByClass(superQualifier, UnknownSignature.class)
-                || areSameByClass(subQualifier, SignatureBottom.class)) {
+                || areSameByClass(superQualifier, UnknownAccessor.class)
+                || areSameByClass(subQualifier, AccessorBottom.class)) {
                 return true;
             }
-            if (areSameByClass(subQualifier, UnknownSignature.class)
-                || areSameByClass(superQualifier, SignatureBottom.class)) {
+            if (areSameByClass(subQualifier, UnknownAccessor.class)
+                || areSameByClass(superQualifier, AccessorBottom.class)) {
                 return false;
             }
 
