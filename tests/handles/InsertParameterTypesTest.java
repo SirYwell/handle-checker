@@ -9,7 +9,7 @@ class InsertParameterTypesTest {
         @Signature("(double,float,int)void") MethodType mt02 = mt00.insertParameterTypes(0, double.class, float.class);
         @Signature("(int,double,float)void") MethodType mt03 = mt00.insertParameterTypes(1, double.class, float.class);
 
-        // :: error: (methodtype.parameter.void)
+        // :: error: (disallowed.void)
         MethodType mt04 = mt00.insertParameterTypes(0, void.class);
 
         // :: error: (methodtype.parameter.index)

@@ -41,6 +41,7 @@ import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
+import org.checkerframework.checker.handles.behavior.DropCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.DropReturnNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
@@ -249,6 +250,11 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessor(node.getArguments().get(0)),
                     extractIntArgument(node.getArguments().get(1)),
                     extractSignature(node.getArguments().get(2))
+                );
+                case "dropCoordinates" -> new DropCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    mapArguments(node, node.getArguments().stream().skip(2))
                 );
                 default -> null;
             };

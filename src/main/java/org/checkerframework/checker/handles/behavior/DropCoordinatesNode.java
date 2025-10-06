@@ -1,0 +1,16 @@
+package org.checkerframework.checker.handles.behavior;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.checkerframework.checker.handles.type.AccessorType;
+
+public record DropCoordinatesNode(AccessorNode target, IntNode pos, List<ClassNode> argTypes) implements AccessorNode {
+
+    @Override
+    public Stream<AccessorType> evaluate(final EvaluationContext context) {
+        return new InsertParameterTypesNode.InsertClassTypesEvaluator<>(AccessorType::coordinateTypes,
+            (nl, o) -> new AccessorType(nl, o.variableType()))
+            .evaluate(target(), pos(), argTypes(), context);
+    }
+}

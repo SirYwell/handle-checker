@@ -28,7 +28,7 @@ class DropArgumentsTest {
         MethodHandle mh41 = MethodHandles.dropArguments(mh02, -1);
         // :: error: (methodtype.parameter.index)
         MethodHandle mh42 = MethodHandles.dropArguments(mh02, 4);
-        // :: error: (methodtype.parameter.void)
+        // :: error: (disallowed.void)
         MethodHandle mh43 = MethodHandles.dropArguments(mh00, 0, void.class);
     }
 }
