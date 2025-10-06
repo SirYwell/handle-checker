@@ -18,65 +18,27 @@ import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.AccessorNode;
-import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
-import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
-import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
-import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleNode;
-import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
-import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
 import org.checkerframework.checker.handles.behavior.ByteArrayViewVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ByteBufferViewVarHandleNode;
-import org.checkerframework.checker.handles.behavior.CatchExceptionNode;
-import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
-import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
-import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
 import org.checkerframework.checker.handles.behavior.CollectCoordinatesNode;
-import org.checkerframework.checker.handles.behavior.ConstantNode;
-import org.checkerframework.checker.handles.behavior.CountedLoopNode;
 import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
-import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
-import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
 import org.checkerframework.checker.handles.behavior.DropCoordinatesNode;
-import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
-import org.checkerframework.checker.handles.behavior.DropReturnNode;
-import org.checkerframework.checker.handles.behavior.EmptyNode;
-import org.checkerframework.checker.handles.behavior.EraseNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
-import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
-import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
-import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
-import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
-import org.checkerframework.checker.handles.behavior.GenericNode;
-import org.checkerframework.checker.handles.behavior.GuardWithTestNode;
-import org.checkerframework.checker.handles.behavior.IdentityNode;
-import org.checkerframework.checker.handles.behavior.InsertArgumentsNode;
-import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
+import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
-import org.checkerframework.checker.handles.behavior.InvokeExactNode;
-import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
-import org.checkerframework.checker.handles.behavior.TableSwitchNode;
-import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
-import org.checkerframework.checker.handles.behavior.TryFinallyNode;
-import org.checkerframework.checker.handles.behavior.TypeNode;
-import org.checkerframework.checker.handles.behavior.UnwrapNode;
-import org.checkerframework.checker.handles.behavior.WhileLoopNode;
-import org.checkerframework.checker.handles.behavior.WrapNode;
-import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.parser.AccessorParser;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.AccessorBottom;
 import org.checkerframework.checker.handles.qual.Signature;
-import org.checkerframework.checker.handles.qual.SignatureBottom;
 import org.checkerframework.checker.handles.qual.UnknownAccessor;
-import org.checkerframework.checker.handles.qual.UnknownSignature;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -101,7 +63,6 @@ import org.checkerframework.framework.type.typeannotator.TypeAnnotator;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.TreeUtils;
-import org.checkerframework.javacutil.TypesUtils;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
@@ -255,6 +216,11 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessor(node.getArguments().get(0)),
                     extractIntArgument(node.getArguments().get(1)),
                     mapArguments(node, node.getArguments().stream().skip(2))
+                );
+                case "filterCoordinates" -> new FilterCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    mapToSignatures(node.getArguments().stream().skip(2))
                 );
                 default -> null;
             };
