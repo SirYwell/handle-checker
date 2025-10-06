@@ -30,6 +30,7 @@ import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DropCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
+import org.checkerframework.checker.handles.behavior.FilterValueNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.parser.AccessorParser;
@@ -221,6 +222,11 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessor(node.getArguments().get(0)),
                     extractIntArgument(node.getArguments().get(1)),
                     mapToSignatures(node.getArguments().stream().skip(2))
+                );
+                case "filterValue" -> new FilterValueNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractSignature(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
                 );
                 default -> null;
             };
