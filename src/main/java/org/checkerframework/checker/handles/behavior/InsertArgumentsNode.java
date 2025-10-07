@@ -8,31 +8,44 @@ import javax.lang.model.util.Types;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.type.Type;
+import org.checkerframework.checker.handles.type.adapter.Adapter;
+import org.checkerframework.checker.nullness.qual.NonNull;
 
 public record InsertArgumentsNode(SignatureNode target, IntNode pos, List<ClassType> staticArgumentTypes)
     implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
-        final int[] pos = pos().evaluate(context).mapToInt(IntType::value).toArray();
+        return insertObjects(target(), pos(), staticArgumentTypes(), context, Adapter.SIGNATURE_TYPE_ADAPTER);
+    }
+
+    static <T extends Type, N extends BehaviorNode<T>> Stream<T> insertObjects(
+        final N targetNode,
+        final IntNode posNode,
+        final List<ClassType> staticArgumentTypes,
+        final EvaluationContext context,
+                                                                        final Adapter<T> adapter) {
+        final T[] target = targetNode.evaluate(context).toArray(adapter::array);
+        final int[] pos = posNode.evaluate(context).mapToInt(IntType::value).toArray();
         final Types types = context.processingEnv().getTypeUtils();
-        final Stream.Builder<SignatureType> result = Stream.builder();
-        for (final SignatureType t : target) {
+        final Stream.Builder<T> result = Stream.builder();
+        for (final T t : target) {
+            final List<ClassType> classTypes = adapter.typeList(t);
             for (final int p : pos) {
-                if (p < 0 || p + staticArgumentTypes.size() > t.parameterTypes().size()) {
-                    context.error("methodhandles.insertarguments.pos.range");
+                if (p < 0 || p + staticArgumentTypes.size() > classTypes.size()) {
+                    context.error("methodhandles.insert.pos.range");
                     return Stream.empty();
                 }
                 for (int i = 0; i < staticArgumentTypes.size(); i++) {
-                    if (!types.isAssignable(staticArgumentTypes.get(i).type(), t.parameterTypes().get(i + p).type())) {
-                        context.error("methodhandles.insertarguments.type.mismatch");
+                    if (!types.isAssignable(staticArgumentTypes.get(i).type(), classTypes.get(i + p).type())) {
+                        context.error("methodhandles.insert.type.mismatch");
                         return Stream.empty();
                     }
                 }
-                final ArrayList<ClassType> newParams = new ArrayList<>(t.parameterTypes());
+                final ArrayList<ClassType> newParams = new ArrayList<>(classTypes);
                 newParams.subList(p, p + staticArgumentTypes.size()).clear();
-                result.add(new SignatureType(newParams, t.returnType()));
+                result.add(adapter.construct(newParams, adapter.type(t)));
             }
         }
         return result.build();

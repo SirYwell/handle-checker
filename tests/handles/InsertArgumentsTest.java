@@ -13,11 +13,11 @@ class InsertArgumentsTest {
     @Signature("(int,String,CharSequence)int") MethodHandle mh12 = MethodHandles.insertArguments(mh02, 1, 123);
     @Signature("(int,float)int") MethodHandle mh13 = MethodHandles.insertArguments(mh02, 2, "a", "b");
 
-    // :: error: (methodhandles.insertarguments.pos.range)
+    // :: error: (methodhandles.insert.pos.range)
     MethodHandle mh20 = MethodHandles.insertArguments(mh00, -1);
-    // :: error: (methodhandles.insertarguments.pos.range)
+    // :: error: (methodhandles.insert.pos.range)
     MethodHandle mh21 = MethodHandles.insertArguments(mh00, 0, 321);
-    // :: error: (methodhandles.insertarguments.type.mismatch)
+    // :: error: (methodhandles.insert.type.mismatch)
     MethodHandle mh22 = MethodHandles.insertArguments(mh01, 0, 321f);
   }
 }

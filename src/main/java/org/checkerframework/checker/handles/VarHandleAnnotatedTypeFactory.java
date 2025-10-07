@@ -31,6 +31,7 @@ import org.checkerframework.checker.handles.behavior.DropCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterValueNode;
+import org.checkerframework.checker.handles.behavior.InsertCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.parser.AccessorParser;
@@ -227,6 +228,11 @@ public class VarHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessor(node.getArguments().get(0)),
                     extractSignature(node.getArguments().get(1)),
                     extractSignature(node.getArguments().get(2))
+                );
+                case "insertCoordinates" -> new InsertCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    staticArgumentTypes(node.getArguments().stream().skip(2))
                 );
                 default -> null;
             };
