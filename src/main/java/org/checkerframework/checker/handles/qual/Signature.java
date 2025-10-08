@@ -10,7 +10,7 @@ import org.checkerframework.framework.qual.SubtypeOf;
 /**
  * The value is definitely TODO. It is safe to use for TODO.
  */
-@SubtypeOf({UnknownSignature.class})
+@SubtypeOf({UnknownHandle.class})
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE_USE, ElementType.TYPE_PARAMETER})
 public @interface Signature {

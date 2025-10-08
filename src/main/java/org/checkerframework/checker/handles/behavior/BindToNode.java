@@ -3,7 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import java.util.List;
 import java.util.stream.Stream;
 
-import org.checkerframework.checker.handles.qual.UnknownSignature;
+import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.javacutil.AnnotationBuilder;
@@ -17,7 +17,7 @@ public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType
             .toArray(String[]::new);
         if (list.length != signatureNode().evaluate(context).count()) {
             context.annotations().replaceAnnotation(AnnotationBuilder.fromClass(context.processingEnv()
-                .getElementUtils(), UnknownSignature.class));
+                .getElementUtils(), UnknownHandle.class));
         } else {
             replaceSignature(context, list);
         }

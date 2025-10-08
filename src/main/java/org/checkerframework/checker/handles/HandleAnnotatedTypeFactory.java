@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles;
 
 import java.lang.annotation.Annotation;
+import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -17,38 +18,49 @@ import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
+import org.checkerframework.checker.handles.behavior.AccessModeTypeNode;
+import org.checkerframework.checker.handles.behavior.AccessorNode;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
+import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
 import org.checkerframework.checker.handles.behavior.AsTypeNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
+import org.checkerframework.checker.handles.behavior.ByteArrayViewVarHandleNode;
+import org.checkerframework.checker.handles.behavior.ByteBufferViewVarHandleNode;
 import org.checkerframework.checker.handles.behavior.CatchExceptionNode;
 import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
 import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
+import org.checkerframework.checker.handles.behavior.CollectCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.CountedLoopNode;
+import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
+import org.checkerframework.checker.handles.behavior.DropCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.DropReturnNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
+import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
+import org.checkerframework.checker.handles.behavior.FilterValueNode;
 import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
 import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
 import org.checkerframework.checker.handles.behavior.GuardWithTestNode;
 import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.InsertArgumentsNode;
+import org.checkerframework.checker.handles.behavior.InsertCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
@@ -63,14 +75,14 @@ import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WhileLoopNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
+import org.checkerframework.checker.handles.parser.AccessorParser;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
-import org.checkerframework.checker.handles.qual.AccessorBottom;
-import org.checkerframework.checker.handles.qual.HandleMethod;
+import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.HandleBottom;
 import org.checkerframework.checker.handles.qual.Signature;
-import org.checkerframework.checker.handles.qual.SignatureBottom;
-import org.checkerframework.checker.handles.qual.UnknownAccessor;
-import org.checkerframework.checker.handles.qual.UnknownSignature;
+import org.checkerframework.checker.handles.qual.UnknownHandle;
+import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
@@ -84,6 +96,7 @@ import org.checkerframework.common.reflection.qual.ClassVal;
 import org.checkerframework.common.value.ValueChecker;
 import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
+import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
 import org.checkerframework.framework.type.QualifierHierarchy;
@@ -99,37 +112,39 @@ import org.checkerframework.javacutil.TypesUtils;
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
 @SuppressWarnings("this-escape")
-public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
+public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     private static final ScopedValue<Tree> TREE_CONTEXT = ScopedValue.newInstance();
-    private final ExecutableElement receiverMethod =
-        TreeUtils.getMethod(HandleMethod.class, "receiver", 0, getProcessingEnv());
-    private final ExecutableElement classValValueMethod =
-        TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement signatureValueMethod =
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement accessorValueMethod =
+        TreeUtils.getMethod(Accessor.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement classValValueMethod =
+        TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
         TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement boolValValueMethod =
         TreeUtils.getMethod(BoolVal.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement stringValValueMethod =
+        TreeUtils.getMethod(StringVal.class, "value", 0, getProcessingEnv());
 
-    public MethodHandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
+    public HandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
         postInit();
     }
 
-    public MethodHandleAnnotatedTypeFactory(final BaseTypeChecker checker) {
+    public HandleAnnotatedTypeFactory(final BaseTypeChecker checker) {
         super(checker);
         postInit();
     }
 
     @Override
     protected Set<Class<? extends Annotation>> createSupportedTypeQualifiers() {
-        return Set.of(UnknownSignature.class, Signature.class, SignatureBottom.class);
+        return Set.of(UnknownHandle.class, Signature.class, Accessor.class, HandleBottom.class);
     }
 
     @Override
     protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type) {
-        final AnnotationMirror annotation = type.getAnnotation(Signature.class);
+        AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
             final List<String> signatures = getElementValueArray(annotation, signatureValueMethod, String.class);
             final EvaluationContext context = new EvaluationContext(this, type, tree);
@@ -138,6 +153,19 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .map(SignatureType::toString)
                 .toList();
             final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), Signature.class)
+                .setValue("value", list)
+                .build();
+            type.replaceAnnotation(replacement);
+        }
+        annotation = type.getAnnotation(Accessor.class);
+        if (annotation != null) {
+            final List<String> signatures = getElementValueArray(annotation, accessorValueMethod, String.class);
+            final EvaluationContext context = new EvaluationContext(this, type, tree);
+            final List<String> list = signatures.stream()
+                .map(s -> AccessorParser.INSTANCE.parse(s, context))
+                .map(AccessorType::toString)
+                .toList();
+            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), Accessor.class)
                 .setValue("value", list)
                 .build();
             type.replaceAnnotation(replacement);
@@ -164,9 +192,10 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     private class HandlesTreeAnnotator extends TreeAnnotator {
 
         private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
+        private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
 
         protected HandlesTreeAnnotator() {
-            super(MethodHandleAnnotatedTypeFactory.this);
+            super(HandleAnnotatedTypeFactory.this);
         }
 
         @Override
@@ -177,7 +206,7 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (b == null) {
                 return null;
             }
-            b.apply(new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, annotatedTypeMirror, node));
+            b.apply(new EvaluationContext(HandleAnnotatedTypeFactory.this, annotatedTypeMirror, node));
             return super.visitMethodInvocation(node, annotatedTypeMirror);
         }
 
@@ -190,6 +219,17 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "java.lang.invoke.MethodHandles" -> handleMethodHandlesMethod(identifier, node);
                 case "java.lang.invoke.MethodHandle" -> handleMethodHandleMethod(identifier, node);
                 case "java.lang.invoke.MethodType" -> handleMethodTypeMethod(identifier, node);
+                case "java.lang.invoke.VarHandle" -> handleVarHandleMethod(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode<?> handleVarHandleMethod(final String identifier, final MethodInvocationTree node) {
+            return switch (identifier) {
+                case "accessModeType" -> new AccessModeTypeNode(
+                    extractAccessor(receiver(node)),
+                    extractAccessMode(node.getArguments().getFirst())
+                );
                 default -> null;
             };
         }
@@ -237,6 +277,17 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "wrap" -> new WrapNode(extractSignature(receiver(node)));
                 default -> null;
             };
+        }
+
+        private List<VarHandle.AccessMode> extractAccessMode(final ExpressionTree argument) {
+            final var factory = getTypeFactoryOfSubchecker(ValueChecker.class);
+            final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
+            final AnnotationMirror annotation = type.getAnnotation(StringVal.class);
+            if (annotation == null) {
+                return null;
+            }
+            final List<String> values = getElementValueArray(annotation, stringValValueMethod, String.class);
+            return values.stream().map(VarHandle.AccessMode::valueOf).toList();
         }
 
         private BooleanNode extractBooleanArgument(final ExpressionTree argument) {
@@ -304,7 +355,13 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     new ArrayElementGetterNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "arrayElementSetter" ->
                     new ArrayElementSetterNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "arrayElementVarHandle" ->
+                    new ArrayElementVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "arrayLength" -> new ArrayLengthNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "byteArrayViewVarHandle" ->
+                    new ByteArrayViewVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
+                case "byteBufferViewVarHandle" ->
+                    new ByteBufferViewVarHandleNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "catchException" -> new CatchExceptionNode(
                     extractSignature(node.getArguments().getFirst()),
                     extractClassArgument(node, node.getArguments().get(1)),
@@ -314,6 +371,11 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(node.getArguments().getFirst()),
                     extractIntArgument(node.getArguments().get(1)),
                     extractSignature(node.getArguments().getLast())
+                );
+                case "collectCoordinates" -> new CollectCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
                 );
                 case "constant" -> new ConstantNode(
                     extractClassArgument(node, node.getArguments().getFirst()),
@@ -345,6 +407,11 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         mapArguments(node, node.getArguments().stream().skip(2))
                     );
                 }
+                case "dropCoordinates" -> new DropCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    mapArguments(node, node.getArguments().stream().skip(2))
+                );
                 case "dropReturn" -> new DropReturnNode(extractSignature(node.getArguments().getFirst()));
                 case "empty" -> new EmptyNode(extractSignature(node.getArguments().getFirst()));
                 case "filterArguments" -> new FilterArgumentsNode(
@@ -352,9 +419,19 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractIntArgument(node.getArguments().get(1)),
                     mapToSignatures(node.getArguments().stream().skip(2))
                 );
+                case "filterCoordinates" -> new FilterCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    mapToSignatures(node.getArguments().stream().skip(2))
+                );
                 case "filterReturnValue" -> new FilterReturnValueNode(
                     extractSignature(node.getArguments().getFirst()),
                     extractSignature(node.getArguments().getLast())
+                );
+                case "filterValue" -> new FilterValueNode(
+                    extractAccessor(node.getArguments().get(0)),
+                    extractSignature(node.getArguments().get(1)),
+                    extractSignature(node.getArguments().get(2))
                 );
                 case "foldArguments" -> {
                     IntNode pos;
@@ -378,6 +455,11 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "identity" -> new IdentityNode(extractClassArgument(node, node.getArguments().getFirst()));
                 case "insertArguments" -> new InsertArgumentsNode(
                     extractSignature(node.getArguments().get(0)),
+                    extractIntArgument(node.getArguments().get(1)),
+                    staticArgumentTypes(node.getArguments().stream().skip(2))
+                );
+                case "insertCoordinates" -> new InsertCoordinatesNode(
+                    extractAccessor(node.getArguments().get(0)),
                     extractIntArgument(node.getArguments().get(1)),
                     staticArgumentTypes(node.getArguments().stream().skip(2))
                 );
@@ -416,7 +498,7 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (annotation == null) {
                 return defaultValue;
             }
-            final EvaluationContext context = new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, type, node);
+            final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
             final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
             final List<SignatureType> normalized = raw.stream()
                 .map(value -> SignatureParser.INSTANCE.parse(value, context))
@@ -424,8 +506,27 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             return new DirectSignatureNode(normalized);
         }
 
+        private @PolyNull AccessorNode extractAccessor(final ExpressionTree node,
+                                                       @PolyNull AccessorNode defaultValue) {
+            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final AnnotationMirror annotation = type.getAnnotation(Accessor.class);
+            if (annotation == null) {
+                return defaultValue;
+            }
+            final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
+            final List<String> raw = getElementValueArray(annotation, accessorValueMethod, String.class);
+            final List<AccessorType> normalized = raw.stream()
+                .map(value -> AccessorParser.INSTANCE.parse(value, context))
+                .toList();
+            return new DirectAccessorNode(normalized);
+        }
+
         private SignatureNode extractSignature(final ExpressionTree node) {
             return extractSignature(node, DEFAULT_SIGNATURE);
+        }
+
+        private AccessorNode extractAccessor(final ExpressionTree node) {
+            return extractAccessor(node, DEFAULT_ACCESSOR);
         }
 
         private ClassNode extractClassArgument(final MethodInvocationTree node,
@@ -444,7 +545,7 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 }
                 return null;
             }
-            final EvaluationContext context = new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, type, node);
+            final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
             final List<ClassType> classTypes =
                 getElementValueArray(annotation, classValValueMethod, String.class)
                     .stream()
@@ -491,7 +592,7 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     class HandlesTypeAnnotator extends TypeAnnotator {
 
         protected HandlesTypeAnnotator() {
-            super(MethodHandleAnnotatedTypeFactory.this);
+            super(HandleAnnotatedTypeFactory.this);
         }
     }
 
@@ -500,27 +601,36 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         protected SignatureQualifierHierarchy(
             final Collection<Class<? extends Annotation>> qualifierClasses,
             final Elements elements) {
-            super(qualifierClasses, elements, MethodHandleAnnotatedTypeFactory.this);
+            super(qualifierClasses, elements, HandleAnnotatedTypeFactory.this);
         }
 
         @Override
         protected boolean isSubtypeQualifiers(final AnnotationMirror subQualifier,
                                               final AnnotationMirror superQualifier) {
             if (AnnotationUtils.areSame(subQualifier, superQualifier)
-                || areSameByClass(superQualifier, UnknownSignature.class)
-                || areSameByClass(subQualifier, SignatureBottom.class)) {
+                || areSameByClass(superQualifier, UnknownHandle.class)
+                || areSameByClass(subQualifier, HandleBottom.class)) {
                 return true;
             }
-            if (areSameByClass(subQualifier, UnknownSignature.class)
-                || areSameByClass(superQualifier, SignatureBottom.class)) {
+            if (areSameByClass(subQualifier, UnknownHandle.class)
+                || areSameByClass(superQualifier, HandleBottom.class)) {
                 return false;
             }
 
-            // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
-            final List<String> sub = getElementValueArray(subQualifier, signatureValueMethod, String.class);
-            final List<String> sup = getElementValueArray(superQualifier, signatureValueMethod, String.class);
+            if (areSameByClass(subQualifier, Signature.class) && areSameByClass(superQualifier, Signature.class)) {
+                // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
+                final List<String> sub = getElementValueArray(subQualifier, signatureValueMethod, String.class);
+                final List<String> sup = getElementValueArray(superQualifier, signatureValueMethod, String.class);
 
-            return new HashSet<>(sup).containsAll(sub);
+                return new HashSet<>(sup).containsAll(sub);
+            } else if (areSameByClass(subQualifier, Accessor.class) && areSameByClass(superQualifier, Accessor.class)) {
+                // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
+                final List<String> sub = getElementValueArray(subQualifier, accessorValueMethod, String.class);
+                final List<String> sup = getElementValueArray(superQualifier, accessorValueMethod, String.class);
+
+                return new HashSet<>(sup).containsAll(sub);
+            }
+            return false;
         }
 
         @Override
@@ -541,13 +651,27 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
                         final EvaluationContext context =
-                            new EvaluationContext(MethodHandleAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
+                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
                             .map(s -> SignatureParser.INSTANCE.parse(s, context))
                             .map(SignatureType::toString)
                             .distinct()
                             .toList();
                         yield new AnnotationBuilder(getProcessingEnv(), Signature.class)
+                            .setValue(signatureValueMethod, combined)
+                            .build();
+                    }
+                    case "org.checkerframework.checker.handles.qual.Accessor" -> {
+                        final List<String> s1 = getElementValueArray(qualifier1, accessorValueMethod, String.class);
+                        final List<String> s2 = getElementValueArray(qualifier2, accessorValueMethod, String.class);
+                        final EvaluationContext context =
+                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
+                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
+                            .map(s -> AccessorParser.INSTANCE.parse(s, context))
+                            .map(AccessorType::toString)
+                            .distinct()
+                            .toList();
+                        yield new AnnotationBuilder(getProcessingEnv(), Accessor.class)
                             .setValue(signatureValueMethod, combined)
                             .build();
                     }
