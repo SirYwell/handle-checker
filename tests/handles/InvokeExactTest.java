@@ -5,11 +5,15 @@ import java.lang.invoke.*;
 class InvokeExactTest {
     void testInvokeExact(
         @Signature("(Object)void") MethodHandle mh00,
-        @Signature("(int)int") MethodHandle mh01,
+        @Signature("(int,double)int") MethodHandle mh01,
         @Signature("()double") MethodHandle mh02
     ) throws Throwable {
-        // mh00.invokeExact(new Object());
-        // int i00 = (int) mh01.invokeExact(123);
-        // double d00 = (double) mh02.invokeExact();
+        mh00.invokeExact(new Object());
+        int i00 = (int) mh01.invokeExact(123, 321d);
+        double d00 = (double) mh02.invokeExact();
+        // :: error: (methodhandles.invokeexact.parameter.count)
+        int i01 = (int) mh02.invokeExact(123, 321);
+        // :: error: (methodhandles.invokeexact.parameter.type)
+        mh00.invokeExact(null);
     }
 }
