@@ -28,5 +28,7 @@ class AsTypeTest {
     MethodHandle mh52 = mh00.asType(MethodType.methodType(short.class, long.class));
     // :: error: (methodhandle.astype)
     MethodHandle mh53 = mh01.asType(MethodType.methodType(void.class, long.class));
+    // :: error: (methodhandle.astype)
+    MethodHandle mh54 = mh00.asType(MethodType.methodType(void.class, String.class));
   }
 }

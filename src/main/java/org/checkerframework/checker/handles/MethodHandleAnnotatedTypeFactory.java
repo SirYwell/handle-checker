@@ -52,6 +52,7 @@ import org.checkerframework.checker.handles.behavior.InsertArgumentsNode;
 import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
+import org.checkerframework.checker.handles.behavior.InvokeNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
@@ -277,7 +278,14 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     new AsTypeNode(extractSignature(receiver(node)), extractSignature(node.getArguments().getFirst()));
                 case "bindTo" ->
                     new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
-                case "invokeExact" -> new InvokeExactNode(extractSignature(receiver(node)), staticArgumentTypes(node),
+                case "invoke" -> new InvokeNode(
+                    extractSignature(receiver(node)),
+                    staticArgumentTypes(node),
+                    staticReturnType(node)
+                );
+                case "invokeExact" -> new InvokeExactNode(
+                    extractSignature(receiver(node)),
+                    staticArgumentTypes(node),
                     staticReturnType(node));
                 case "type" -> new TypeNode(extractSignature(receiver(node)));
                 default -> null;
