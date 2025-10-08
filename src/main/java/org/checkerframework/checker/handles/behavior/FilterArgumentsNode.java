@@ -78,7 +78,7 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
                             }
                             // add signatures with all the possible variants
                             for (final SignatureType filterType : filter) {
-                                if (!types.isSameType(prevTypes.get(p).type(), filterType.returnType().type())) {
+                                if (!prevTypes.get(p).isSameType(filterType.returnType(), types)) {
                                     context.error("methodhandles.filterarguments.type.mismatch");
                                     return Stream.empty();
                                 }

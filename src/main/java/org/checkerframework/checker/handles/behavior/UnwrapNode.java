@@ -31,8 +31,8 @@ public record UnwrapNode(SignatureNode receiver) implements SignatureNode {
         if (TypesUtils.isBoxedPrimitive(clazz.type())) {
             return new ClassType(typeUtils.unboxedType(clazz.type()));
         }
-        final TypeElement voidType = context.processingEnv().getElementUtils().getTypeElement("java.lang.Void");
-        if (atReturn && typeUtils.isSameType(voidType.asType(), clazz.type())) {
+        final ClassType voidType = context.getTypeByName("java.lang.Void");
+        if (atReturn && voidType.isSameType(clazz, typeUtils)) {
             return new ClassType(context.processingEnv().getTypeUtils().getNoType(TypeKind.VOID));
         }
         return clazz;

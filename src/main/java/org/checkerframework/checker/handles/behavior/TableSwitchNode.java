@@ -32,7 +32,7 @@ public record TableSwitchNode(SignatureNode fallback, List<SignatureNode> target
                         context.error("methodhandles.tableswitch.parameters.mismatch");
                         return Stream.empty();
                     }
-                    if (!types.isSameType(t.returnType().type(), f.returnType().type())) {
+                    if (!t.returnType().isSameType(f.returnType(), types)) {
                         context.error("methodhandles.tableswitch.return.mismatch");
                     }
                 }

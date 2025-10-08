@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.type;
 import java.util.List;
 import java.util.stream.Collectors;
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.Types;
 
 public record AccessorType(List<ClassType> coordinateTypes, ClassType variableType) implements Type {
     public AccessorType {
@@ -12,5 +13,24 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
     @Override
     public String toString() {
         return "(" + coordinateTypes.stream().map(ClassType::type).map(TypeMirror::toString).collect(Collectors.joining(",")) + ";" + variableType.type().toString() + ")";
+    }
+
+    @Override
+    public boolean isSameType(final Type other, final Types types) {
+        if (!(other instanceof AccessorType(List<ClassType> coords, ClassType var))) {
+            return false;
+        }
+        if (!variableType().isSameType(var, types)) {
+            return false;
+        }
+        if (coordinateTypes().size() != coords.size()) {
+            return false;
+        }
+        for (int i = 0; i < coordinateTypes().size(); i++) {
+            if (!coordinateTypes().get(i).isSameType(coords.get(i), types)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

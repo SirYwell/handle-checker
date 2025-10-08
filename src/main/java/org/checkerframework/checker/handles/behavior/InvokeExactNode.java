@@ -27,7 +27,7 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
                 return Stream.empty();
             }
             for (int i = 0; i < size; i++) {
-                if (!typeUtils.isSameType(parameterTypes.get(i).type(), staticArgumentTypes().get(i).type())) {
+                if (!parameterTypes.get(i).isSameType(staticArgumentTypes().get(i), typeUtils)) {
                     context.error("methodhandles.invokeexact.parameter.type", i);
                     return Stream.empty();
                 }

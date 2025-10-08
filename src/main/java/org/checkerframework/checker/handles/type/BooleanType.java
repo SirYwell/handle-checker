@@ -1,6 +1,13 @@
 package org.checkerframework.checker.handles.type;
 
+import javax.lang.model.util.Types;
+
 public enum BooleanType implements Type {
     TRUE,
-    FALSE
+    FALSE;
+
+    @Override
+    public boolean isSameType(final Type other, final Types types) {
+        return this == other;
+    }
 }

@@ -22,7 +22,7 @@ public record FilterValueNode(AccessorNode target, SignatureNode toTarget, Signa
         for (final AccessorType t : target) {
             final ClassType variableType = t.variableType();
             for (final SignatureType tt : toTarget) {
-                if (tt.parameterTypes().isEmpty() || !types.isSameType(variableType.type(), tt.returnType().type())) {
+                if (tt.parameterTypes().isEmpty() || !variableType.isSameType(tt.returnType(), types)) {
                     context.error("methodhandles.filtervalue.variable.type.mismatch");
                     return Stream.empty();
                 }
@@ -31,16 +31,16 @@ public record FilterValueNode(AccessorNode target, SignatureNode toTarget, Signa
                         context.error("methodhandles.filtervalue.parameter.count.mismatch");
                         return Stream.empty();
                     }
-                    if (!types.isSameType(variableType.type(), ft.parameterTypes().getLast().type())) {
+                    if (!variableType.isSameType(ft.parameterTypes().getLast(), types)) {
                         context.error("methodhandles.filtervalue.variable.type.mismatch");
                         return Stream.empty();
                     }
-                    if (!types.isSameType(ft.returnType().type(), tt.parameterTypes().getLast().type())) {
+                    if (!ft.returnType().isSameType(tt.parameterTypes().getLast(), types)) {
                         context.error("methodhandles.filtervalue.variable.type.mismatch");
                         return Stream.empty();
                     }
                     for (int i = 0; i < ft.parameterTypes().size() - 1; i++) {
-                        if (!types.isSameType(tt.parameterTypes().get(i).type(), ft.parameterTypes().get(i).type())) {
+                        if (!tt.parameterTypes().get(i).isSameType(ft.parameterTypes().get(i), types)) {
                             context.error("methodhandles.filtervalue.parameter.type.mismatch");
                             return Stream.empty();
                         }

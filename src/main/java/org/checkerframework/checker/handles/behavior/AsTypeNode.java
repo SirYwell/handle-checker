@@ -56,7 +56,7 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
     }
 
     private @Nullable ClassType asType(final ClassType t0, final ClassType t1, final Types types) {
-        if (types.isSameType(t0.type(), t1.type())) {
+        if (t0.isSameType(t1, types)) {
             return t0;
         }
         final boolean t0Primitive = TypesUtils.isPrimitive(t0.type());

@@ -28,7 +28,7 @@ public record GuardWithTestNode(SignatureNode test, SignatureNode target, Signat
                     context.error("methodhandles.guardwithtest.parameters.mismatch");
                     return Stream.empty();
                 }
-                if (!types.isSameType(targetType.returnType().type(), fallbackType.returnType().type())) {
+                if (!targetType.returnType().isSameType(fallbackType.returnType(), types)) {
                     context.error("methodhandles.guardwithtest.return.mismatch");
                     return Stream.empty();
                 }

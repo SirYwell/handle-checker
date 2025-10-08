@@ -31,7 +31,7 @@ public record FilterReturnValueNode(SignatureNode target, SignatureNode filter) 
                     result.add(fresh);
                     continue;
                 }
-                if (!types.isSameType(t.returnType().type(), f.parameterTypes().getFirst().type())) {
+                if (!t.returnType().isSameType(f.parameterTypes().getFirst(), types)) {
                     context.error("methodhandles.filterreturnvalue.type.mismatch");
                     return Stream.empty();
                 }

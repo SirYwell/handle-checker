@@ -46,7 +46,7 @@ public record EvaluationContext(
         return processingEnv().getTypeUtils().getPrimitiveType(TypeKind.BOOLEAN);
     }
 
-    public TypeMirror getTypeByName(final @FullyQualifiedName String fqName) {
-        return processingEnv().getElementUtils().getTypeElement(fqName).asType();
+    public ClassType getTypeByName(final @FullyQualifiedName String fqName) {
+        return new ClassType(processingEnv().getElementUtils().getTypeElement(fqName).asType());
     }
 }

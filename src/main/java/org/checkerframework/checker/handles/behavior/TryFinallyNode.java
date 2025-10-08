@@ -17,21 +17,21 @@ public record TryFinallyNode(SignatureNode target, SignatureNode cleanup)
         final Types types = context.processingEnv().getTypeUtils();
         final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
         final SignatureType[] cleanup = cleanup().evaluate(context).toArray(SignatureType[]::new);
-        final TypeMirror throwable = context.getTypeByName("java.lang.Throwable");
+        final ClassType throwable = context.getTypeByName("java.lang.Throwable");
         for (final SignatureType targetType : target) {
             final boolean isVoid = targetType.returnType().type().getKind() == TypeKind.VOID;
             for (final SignatureType cleanupType : cleanup) {
-                if (!types.isSameType(targetType.returnType().type(), cleanupType.returnType().type())) {
+                if (!targetType.returnType().isSameType(cleanupType.returnType(), types)) {
                     context.error("methodhandles.guardwithtest.return.mismatch");
                     return Stream.empty();
                 }
                 if (cleanupType.parameterTypes().isEmpty() ||
-                    !types.isSameType(throwable, cleanupType.parameterTypes().getFirst().type())) {
+                    !throwable.isSameType(cleanupType.parameterTypes().getFirst(), types)) {
                     context.error("methodhandles.tryfinally.leading.throwable.parameter");
                     return Stream.empty();
                 }
                 if (!isVoid && (cleanupType.parameterTypes().size() < 2 ||
-                    !types.isSameType(cleanupType.parameterTypes().get(1).type(), targetType.returnType().type()))) {
+                    !cleanupType.parameterTypes().get(1).isSameType(targetType.returnType(), types))) {
                     context.error("methodhandles.tryfinally.leading.result.parameter");
                     return Stream.empty();
                 }

@@ -23,15 +23,15 @@ public record CountedLoopNode(SignatureNode start, SignatureNode end, SignatureN
         final SignatureType[] init = init().evaluate(context).toArray(SignatureType[]::new);
         List<SignatureType> result = new ArrayList<>();
         for (final SignatureType bs : body) {
-            final TypeMirror ret = bs.returnType().type();
-            boolean isVoid = ret.getKind() == TypeKind.VOID;
+            final ClassType ret = bs.returnType();
+            boolean isVoid = ret.type().getKind() == TypeKind.VOID;
             int trailing = isVoid ? 1 : 2;
             final int bSize = bs.parameterTypes().size();
             if (bSize < trailing) {
                 context.error("methodhandles.countedloop.parameters.missing");
                 return Stream.empty();
             }
-            if (!isVoid && !types.isSameType(bs.parameterTypes().getFirst().type(), ret)) {
+            if (!isVoid && !bs.parameterTypes().getFirst().isSameType(ret, types)) {
                 context.error("methodhandles.countedloop.return.parameter");
                 return Stream.empty();
             }

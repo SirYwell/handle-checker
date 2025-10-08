@@ -30,7 +30,7 @@ enum NodeSupport {
         for (int i = 0; i < a.size(); i++) {
             ClassType ca = a.get(i);
             ClassType cb = b.get(i);
-            if (!types.isSameType(ca.type(), cb.type())) {
+            if (!ca.isSameType(cb, types)) {
                 return false;
             }
         }

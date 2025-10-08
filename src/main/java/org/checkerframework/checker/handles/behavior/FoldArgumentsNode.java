@@ -35,7 +35,7 @@ public record FoldArgumentsNode(SignatureNode target, IntNode pos, SignatureNode
                     List<ClassType> newTypes = new ArrayList<>(t.parameterTypes());
                     if (!isVoid) {
                         final ClassType expectedReturnType = newTypes.get(p);
-                        if (!types.isSameType(expectedReturnType.type(), c.returnType().type())) {
+                        if (!expectedReturnType.isSameType(c.returnType(), types)) {
                             context.error("methodhandles.foldarguments.type.return");
                             return Stream.empty();
                         }
@@ -43,7 +43,7 @@ public record FoldArgumentsNode(SignatureNode target, IntNode pos, SignatureNode
                     }
                     int i = 0;
                     for (final ClassType classType : newTypes.subList(p, p + c.parameterTypes().size())) {
-                        if (!types.isSameType(classType.type(), c.parameterTypes().get(i).type())) {
+                        if (!classType.isSameType(c.parameterTypes().get(i), types)) {
                             context.error("methodhandles.foldarguments.type.parameter");
                             return Stream.empty();
                         }
