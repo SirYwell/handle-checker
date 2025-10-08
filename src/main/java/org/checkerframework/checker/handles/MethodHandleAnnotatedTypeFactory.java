@@ -22,6 +22,7 @@ import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
+import org.checkerframework.checker.handles.behavior.AsTypeNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
 import org.checkerframework.checker.handles.behavior.BooleanNode;
@@ -272,6 +273,8 @@ public class MethodHandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
+                case "asType" ->
+                    new AsTypeNode(extractSignature(receiver(node)), extractSignature(node.getArguments().getFirst()));
                 case "bindTo" ->
                     new BindToNode(extractSignature(receiver(node)), extractStaticType(node.getArguments(), 0));
                 case "invokeExact" -> new InvokeExactNode(extractSignature(receiver(node)), staticArgumentTypes(node),

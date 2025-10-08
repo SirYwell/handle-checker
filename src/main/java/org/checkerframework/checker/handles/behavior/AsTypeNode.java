@@ -1,0 +1,113 @@
+package org.checkerframework.checker.handles.behavior;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import javax.annotation.Nullable;
+import javax.lang.model.type.PrimitiveType;
+import javax.lang.model.type.TypeKind;
+import javax.lang.model.util.Types;
+
+import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.javacutil.TypesUtils;
+
+public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implements SignatureNode {
+    @Override
+    public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        final SignatureType[] receiver = receiver().evaluate(context).toArray(SignatureType[]::new);
+        final SignatureType[] newType = newType().evaluate(context).toArray(SignatureType[]::new);
+        Stream.Builder<SignatureType> result = Stream.builder();
+        for (final SignatureType r : receiver) {
+            for (final SignatureType n : newType) {
+                if (!asType(r, n, result, context)) {
+                    context.checker().reportError(context.tree(), "methodhandle.astype");
+                    return Stream.empty();
+                }
+            }
+        }
+        return result.build();
+    }
+
+    private boolean asType(final SignatureType receiver, final SignatureType newType,
+                           final Stream.Builder<SignatureType> result, final EvaluationContext context) {
+        final List<ClassType> oldParams = receiver.parameterTypes();
+        final List<ClassType> newParams = newType.parameterTypes();
+        if (oldParams.size() != newParams.size()) {
+            // TODO deal with varargs
+            return false;
+        }
+        final Types types = context.processingEnv().getTypeUtils();
+        if (asType(receiver.returnType(), newType.returnType(), types) == null) {
+            return false;
+        }
+        for (int i = 0; i < oldParams.size(); i++) {
+            final ClassType oldParam = oldParams.get(i);
+            final ClassType newParam = newParams.get(i);
+            final ClassType asType = asType(newParam, oldParam, types);
+            if (asType == null) {
+                return false;
+            }
+        }
+        result.add(newType);
+        return true;
+    }
+
+    private @Nullable ClassType asType(final ClassType t0, final ClassType t1, final Types types) {
+        if (types.isSameType(t0.type(), t1.type())) {
+            return t0;
+        }
+        final boolean t0Primitive = TypesUtils.isPrimitive(t0.type());
+        final boolean t1Primitive = TypesUtils.isPrimitive(t1.type());
+        if (t1.type().getKind() == TypeKind.VOID) {
+            // If the return type T1 is marked as void, any returned value is discarded.
+            return t1;
+        }
+        if (t0.type().getKind() == TypeKind.VOID) {
+            // If the return type T0 is void and T1 a reference, a null value is introduced.
+            // If the return type T0 is void and T1 a primitive, a zero value is introduced.
+            return t1;
+        }
+        if (!t0Primitive && !t1Primitive) {
+            // If T0 and T1 are references, then a cast to T1 is applied.
+            return t1;
+        }
+        if (t0Primitive && t1Primitive) {
+            // If T0 and T1 are primitives, then a Java method invocation conversion (JLS 5.3) is applied, if one exists.
+            if (isWideningPrimitiveConversion(t0.type().getKind(), t1.type().getKind())) {
+                return t1;
+            }
+            return null;
+        }
+        if (t0Primitive) {
+            // If T0 is a primitive and T1 a reference, a Java casting conversion (JLS 5.5) is applied if one exists.
+            if (types.isSubtype(types.boxedClass((PrimitiveType) t0.type()).asType(), t1.type())) {
+                return t1;
+            }
+            return null;
+        }
+        // t1 is primitive
+        if (types.isAssignable(t1.type(), t0.type())) {
+            // If T0 is a reference and T1 a primitive, an unboxing conversion will be applied at runtime,
+            // possibly followed by a Java method invocation conversion (JLS 5.3) on the primitive value.
+            return t1;
+
+        }
+        return null;
+    }
+
+    private boolean isWideningPrimitiveConversion(TypeKind from, TypeKind to) {
+        return switch (from) {
+            case BYTE ->
+                Set.of(TypeKind.SHORT, TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
+            case SHORT -> Set.of(TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
+            case INT -> Set.of(TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
+            case LONG -> Set.of(TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
+            case FLOAT -> Objects.equals(TypeKind.DOUBLE, to);
+            case DOUBLE -> false;
+            default -> throw new AssertionError("Unexpected type kind: " + from);
+        };
+    }
+}
