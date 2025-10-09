@@ -69,6 +69,7 @@ import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
 import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
+import org.checkerframework.checker.handles.behavior.ToMethodHandleNode;
 import org.checkerframework.checker.handles.behavior.TryFinallyNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
@@ -227,6 +228,10 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private BehaviorNode<?> handleVarHandleMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
                 case "accessModeType" -> new AccessModeTypeNode(
+                    extractAccessor(receiver(node)),
+                    extractAccessMode(node.getArguments().getFirst())
+                );
+                case "toMethodHandle" -> new ToMethodHandleNode(
                     extractAccessor(receiver(node)),
                     extractAccessMode(node.getArguments().getFirst())
                 );
