@@ -111,6 +111,7 @@ import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
+import static org.checkerframework.javacutil.AnnotationUtils.getElementValueBoolean;
 
 @SuppressWarnings("this-escape")
 public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
@@ -119,6 +120,8 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     private final ExecutableElement accessorValueMethod =
         TreeUtils.getMethod(Accessor.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement accessorExactMethod =
+        TreeUtils.getMethod(Accessor.class, "exact", 0, getProcessingEnv());
     private final ExecutableElement classValValueMethod =
         TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
@@ -153,7 +156,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .map(s -> SignatureParser.INSTANCE.parse(s, context))
                 .map(SignatureType::toString)
                 .toList();
-            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), Signature.class)
+            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), annotation)
                 .setValue("value", list)
                 .build();
             type.replaceAnnotation(replacement);
@@ -166,7 +169,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .map(s -> AccessorParser.INSTANCE.parse(s, context))
                 .map(AccessorType::toString)
                 .toList();
-            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), Accessor.class)
+            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), annotation)
                 .setValue("value", list)
                 .build();
             type.replaceAnnotation(replacement);
@@ -629,6 +632,13 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
                 return new HashSet<>(sup).containsAll(sub);
             } else if (areSameByClass(subQualifier, Accessor.class) && areSameByClass(superQualifier, Accessor.class)) {
+                final boolean exactSub = getElementValueBoolean(subQualifier, accessorExactMethod, true);
+                final boolean exactSup = getElementValueBoolean(superQualifier, accessorExactMethod, true);
+                if (!exactSub && exactSup) {
+                    // Exact behavior is a subtype of inexact behavior.
+                    // The subtype being inexact and the supertype being exact is an invalid state.
+                    return false;
+                }
                 // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
                 final List<String> sub = getElementValueArray(subQualifier, accessorValueMethod, String.class);
                 final List<String> sup = getElementValueArray(superQualifier, accessorValueMethod, String.class);

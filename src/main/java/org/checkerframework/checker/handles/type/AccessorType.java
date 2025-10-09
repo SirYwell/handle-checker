@@ -5,9 +5,13 @@ import java.util.stream.Collectors;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
 
-public record AccessorType(List<ClassType> coordinateTypes, ClassType variableType) implements Type {
+public record AccessorType(List<ClassType> coordinateTypes, ClassType variableType, boolean exact) implements Type {
     public AccessorType {
         coordinateTypes = List.copyOf(coordinateTypes);
+    }
+
+    public AccessorType(List<ClassType> coordinateTypes, ClassType variableType) {
+        this(coordinateTypes, variableType, true);
     }
 
     @Override
@@ -17,7 +21,10 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
 
     @Override
     public boolean isSameType(final Type other, final Types types) {
-        if (!(other instanceof AccessorType(List<ClassType> coords, ClassType var))) {
+        if (!(other instanceof AccessorType(List<ClassType> coords, ClassType var, boolean exactBehavior))) {
+            return false;
+        }
+        if (exact() != exactBehavior) {
             return false;
         }
         if (!variableType().isSameType(var, types)) {
