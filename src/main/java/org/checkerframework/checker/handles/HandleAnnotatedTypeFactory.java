@@ -18,6 +18,7 @@ import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import com.sun.source.tree.Tree;
+import org.checkerframework.checker.handles.behavior.AccessModeInvokeNode;
 import org.checkerframework.checker.handles.behavior.AccessModeTypeNode;
 import org.checkerframework.checker.handles.behavior.AccessorNode;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
@@ -238,7 +239,18 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessor(receiver(node)),
                     extractAccessMode(node.getArguments().getFirst())
                 );
-                default -> null;
+                default -> {
+                    final VarHandle.AccessMode accessMode;
+                    try {
+                        accessMode = VarHandle.AccessMode.valueFromMethodName(identifier);
+                    } catch (final IllegalArgumentException e) {
+                        yield null;
+                    }
+                    yield new AccessModeInvokeNode(
+                        extractAccessor(receiver(node)),
+                        accessMode, new SignatureType(staticArgumentTypes(node), staticReturnType(node))
+                    );
+                }
             };
         }
 
