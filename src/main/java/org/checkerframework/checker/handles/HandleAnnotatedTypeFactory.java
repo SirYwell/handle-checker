@@ -123,8 +123,6 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     private final ExecutableElement accessorValueMethod =
         TreeUtils.getMethod(Accessor.class, "value", 0, getProcessingEnv());
-    private final ExecutableElement accessorExactMethod =
-        TreeUtils.getMethod(Accessor.class, "exact", 0, getProcessingEnv());
     private final ExecutableElement classValValueMethod =
         TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
@@ -611,7 +609,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     }
 
     protected @NonNull Stream<SignatureType> toSignature(final Tree node, final AnnotatedTypeMirror type,
-                                                       final AnnotationMirror annotation) {
+                                                         final AnnotationMirror annotation) {
         final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
         final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
         return raw.stream()
@@ -648,7 +646,6 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             }
 
             if (areSameByClass(subQualifier, Signature.class) && areSameByClass(superQualifier, Signature.class)) {
-                // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
                 final List<String> sub = getElementValueArray(subQualifier, signatureValueMethod, String.class);
                 final List<String> sup = getElementValueArray(superQualifier, signatureValueMethod, String.class);
                 final EvaluationContext context =
@@ -666,18 +663,22 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 }
                 return true;
             } else if (areSameByClass(subQualifier, Accessor.class) && areSameByClass(superQualifier, Accessor.class)) {
-                final boolean exactSub = getElementValueBoolean(subQualifier, accessorExactMethod, true);
-                final boolean exactSup = getElementValueBoolean(superQualifier, accessorExactMethod, true);
-                if (!exactSub && exactSup) {
-                    // Exact behavior is a subtype of inexact behavior.
-                    // The subtype being inexact and the supertype being exact is an invalid state.
-                    return false;
-                }
-                // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
                 final List<String> sub = getElementValueArray(subQualifier, accessorValueMethod, String.class);
                 final List<String> sup = getElementValueArray(superQualifier, accessorValueMethod, String.class);
-
-                return new HashSet<>(sup).containsAll(sub);
+                final EvaluationContext context =
+                    new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf());
+                final List<AccessorType> subSig = sub.stream().map(s -> AccessorParser.INSTANCE.parse(s, context))
+                    .toList();
+                final List<AccessorType> supSig = sup.stream().map(s -> AccessorParser.INSTANCE.parse(s, context))
+                    .toList();
+                for (final AccessorType subtype : subSig) {
+                    for (final AccessorType supertype : supSig) {
+                        if (!subtype.isSubtype(supertype, types)) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
             }
             return false;
         }

@@ -43,4 +43,8 @@ public class Lexer {
             throw new IllegalArgumentException("Expected end of input at position " + pos + " in '" + value + "'");
         }
     }
+
+    public void consume() {
+        this.pos++;
+    }
 }

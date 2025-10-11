@@ -12,6 +12,11 @@ public enum AccessorParser implements Parser<AccessorType> {
 
     @Override
     public AccessorType parse(final Lexer lexer, final EvaluationContext context) {
+        boolean exact = true;
+        if (lexer.peek() == '~') {
+            exact = false;
+            lexer.consume();
+        }
         lexer.expect('(');
         List<ClassType> params = new ArrayList<>();
         while (lexer.peek() != ';') {
@@ -25,7 +30,7 @@ public enum AccessorParser implements Parser<AccessorType> {
         final String returnType = lexer.classReferenceLike();
         lexer.expect(')');
         lexer.expectEOI();
-        return new AccessorType(params, parseClassReference(returnType, context));
+        return new AccessorType(params, parseClassReference(returnType, context), exact);
     }
 
     private ClassType parseClassReference(String ident, EvaluationContext context) {

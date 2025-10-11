@@ -16,7 +16,11 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
 
     @Override
     public String toString() {
-        return "(" + coordinateTypes.stream().map(ClassType::type).map(TypeMirror::toString).collect(Collectors.joining(",")) + ";" + variableType.type().toString() + ")";
+        String pre = "(";
+        if (!exact()) {
+            pre = "~" + pre;
+        }
+        return pre + coordinateTypes.stream().map(ClassType::type).map(TypeMirror::toString).collect(Collectors.joining(",")) + ";" + variableType.type().toString() + ")";
     }
 
     @Override
@@ -50,7 +54,7 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
         if (!(supertype instanceof AccessorType(List<ClassType> coords, ClassType var, boolean exactBehavior))) {
             return false;
         }
-        if (!exact() && exactBehavior) {
+        if (!exactBehavior && exact()) {
             return false;
         }
         return isSameTypeIgnoreExact(types, coords, var);
