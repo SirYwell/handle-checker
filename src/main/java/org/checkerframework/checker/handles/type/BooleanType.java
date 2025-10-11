@@ -10,4 +10,9 @@ public enum BooleanType implements Type {
     public boolean isSameType(final Type other, final Types types) {
         return this == other;
     }
+
+    @Override
+    public boolean isSubtype(final Type supertype, final Types types) {
+        return isSameType(supertype, types);
+    }
 }

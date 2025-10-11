@@ -641,8 +641,20 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 // TODO purely string based is insufficient due to e.g., Object == java.lang.Object
                 final List<String> sub = getElementValueArray(subQualifier, signatureValueMethod, String.class);
                 final List<String> sup = getElementValueArray(superQualifier, signatureValueMethod, String.class);
-
-                return new HashSet<>(sup).containsAll(sub);
+                final EvaluationContext context =
+                    new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf());
+                final List<SignatureType> subSig = sub.stream().map(s -> SignatureParser.INSTANCE.parse(s, context))
+                    .toList();
+                final List<SignatureType> supSig = sup.stream().map(s -> SignatureParser.INSTANCE.parse(s, context))
+                    .toList();
+                for (final SignatureType subtype : subSig) {
+                    for (final SignatureType supertype : supSig) {
+                        if (!subtype.isSubtype(supertype, types)) {
+                            return false;
+                        }
+                    }
+                }
+                return true;
             } else if (areSameByClass(subQualifier, Accessor.class) && areSameByClass(superQualifier, Accessor.class)) {
                 final boolean exactSub = getElementValueBoolean(subQualifier, accessorExactMethod, true);
                 final boolean exactSup = getElementValueBoolean(superQualifier, accessorExactMethod, true);

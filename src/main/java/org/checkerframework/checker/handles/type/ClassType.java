@@ -23,4 +23,9 @@ public record ClassType(TypeMirror type, @Nullable Type addition) implements Typ
         }
         return addition() == null || addition().isSameType(add, types);
     }
+
+    @Override
+    public boolean isSubtype(final Type supertype, final Types types) {
+        throw new UnsupportedOperationException("todo");
+    }
 }

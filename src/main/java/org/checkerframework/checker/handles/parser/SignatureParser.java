@@ -11,24 +11,38 @@ public enum SignatureParser implements Parser<SignatureType> {
     INSTANCE;
 
     @Override
-    public SignatureType parse(final String value, final EvaluationContext context) {
-        final Lexer lexer = new Lexer(value);
+    public SignatureType parse(final Lexer lexer, final EvaluationContext context) {
         lexer.expect('(');
         List<ClassType> params = new ArrayList<>();
+        boolean variadic = false;
         while (lexer.peek() != ')') {
-            final String ident = lexer.classReferenceLike();
-            params.add(parseClassReference(ident, context));
+            String ident = lexer.classReferenceLike();
+            if (ident.endsWith("...")) {
+                ident = ident.substring(0, ident.length() - 3) + "[]";
+                variadic = true;
+            }
+            ClassType ct = parseClassType(ident, context);
+            ct = parseAdditional(ct, lexer, context);
+            params.add(ct);
             if (lexer.peek() != ')') {
+                if (variadic) {
+                    context.error("methodhandles.signature.variadic.last");
+                    throw new IllegalStateException("Variadic must be last");
+                }
                 lexer.expect(',', ')');
             }
         }
         lexer.expect(')');
         final String returnType = lexer.classReferenceLike();
         lexer.expectEOI();
-        return new SignatureType(params, parseClassReference(returnType, context));
+        return new SignatureType(params, parseClassType(returnType, context), variadic);
     }
 
-    private ClassType parseClassReference(String ident, EvaluationContext context) {
+    private ClassType parseAdditional(final ClassType classType, final Lexer lexer, final EvaluationContext context) {
+        return classType;
+    }
+
+    private ClassType parseClassType(String ident, EvaluationContext context) {
         return TypeParser.INSTANCE.parse(ident, context);
     }
 }

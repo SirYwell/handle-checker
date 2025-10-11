@@ -27,6 +27,10 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
         if (exact() != exactBehavior) {
             return false;
         }
+        return isSameTypeIgnoreExact(types, coords, var);
+    }
+
+    private boolean isSameTypeIgnoreExact(final Types types, final List<ClassType> coords, final ClassType var) {
         if (!variableType().isSameType(var, types)) {
             return false;
         }
@@ -39,5 +43,16 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
             }
         }
         return true;
+    }
+
+    @Override
+    public boolean isSubtype(final Type supertype, final Types types) {
+        if (!(supertype instanceof AccessorType(List<ClassType> coords, ClassType var, boolean exactBehavior))) {
+            return false;
+        }
+        if (!exact() && exactBehavior) {
+            return false;
+        }
+        return isSameTypeIgnoreExact(types, coords, var);
     }
 }

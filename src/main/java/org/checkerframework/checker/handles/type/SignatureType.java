@@ -6,9 +6,13 @@ import java.util.stream.Collectors;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
 
-public record SignatureType(List<ClassType> parameterTypes, ClassType returnType) implements Type {
+public record SignatureType(List<ClassType> parameterTypes, ClassType returnType, boolean variadic) implements Type {
     public SignatureType {
         parameterTypes = List.copyOf(parameterTypes);
+    }
+
+    public SignatureType(List<ClassType> parameterTypes, ClassType returnType) {
+        this(parameterTypes, returnType, false);
     }
 
     public SignatureType appendParameterType(ClassType parameterType) {
@@ -23,14 +27,28 @@ public record SignatureType(List<ClassType> parameterTypes, ClassType returnType
 
     @Override
     public String toString() {
-        return "(" + parameterTypes.stream().map(ClassType::type).map(TypeMirror::toString).collect(Collectors.joining(",")) + ")" + returnType.type().toString();
+        String params = parameterTypes().stream()
+            .map(ClassType::type)
+            .map(TypeMirror::toString)
+            .collect(Collectors.joining(","));
+        if (variadic()) {
+            params = params.substring(0, params.length() - 2) + "...";
+        }
+        return "(" + params + ")" + returnType().type().toString();
     }
 
     @Override
     public boolean isSameType(final Type other, final Types types) {
-        if (!(other instanceof SignatureType(List<ClassType> params, ClassType ret))) {
+        if (!(other instanceof SignatureType(List<ClassType> params, ClassType ret, boolean var))) {
             return false;
         }
+        if (variadic() != var) {
+            return false;
+        }
+        return isSameIgnoringVariadic(types, params, ret);
+    }
+
+    private boolean isSameIgnoringVariadic(final Types types, final List<ClassType> params, final ClassType ret) {
         if (!returnType().isSameType(ret, types)) {
             return false;
         }
@@ -43,5 +61,16 @@ public record SignatureType(List<ClassType> parameterTypes, ClassType returnType
             }
         }
         return true;
+    }
+
+    @Override
+    public boolean isSubtype(final Type supertype, final Types types) {
+        if (!(supertype instanceof SignatureType(List<ClassType> params, ClassType ret, boolean var))) {
+            return false;
+        }
+        if (!variadic() && var) {
+            return false;
+        }
+        return isSameIgnoringVariadic(types, params, ret);
     }
 }

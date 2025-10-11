@@ -6,14 +6,12 @@ import java.util.List;
 import org.checkerframework.checker.handles.behavior.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
-import org.checkerframework.checker.handles.type.SignatureType;
 
 public enum AccessorParser implements Parser<AccessorType> {
     INSTANCE;
 
     @Override
-    public AccessorType parse(final String value, final EvaluationContext context) {
-        final Lexer lexer = new Lexer(value);
+    public AccessorType parse(final Lexer lexer, final EvaluationContext context) {
         lexer.expect('(');
         List<ClassType> params = new ArrayList<>();
         while (lexer.peek() != ';') {

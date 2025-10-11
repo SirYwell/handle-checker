@@ -21,6 +21,15 @@ public enum TypeParser implements Parser<ClassType> {
         if (path == null) {
             path = context.typeFactory().getPath(context.tree());
         }
+        return parse(value, context, path);
+    }
+
+    @Override
+    public ClassType parse(final Lexer lexer, final EvaluationContext context) {
+        throw new UnsupportedOperationException("todo");
+    }
+
+    private ClassType parse(final String value, final EvaluationContext context, final TreePath path) {
         return new ClassType(parseType(value, path, context));
     }
 
