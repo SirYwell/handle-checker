@@ -27,6 +27,7 @@ import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
+import org.checkerframework.checker.handles.behavior.AsFixedArityNode;
 import org.checkerframework.checker.handles.behavior.AsTypeNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
@@ -345,6 +346,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
+                case "asFixedArity" -> new AsFixedArityNode(extractSignature(receiver(node)));
                 case "asType" ->
                     new AsTypeNode(extractSignature(receiver(node)), extractSignature(node.getArguments().getFirst()));
                 case "bindTo" ->
