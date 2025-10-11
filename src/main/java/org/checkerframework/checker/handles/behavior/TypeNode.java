@@ -8,7 +8,6 @@ public record TypeNode(SignatureNode receiver) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        // TODO: properly strip data not representable by MethodType
-        return receiver().evaluate(context);
+        return new AsFixedArityNode(receiver()).evaluate(context);
     }
 }

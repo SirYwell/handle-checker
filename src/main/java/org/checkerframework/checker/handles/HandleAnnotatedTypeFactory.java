@@ -90,6 +90,7 @@ import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
@@ -132,6 +133,9 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(BoolVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement stringValValueMethod =
         TreeUtils.getMethod(StringVal.class, "value", 0, getProcessingEnv());
+
+    protected final AnnotationMirror unknownHandle =
+        AnnotationBuilder.fromClass(elements, UnknownHandle.class);
 
     public HandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
@@ -520,11 +524,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (annotation == null) {
                 return defaultValue;
             }
-            final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
-            final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
-            final List<SignatureType> normalized = raw.stream()
-                .map(value -> SignatureParser.INSTANCE.parse(value, context))
-                .toList();
+            final List<SignatureType> normalized = toSignature(node, type, annotation).toList();
             return new DirectSignatureNode(normalized);
         }
 
@@ -608,6 +608,14 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private ExpressionTree receiver(MethodInvocationTree invocation) {
             return ((MemberSelectTree) invocation.getMethodSelect()).getExpression();
         }
+    }
+
+    protected @NonNull Stream<SignatureType> toSignature(final Tree node, final AnnotatedTypeMirror type,
+                                                       final AnnotationMirror annotation) {
+        final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
+        final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
+        return raw.stream()
+            .map(value -> SignatureParser.INSTANCE.parse(value, context));
     }
 
     // TODO is this needed?
