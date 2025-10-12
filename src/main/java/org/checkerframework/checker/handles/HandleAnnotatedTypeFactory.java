@@ -55,6 +55,7 @@ import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
 import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
 import org.checkerframework.checker.handles.behavior.FilterValueNode;
+import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
 import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.GenericNode;
@@ -68,6 +69,7 @@ import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.InvokeNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
+import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
 import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
 import org.checkerframework.checker.handles.behavior.ToMethodHandleNode;
@@ -228,6 +230,18 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "java.lang.invoke.MethodHandle" -> handleMethodHandleMethod(identifier, node);
                 case "java.lang.invoke.MethodType" -> handleMethodTypeMethod(identifier, node);
                 case "java.lang.invoke.VarHandle" -> handleVarHandleMethod(identifier, node);
+                case "java.lang.invoke.MethodHandles.Lookup" -> handleLookupMethod(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode<?> handleLookupMethod(final String identifier, final MethodInvocationTree node) {
+            return switch (identifier) {
+                case "findStatic" -> new FindStaticNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    new StringNode(List.of()), // TODO
+                    extractSignature(node.getArguments().getLast())
+                );
                 default -> null;
             };
         }
