@@ -4,7 +4,6 @@ import java.lang.annotation.Annotation;
 import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -114,7 +113,6 @@ import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
-import static org.checkerframework.javacutil.AnnotationUtils.getElementValueBoolean;
 
 @SuppressWarnings("this-escape")
 public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
@@ -152,6 +150,8 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     @Override
     protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type) {
+        ScopedValue.where(TREE_CONTEXT, tree)
+            .run(() -> super.addComputedTypeAnnotations(tree, type));
         AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
             final List<String> signatures = getElementValueArray(annotation, signatureValueMethod, String.class);
@@ -178,8 +178,6 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 .build();
             type.replaceAnnotation(replacement);
         }
-        ScopedValue.where(TREE_CONTEXT, tree)
-            .run(() -> super.addComputedTypeAnnotations(tree, type));
     }
 
     @Override
@@ -361,7 +359,9 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "invokeExact" -> new InvokeExactNode(
                     extractSignature(receiver(node)),
                     staticArgumentTypes(node),
-                    staticReturnType(node));
+                    staticReturnType(node),
+                    true
+                );
                 case "type" -> new TypeNode(extractSignature(receiver(node)));
                 default -> null;
             };

@@ -8,7 +8,8 @@ import javax.lang.model.util.Types;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgumentTypes, ClassType staticReturnType)
+public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgumentTypes, ClassType staticReturnType,
+                              boolean warnIfNoReceiver)
     implements BehaviorNode<ClassType> {
     @Override
     public void apply(final EvaluationContext context) {
@@ -19,7 +20,9 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
     public Stream<ClassType> evaluate(final EvaluationContext context) {
         final List<SignatureType> signatures = receiver().evaluate(context).toList();
         if (signatures.isEmpty()) {
-            context.error("methodhandles.invokeexact.unknown.target");
+            if (warnIfNoReceiver()) {
+                context.error("methodhandles.invokeexact.unknown.target");
+            }
             return Stream.empty();
         }
         final Types typeUtils = context.processingEnv().getTypeUtils();

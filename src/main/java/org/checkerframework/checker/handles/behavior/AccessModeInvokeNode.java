@@ -21,7 +21,10 @@ public record AccessModeInvokeNode(AccessorNode receiver, VarHandle.AccessMode a
             .evaluate(context)
             .toList();
         return new InvokeExactNode(
-            new DirectSignatureNode(signatures), staticSignature().parameterTypes(), staticSignature().returnType()
+            new DirectSignatureNode(signatures),
+            staticSignature().parameterTypes(),
+            staticSignature().returnType(),
+            true
         ).evaluate(context);
     }
 }
