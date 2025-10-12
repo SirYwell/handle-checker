@@ -76,6 +76,7 @@ import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WhileLoopNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
+import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.parser.AccessorParser;
@@ -242,6 +243,9 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessMode(node.getArguments().getFirst())
                 );
                 case "withInvokeBehavior" -> new WithInvokeBehaviorNode(
+                    extractAccessor(receiver(node))
+                );
+                case "withInvokeExactBehavior" -> new WithInvokeExactBehaviorNode(
                     extractAccessor(receiver(node))
                 );
                 default -> {
