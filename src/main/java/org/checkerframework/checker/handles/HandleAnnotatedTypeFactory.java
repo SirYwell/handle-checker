@@ -75,6 +75,7 @@ import org.checkerframework.checker.handles.behavior.TryFinallyNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WhileLoopNode;
+import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.parser.AccessorParser;
@@ -239,6 +240,9 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "toMethodHandle" -> new ToMethodHandleNode(
                     extractAccessor(receiver(node)),
                     extractAccessMode(node.getArguments().getFirst())
+                );
+                case "withInvokeBehavior" -> new WithInvokeBehaviorNode(
+                    extractAccessor(receiver(node))
                 );
                 default -> {
                     final VarHandle.AccessMode accessMode;
