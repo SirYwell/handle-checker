@@ -11,3 +11,6 @@ build
 
 # checker-qual
 handles-checker-qual/src
+
+# used for debugging, don't commit
+tests/handles/isolated
