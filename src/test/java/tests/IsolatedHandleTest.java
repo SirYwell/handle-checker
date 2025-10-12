@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.checkerframework.checker.handles.HandleChecker;
 import org.checkerframework.framework.test.CheckerFrameworkPerDirectoryTest;
+import org.junit.Ignore;
 import org.junit.runners.Parameterized.Parameters;
 
 /**
@@ -15,6 +16,7 @@ import org.junit.runners.Parameterized.Parameters;
  * errors and warnings; see
  * https://github.com/typetools/checker-framework/blob/master/checker/tests/README .
  */
+@Ignore("used for debugging only")
 public class IsolatedHandleTest extends CheckerFrameworkPerDirectoryTest {
 
     public IsolatedHandleTest(List<File> testFiles) {
