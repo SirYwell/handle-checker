@@ -18,6 +18,10 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
     @Override
     public Stream<ClassType> evaluate(final EvaluationContext context) {
         final List<SignatureType> signatures = receiver().evaluate(context).toList();
+        if (signatures.isEmpty()) {
+            context.error("methodhandles.invokeexact.unknown.target");
+            return Stream.empty();
+        }
         final Types typeUtils = context.processingEnv().getTypeUtils();
         for (final SignatureType signature : signatures) {
             final List<ClassType> parameterTypes = signature.parameterTypes();
