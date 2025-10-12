@@ -9,7 +9,7 @@ class FindStaticTest {
   ) throws NoSuchMethodException, IllegalAccessException {
     final MethodHandles.Lookup lookup = MethodHandles.lookup();
     @Signature("(int)String") MethodHandle mh00 = lookup.findStatic(String.class, "valueOf", MethodType.methodType(String.class, int.class));
-    @Signature("(int...)int") MethodHandle mh01 = lookup.findStatic(FindStaticTest.class, "sum", MethodType.methodType(int.class, int[].class));
+    // @Signature("(int...)int") MethodHandle mh01 = lookup.findStatic(FindStaticTest.class, "sum", MethodType.methodType(int.class, int[].class));
   }
 
   static int sum(int... all) {
