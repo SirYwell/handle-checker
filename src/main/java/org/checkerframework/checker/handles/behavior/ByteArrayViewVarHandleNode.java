@@ -28,7 +28,7 @@ public record ByteArrayViewVarHandleNode(ClassNode classNode) implements Accesso
         }
         ClassType intType = new ClassType(types.getPrimitiveType(TypeKind.INT));
         return classNode.evaluate(context)
-            .map(ct -> new AccessorType(List.of(byteArrayType, intType), componentType(ct)));
+            .map(ct -> new AccessorType(List.of(byteArrayType, intType), componentType(ct), false));
     }
 
     private static boolean invalidArrayType(final ClassType ct) {

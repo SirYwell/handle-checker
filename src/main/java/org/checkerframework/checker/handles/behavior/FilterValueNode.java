@@ -47,7 +47,7 @@ public record FilterValueNode(AccessorNode target, SignatureNode toTarget, Signa
                     }
                     final List<ClassType> classTypes = new ArrayList<>(t.coordinateTypes());
                     classTypes.addAll(tt.parameterTypes().subList(0, tt.parameterTypes().size() - 1));
-                    result.add(new AccessorType(classTypes, ft.returnType()));
+                    result.add(new AccessorType(classTypes, ft.returnType(), false));
                 }
             }
         }

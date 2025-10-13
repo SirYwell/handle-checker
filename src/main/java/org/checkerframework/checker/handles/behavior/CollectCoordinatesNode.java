@@ -19,7 +19,7 @@ public record CollectCoordinatesNode(AccessorNode target, IntNode pos, Signature
     public Stream<AccessorType> evaluate(final EvaluationContext context) {
         return collect(
             AccessorType::coordinateTypes,
-            (ts, l) -> new AccessorType(l, ts.variableType()),
+            (ts, l) -> new AccessorType(l, ts.variableType(), false),
             target(),
             pos(),
             filter(),

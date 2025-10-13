@@ -43,7 +43,7 @@ public interface Adapter<T extends Type> {
 
         @Override
         public AccessorType construct(final List<ClassType> types, final ClassType type) {
-            return new AccessorType(types, type);
+            return new AccessorType(types, type, false);
         }
 
         @Override

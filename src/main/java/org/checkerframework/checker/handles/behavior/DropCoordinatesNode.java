@@ -10,7 +10,7 @@ public record DropCoordinatesNode(AccessorNode target, IntNode pos, List<ClassNo
     @Override
     public Stream<AccessorType> evaluate(final EvaluationContext context) {
         return new InsertParameterTypesNode.InsertClassTypesEvaluator<>(AccessorType::coordinateTypes,
-            (nl, o) -> new AccessorType(nl, o.variableType()))
+            (nl, o) -> new AccessorType(nl, o.variableType(), false))
             .evaluate(target(), pos(), argTypes(), context);
     }
 }

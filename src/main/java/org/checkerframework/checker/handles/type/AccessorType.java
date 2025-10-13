@@ -10,10 +10,6 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
         coordinateTypes = List.copyOf(coordinateTypes);
     }
 
-    public AccessorType(List<ClassType> coordinateTypes, ClassType variableType) {
-        this(coordinateTypes, variableType, true);
-    }
-
     @Override
     public String toString() {
         String pre = "(";

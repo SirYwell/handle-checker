@@ -20,7 +20,7 @@ public record ArrayElementVarHandleNode(ClassNode classNode) implements Accessor
         }
         ClassType intType = new ClassType(context.processingEnv().getTypeUtils().getPrimitiveType(TypeKind.INT));
         return classNode().evaluate(context)
-            .map(ct -> new AccessorType(List.of(ct, intType), componentType(ct)));
+            .map(ct -> new AccessorType(List.of(ct, intType), componentType(ct), false));
     }
 
     private ClassType componentType(final ClassType clazz) {
