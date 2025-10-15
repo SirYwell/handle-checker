@@ -13,6 +13,7 @@ import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Elements;
 
 import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.PrimitiveTypeTree;
@@ -225,10 +226,10 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         }
 
         private BehaviorNode<?> handleMethodCall(final String receiver, final MethodInvocationTree node) {
-            if (!(node.getMethodSelect() instanceof MemberSelectTree mst)) {
+            final String identifier = identifier(node);
+            if (identifier == null) {
                 return null;
             }
-            final String identifier = mst.getIdentifier().toString();
             return switch (receiver) {
                 case "java.lang.invoke.MethodHandles" -> handleMethodHandlesMethod(identifier, node);
                 case "java.lang.invoke.MethodHandle" -> handleMethodHandleMethod(identifier, node);
@@ -237,6 +238,15 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "java.lang.invoke.MethodHandles.Lookup" -> handleLookupMethod(identifier, node);
                 default -> null;
             };
+        }
+
+        private static @Nullable String identifier(final MethodInvocationTree node) {
+            if (node.getMethodSelect() instanceof MemberSelectTree mst) {
+                return mst.getIdentifier().toString();
+            } else if (node.getMethodSelect() instanceof IdentifierTree it) {
+                return it.getName().toString();
+            }
+            return null;
         }
 
         private BehaviorNode<?> handleLookupMethod(final String identifier, final MethodInvocationTree node) {

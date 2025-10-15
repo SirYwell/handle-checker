@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import java.util.List;
 import java.util.stream.Stream;
+import javax.lang.model.type.TypeKind;
 
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
@@ -14,6 +15,10 @@ public record IdentityNode(ClassNode classNode) implements SignatureNode {
         List<ClassType> classTypes = classNode.types();
         for (int i = 0; i < classTypes.size(); i++) {
             final ClassType type = classTypes.get(i);
+            if (type.type().getKind() == TypeKind.VOID) {
+                context.error("methodhandles.identity.void");
+                return Stream.empty();
+            }
             types[i] = new SignatureType(List.of(type), type);
         }
         return Stream.of(types);
