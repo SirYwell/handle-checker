@@ -71,6 +71,7 @@ import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.InvokeNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
+import org.checkerframework.checker.handles.behavior.PermuteArgumentsNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
@@ -526,6 +527,11 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractAccessor(node.getArguments().get(0)),
                     extractIntArgument(node.getArguments().get(1)),
                     staticArgumentTypes(node.getArguments().stream().skip(2))
+                );
+                case "permuteArguments" -> new PermuteArgumentsNode(
+                    extractSignature(node.getArguments().get(0)),
+                    extractSignature(node.getArguments().get(1)),
+                    List.of() // TODO
                 );
                 case "tableSwitch" -> new TableSwitchNode(
                     extractSignature(node.getArguments().getFirst()),
