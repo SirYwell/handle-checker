@@ -1,8 +1,11 @@
 package org.checkerframework.checker.handles.type;
 
 import javax.annotation.Nullable;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
+
+import org.checkerframework.javacutil.TypesUtils;
 
 public record ClassType(TypeMirror type, @Nullable Type addition) implements Type {
 
@@ -27,5 +30,19 @@ public record ClassType(TypeMirror type, @Nullable Type addition) implements Typ
     @Override
     public boolean isSubtype(final Type supertype, final Types types) {
         throw new UnsupportedOperationException("todo");
+    }
+
+    @Override
+    public String toString() {
+        String str;
+        if (type().getKind() != TypeKind.DECLARED) {
+            str = type().toString();
+        } else {
+            str = TypesUtils.binaryName(type());
+        }
+        if (addition() != null) {
+            str += addition();
+        }
+        return str;
     }
 }

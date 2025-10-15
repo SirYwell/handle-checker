@@ -6,6 +6,8 @@ import java.util.stream.Collectors;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
 
+import org.checkerframework.javacutil.TypesUtils;
+
 public record SignatureType(List<ClassType> parameterTypes, ClassType returnType, boolean variadic) implements Type {
     public SignatureType {
         parameterTypes = List.copyOf(parameterTypes);
@@ -28,13 +30,12 @@ public record SignatureType(List<ClassType> parameterTypes, ClassType returnType
     @Override
     public String toString() {
         String params = parameterTypes().stream()
-            .map(ClassType::type)
-            .map(TypeMirror::toString)
+            .map(ClassType::toString)
             .collect(Collectors.joining(","));
         if (variadic()) {
             params = params.substring(0, params.length() - 2) + "...";
         }
-        return "(" + params + ")" + returnType().type().toString();
+        return "(" + params + ")" + returnType();
     }
 
     @Override
