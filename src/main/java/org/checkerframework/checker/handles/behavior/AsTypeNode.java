@@ -102,7 +102,7 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
         return switch (from) {
             case BYTE ->
                 Set.of(TypeKind.SHORT, TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
-            case SHORT -> Set.of(TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
+            case SHORT, CHAR -> Set.of(TypeKind.INT, TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
             case INT -> Set.of(TypeKind.LONG, TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
             case LONG -> Set.of(TypeKind.FLOAT, TypeKind.DOUBLE).contains(to);
             case FLOAT -> Objects.equals(TypeKind.DOUBLE, to);

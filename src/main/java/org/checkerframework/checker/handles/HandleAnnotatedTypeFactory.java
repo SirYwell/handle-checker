@@ -757,7 +757,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
                         final EvaluationContext context =
-                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
+                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf() );
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
                             .map(s -> SignatureParser.INSTANCE.parse(s, context))
                             .map(SignatureType::toString)
@@ -771,7 +771,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         final List<String> s1 = getElementValueArray(qualifier1, accessorValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, accessorValueMethod, String.class);
                         final EvaluationContext context =
-                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, TREE_CONTEXT.get());
+                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
                             .map(s -> AccessorParser.INSTANCE.parse(s, context))
                             .map(AccessorType::toString)
