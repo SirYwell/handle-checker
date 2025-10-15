@@ -10,6 +10,7 @@ class AccessModeInvokeTest {
         @Accessor("(;char)") VarHandle vh00,
         @Accessor("(int;char)") VarHandle vh01,
         @Accessor("(;int)") VarHandle vh02,
+        @Accessor("~(int;char)") VarHandle vh03,
         @Signature("()void") MethodHandle mh00,
         @Signature("(int)void") MethodHandle mh01,
         @Signature("()int") MethodHandle mh02
@@ -37,5 +38,11 @@ class AccessModeInvokeTest {
         // vh01.set('a'); TODO
         // :: error: (methodhandles.invokeexact.parameter.type)
         vh01.set("x", 'a');
+
+        // :: error: (methodhandle.astype)
+        vh03.getAndBitwiseOr(123, 321);
+        vh03.getAndBitwiseOr(123, (char) 321);
+        // :: error: (methodhandles.invokeexact.return.type)
+        vh01.getAndBitwiseOr(123, (char) 321);
     }
 }
