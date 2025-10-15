@@ -55,6 +55,7 @@ import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
 import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
 import org.checkerframework.checker.handles.behavior.FilterValueNode;
+import org.checkerframework.checker.handles.behavior.FindSpecialNode;
 import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FindVirtualNode;
 import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
@@ -238,6 +239,12 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleLookupMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
+                case "findSpecial" -> new FindSpecialNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    new StringNode(List.of()), // TODO
+                    extractSignature(node.getArguments().get(2)),
+                    extractClassArgument(node, node.getArguments().getLast())
+                );
                 case "findStatic" -> new FindStaticNode(
                     extractClassArgument(node, node.getArguments().getFirst()),
                     new StringNode(List.of()), // TODO
