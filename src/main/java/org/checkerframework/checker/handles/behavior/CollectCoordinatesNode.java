@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
@@ -10,7 +11,6 @@ import javax.lang.model.type.TypeKind;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
-import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 
 public record CollectCoordinatesNode(AccessorNode target, IntNode pos, SignatureNode filter) implements AccessorNode {
@@ -31,13 +31,19 @@ public record CollectCoordinatesNode(AccessorNode target, IntNode pos, Signature
         final Function<T, List<ClassType>> getClassTypes,
         final BiFunction<T, List<ClassType>, T> ctor, final N target, final IntNode pos,
         final SignatureNode filter, final EvaluationContext context) {
-        final int minParameterCount =
-            target.evaluate(context).mapToInt(s -> getClassTypes.apply(s).size()).min().orElseThrow();
-        final int maxPos = pos.evaluate(context).mapToInt(IntType::value).max().orElseThrow();
+        final OptionalInt minParameterCount =
+            target.evaluate(context).mapToInt(s -> getClassTypes.apply(s).size()).min();
+        final OptionalInt maxPos = pos.evaluate(context).mapToInt(IntType::value).max();
+        if (minParameterCount.isEmpty() || maxPos.isEmpty()) {
+            context.error("methodhandles.unknown.argument");
+            return Stream.empty();
+        }
         final boolean anyPosBelowZero = pos.evaluate(context).anyMatch(p -> p.value() < 0);
         boolean anyNonVoid = filter.evaluate(context)
             .anyMatch(signatureType -> signatureType.returnType().type().getKind() != TypeKind.VOID);
-        if (anyPosBelowZero || maxPos > minParameterCount || (anyNonVoid && maxPos >= minParameterCount)) {
+        if (anyPosBelowZero
+            || maxPos.orElseThrow() > minParameterCount.orElseThrow()
+            || (anyNonVoid && maxPos.orElseThrow() >= minParameterCount.orElseThrow())) {
             context.checker().reportError(context.tree(), "methodhandles.collectarguments.pos");
             return Stream.empty();
         }

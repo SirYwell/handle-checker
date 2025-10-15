@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles.behavior;
 
 import java.util.ArrayList;
+import java.util.OptionalInt;
 import java.util.stream.Stream;
 
 import org.checkerframework.checker.handles.type.ClassType;
@@ -9,21 +10,29 @@ import org.checkerframework.checker.handles.type.SignatureType;
 
 public record DropParameterTypesNode(SignatureNode receiver, IntNode start, IntNode end) implements SignatureNode {
 
+    private static final int INVALID = -1;
+
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final int minEnd = end().ints().stream().mapToInt(IntType::value).min().orElseThrow();
-        final int maxEnd = end().ints().stream().mapToInt(IntType::value).max().orElseThrow();
-        final int minStart = start().ints().stream().mapToInt(IntType::value).min().orElseThrow();
-        final int maxStart = start().ints().stream().mapToInt(IntType::value).max().orElseThrow();
-        final int minLength = receiver().evaluate(context)
+        final OptionalInt minEnd = end().ints().stream().mapToInt(IntType::value).min();
+        final OptionalInt maxEnd = end().ints().stream().mapToInt(IntType::value).max();
+        final OptionalInt minStart = start().ints().stream().mapToInt(IntType::value).min();
+        final OptionalInt maxStart = start().ints().stream().mapToInt(IntType::value).max();
+        final OptionalInt minLength = receiver().evaluate(context)
             .mapToInt(s -> s.parameterTypes().size())
-            .min()
-            .orElseThrow();
-        if (minStart < 0 || minEnd < maxStart || maxEnd > minLength) {
-            context.checker().reportError(context.tree(), "methodtype.parameter.range");
+            .min();
+        if (Stream.of(minEnd, maxEnd, minStart, maxStart, minLength).anyMatch(OptionalInt::isEmpty)) {
+            context.error("methodhandles.unknown.argument");
             return Stream.empty();
         }
-        record Range(int start, int end) {}
+        if (minStart.orElseThrow() < 0
+            || minEnd.orElseThrow() < maxStart.orElseThrow()
+            || maxEnd.orElseThrow() > minLength.orElseThrow()) {
+            context.error("methodtype.parameter.range");
+            return Stream.empty();
+        }
+        record Range(int start, int end) {
+        }
         return start().ints().stream().flatMap(s -> end().ints().stream().map(e -> new Range(s.value(), e.value())))
             .flatMap(r -> dropInRange(r.start(), r.end(), context));
     }
