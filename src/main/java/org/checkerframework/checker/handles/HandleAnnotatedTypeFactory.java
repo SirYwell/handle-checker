@@ -55,6 +55,7 @@ import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
 import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
 import org.checkerframework.checker.handles.behavior.FilterValueNode;
+import org.checkerframework.checker.handles.behavior.FindConstructorNode;
 import org.checkerframework.checker.handles.behavior.FindSpecialNode;
 import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FindVirtualNode;
@@ -239,6 +240,10 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleLookupMethod(final String identifier, final MethodInvocationTree node) {
             return switch (identifier) {
+                case "findConstructor" -> new FindConstructorNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    extractSignature(node.getArguments().getLast())
+                );
                 case "findSpecial" -> new FindSpecialNode(
                     extractClassArgument(node, node.getArguments().getFirst()),
                     new StringNode(List.of()), // TODO
@@ -598,7 +603,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     return new ClassNode(
                         List.of(new ClassType(getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
                 }
-                return null;
+                return new ClassNode(List.of()); // TODO handle not present
             }
             final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
             final List<ClassType> classTypes =
