@@ -58,6 +58,7 @@ import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
 import org.checkerframework.checker.handles.behavior.FilterValueNode;
 import org.checkerframework.checker.handles.behavior.FindConstructorNode;
+import org.checkerframework.checker.handles.behavior.FindGetterNode;
 import org.checkerframework.checker.handles.behavior.FindSpecialNode;
 import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FindVirtualNode;
@@ -258,6 +259,10 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "findConstructor" -> new FindConstructorNode(
                     extractClassArgument(node, node.getArguments().getFirst()),
                     extractSignature(node.getArguments().getLast())
+                );
+                case "findGetter" -> new FindGetterNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    extractClassArgument(node, node.getArguments().getLast())
                 );
                 case "findSpecial" -> new FindSpecialNode(
                     extractClassArgument(node, node.getArguments().getFirst()),
