@@ -61,6 +61,7 @@ import org.checkerframework.checker.handles.behavior.FindConstructorNode;
 import org.checkerframework.checker.handles.behavior.FindGetterNode;
 import org.checkerframework.checker.handles.behavior.FindSetterNode;
 import org.checkerframework.checker.handles.behavior.FindSpecialNode;
+import org.checkerframework.checker.handles.behavior.FindStaticGetterNode;
 import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FindVirtualNode;
 import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
@@ -279,6 +280,10 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractClassArgument(node, node.getArguments().getFirst()),
                     new StringNode(List.of()), // TODO
                     extractSignature(node.getArguments().getLast())
+                );
+                case "findStaticGetter" -> new FindStaticGetterNode(
+                    extractClassArgument(node, node.getArguments().getFirst()),
+                    extractClassArgument(node, node.getArguments().getLast())
                 );
                 case "findVirtual" -> new FindVirtualNode(
                     extractClassArgument(node, node.getArguments().getFirst()),
