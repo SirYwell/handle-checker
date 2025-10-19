@@ -6,7 +6,8 @@ class InvokeExactTest {
     void testInvokeExact(
         @Signature("(Object)void") MethodHandle mh00,
         @Signature("(int,double)int") MethodHandle mh01,
-        @Signature("()double") MethodHandle mh02
+        @Signature("()double") MethodHandle mh02,
+        @Signature("(Void)void") MethodHandle mh03
     ) throws Throwable {
         mh00.invokeExact(new Object());
         int i00 = (int) mh01.invokeExact(123, 321d);
@@ -15,5 +16,6 @@ class InvokeExactTest {
         int i01 = (int) mh02.invokeExact(123, 321);
         // :: error: (methodhandles.invokeexact.parameter.type)
         mh00.invokeExact(null);
+        mh03.invokeExact(null);
     }
 }

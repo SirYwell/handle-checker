@@ -435,6 +435,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractSignature(receiver(node)),
                     staticArgumentTypes(node),
                     staticReturnType(node),
+                    true,
                     true
                 );
                 case "type" -> new TypeNode(extractSignature(receiver(node)));

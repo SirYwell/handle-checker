@@ -18,6 +18,6 @@ public record InvokeNode(SignatureNode receiver, List<ClassType> staticArgumentT
     public Stream<ClassType> evaluate(final EvaluationContext context) {
         final AsTypeNode asTypeNode = new AsTypeNode(receiver,
             new DirectSignatureNode(List.of(new SignatureType(staticArgumentTypes(), staticReturnType()))));
-        return new InvokeExactNode(asTypeNode, staticArgumentTypes(), staticReturnType(), false).evaluate(context);
+        return new InvokeExactNode(asTypeNode, staticArgumentTypes(), staticReturnType(), false, false).evaluate(context);
     }
 }

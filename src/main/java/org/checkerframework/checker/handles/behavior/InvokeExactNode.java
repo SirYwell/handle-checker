@@ -3,13 +3,14 @@ package org.checkerframework.checker.handles.behavior;
 import java.util.List;
 import java.util.stream.Stream;
 
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Types;
 
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgumentTypes, ClassType staticReturnType,
-                              boolean warnIfNoReceiver)
+                              boolean warnIfNoReceiver, boolean nullToVoid)
     implements BehaviorNode<ClassType> {
     @Override
     public void apply(final EvaluationContext context) {
@@ -34,7 +35,11 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
                 return Stream.empty();
             }
             for (int i = 0; i < size; i++) {
-                if (!parameterTypes.get(i).isSameType(staticArgumentTypes().get(i), typeUtils)) {
+                ClassType staticType = staticArgumentTypes().get(i);
+                if (nullToVoid() && staticType.type().getKind() == TypeKind.NULL) {
+                    staticType = context.getTypeByName("java.lang.Void");
+                }
+                if (!parameterTypes.get(i).isSameType(staticType, typeUtils)) {
                     context.error("methodhandles.invokeexact.parameter.type", i);
                     return Stream.empty();
                 }

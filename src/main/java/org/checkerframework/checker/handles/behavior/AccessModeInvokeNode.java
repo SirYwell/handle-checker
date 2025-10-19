@@ -29,6 +29,7 @@ public record AccessModeInvokeNode(AccessorNode receiver, VarHandle.AccessMode a
             new DirectSignatureNode(exactSig),
             staticSignature().parameterTypes(),
             staticSignature().returnType(),
+            true,
             true
         );
         final InvokeNode inexact = new InvokeNode(
@@ -36,11 +37,11 @@ public record AccessModeInvokeNode(AccessorNode receiver, VarHandle.AccessMode a
             staticSignature().parameterTypes(),
             staticSignature().returnType()
         );
-        if (exactSig.isEmpty()) {
-            return inexact.evaluate(context);
-        }
         if (inexactSig.isEmpty()) {
             return exact.evaluate(context);
+        }
+        if (exactSig.isEmpty()) {
+            return inexact.evaluate(context);
         }
         return Stream.concat(
             exact.evaluate(context),
