@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles.type;
 
 import javax.annotation.Nullable;
+import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
@@ -38,7 +39,7 @@ public record ClassType(TypeMirror type, @Nullable Type addition) implements Typ
         if (type().getKind() != TypeKind.DECLARED) {
             str = type().toString();
         } else {
-            str = TypesUtils.binaryName(type());
+            str = TypesUtils.getQualifiedName((DeclaredType) type());
         }
         if (addition() != null) {
             str += addition();
