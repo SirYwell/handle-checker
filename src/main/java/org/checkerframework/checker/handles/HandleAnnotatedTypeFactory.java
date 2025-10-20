@@ -133,7 +133,6 @@ import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArra
 
 @SuppressWarnings("this-escape")
 public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
-    private static final ScopedValue<Tree> TREE_CONTEXT = ScopedValue.newInstance();
     public final ExecutableElement signatureValueMethod =
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     public final ExecutableElement accessorValueMethod =
@@ -170,8 +169,7 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     @Override
     protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type) {
-        ScopedValue.where(TREE_CONTEXT, tree)
-            .run(() -> super.addComputedTypeAnnotations(tree, type));
+        super.addComputedTypeAnnotations(tree, type);
         AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
             final Context context = new ParseContext(this, tree);
