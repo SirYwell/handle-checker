@@ -52,7 +52,8 @@ import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.DropReturnNode;
 import org.checkerframework.checker.handles.behavior.EmptyNode;
 import org.checkerframework.checker.handles.behavior.EraseNode;
-import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.context.Context;
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.behavior.FilterArgumentsNode;
 import org.checkerframework.checker.handles.behavior.FilterCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.FilterReturnValueNode;
@@ -91,6 +92,7 @@ import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
+import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.AccessorParser;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
@@ -103,6 +105,7 @@ import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.qual.PolyNull;
@@ -131,9 +134,9 @@ import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArra
 @SuppressWarnings("this-escape")
 public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     private static final ScopedValue<Tree> TREE_CONTEXT = ScopedValue.newInstance();
-    private final ExecutableElement signatureValueMethod =
+    public final ExecutableElement signatureValueMethod =
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
-    private final ExecutableElement accessorValueMethod =
+    public final ExecutableElement accessorValueMethod =
         TreeUtils.getMethod(Accessor.class, "value", 0, getProcessingEnv());
     private final ExecutableElement classValValueMethod =
         TreeUtils.getMethod(ClassVal.class, "value", 0, getProcessingEnv());
@@ -146,6 +149,9 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     protected final AnnotationMirror unknownHandle =
         AnnotationBuilder.fromClass(elements, UnknownHandle.class);
+
+    protected final AnnotationMirror handleBottom =
+        AnnotationBuilder.fromClass(elements, HandleBottom.class);
 
     public HandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
@@ -168,28 +174,16 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             .run(() -> super.addComputedTypeAnnotations(tree, type));
         AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
-            final List<String> signatures = getElementValueArray(annotation, signatureValueMethod, String.class);
-            final EvaluationContext context = new EvaluationContext(this, type, tree);
-            final List<String> list = signatures.stream()
-                .map(s -> SignatureParser.INSTANCE.parse(s, context))
-                .map(SignatureType::toString)
-                .toList();
-            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), annotation)
-                .setValue("value", list)
-                .build();
+            final Context context = new ParseContext(this, tree);
+            final Stream<SignatureType> accessors = AnnotationSupport.extractSignature(annotation, context);
+            final AnnotationMirror replacement = AnnotationSupport.toSignatureAnnotation(accessors, context);
             type.replaceAnnotation(replacement);
         }
         annotation = type.getAnnotation(Accessor.class);
         if (annotation != null) {
-            final List<String> signatures = getElementValueArray(annotation, accessorValueMethod, String.class);
-            final EvaluationContext context = new EvaluationContext(this, type, tree);
-            final List<String> list = signatures.stream()
-                .map(s -> AccessorParser.INSTANCE.parse(s, context))
-                .map(AccessorType::toString)
-                .toList();
-            final AnnotationMirror replacement = new AnnotationBuilder(getProcessingEnv(), annotation)
-                .setValue("value", list)
-                .build();
+            final Context context = new ParseContext(this, tree);
+            final Stream<AccessorType> accessors = AnnotationSupport.extractAccessor(annotation, context);
+            final AnnotationMirror replacement = AnnotationSupport.toAccessorAnnotation(accessors, context);
             type.replaceAnnotation(replacement);
         }
     }

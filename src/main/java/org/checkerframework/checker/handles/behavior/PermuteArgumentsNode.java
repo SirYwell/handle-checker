@@ -3,10 +3,10 @@ package org.checkerframework.checker.handles.behavior;
 import java.util.List;
 import java.util.stream.Stream;
 
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.type.adapter.Adapter;
-import org.checkerframework.checker.nullness.qual.Nullable;
 
 public record PermuteArgumentsNode(SignatureNode target, SignatureNode newType, List<IntNode> permutation)
     implements SignatureNode {

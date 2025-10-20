@@ -1,13 +1,13 @@
 package org.checkerframework.checker.handles.parser;
 
-import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.context.Context;
 
 public sealed interface Parser<T> permits AccessorParser, SignatureParser, TypeParser {
 
-    default T parse(String value, EvaluationContext context) {
+    default T parse(String value, Context context) {
         final Lexer lexer = new Lexer(value);
         return parse(lexer, context);
     }
 
-    T parse(Lexer lexer, EvaluationContext context);
+    T parse(Lexer lexer, Context context);
 }

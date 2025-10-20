@@ -3,7 +3,8 @@ package org.checkerframework.checker.handles.parser;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.context.Context;
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
@@ -11,7 +12,7 @@ public enum SignatureParser implements Parser<SignatureType> {
     INSTANCE;
 
     @Override
-    public SignatureType parse(final Lexer lexer, final EvaluationContext context) {
+    public SignatureType parse(final Lexer lexer, final Context context) {
         lexer.expect('(');
         List<ClassType> params = new ArrayList<>();
         boolean variadic = false;
@@ -38,11 +39,11 @@ public enum SignatureParser implements Parser<SignatureType> {
         return new SignatureType(params, parseClassType(returnType, context), variadic);
     }
 
-    private ClassType parseAdditional(final ClassType classType, final Lexer lexer, final EvaluationContext context) {
+    private ClassType parseAdditional(final ClassType classType, final Lexer lexer, final Context context) {
         return classType;
     }
 
-    private ClassType parseClassType(String ident, EvaluationContext context) {
+    private ClassType parseClassType(String ident, Context context) {
         return TypeParser.INSTANCE.parse(ident, context);
     }
 }

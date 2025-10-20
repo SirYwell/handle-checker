@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.OptionalInt;
 import java.util.stream.Stream;
 
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;

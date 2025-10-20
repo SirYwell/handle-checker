@@ -4,6 +4,7 @@ import java.nio.ByteBuffer;
 import java.util.stream.Stream;
 import javax.lang.model.util.Types;
 
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 

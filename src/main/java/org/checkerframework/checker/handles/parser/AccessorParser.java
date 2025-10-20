@@ -3,7 +3,8 @@ package org.checkerframework.checker.handles.parser;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.context.Context;
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 
@@ -11,7 +12,7 @@ public enum AccessorParser implements Parser<AccessorType> {
     INSTANCE;
 
     @Override
-    public AccessorType parse(final Lexer lexer, final EvaluationContext context) {
+    public AccessorType parse(final Lexer lexer, final Context context) {
         boolean exact = true;
         if (lexer.peek() == '~') {
             exact = false;
@@ -33,7 +34,7 @@ public enum AccessorParser implements Parser<AccessorType> {
         return new AccessorType(params, parseClassReference(returnType, context), exact);
     }
 
-    private ClassType parseClassReference(String ident, EvaluationContext context) {
+    private ClassType parseClassReference(String ident, Context context) {
         return TypeParser.INSTANCE.parse(ident, context);
     }
 }

@@ -20,4 +20,8 @@ public enum CollectionSupport {
         Collections.addAll(list, ts);
         return list;
     }
+
+    public static List<String> mapToString(List<?> list) {
+        return list.stream().map(Object::toString).toList();
+    }
 }

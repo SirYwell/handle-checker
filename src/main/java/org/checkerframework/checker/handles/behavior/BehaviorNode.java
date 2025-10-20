@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
 
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;

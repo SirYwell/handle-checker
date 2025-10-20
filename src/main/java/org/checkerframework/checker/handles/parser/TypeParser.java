@@ -4,7 +4,8 @@ import java.util.Objects;
 import javax.lang.model.type.TypeMirror;
 
 import com.sun.source.util.TreePath;
-import org.checkerframework.checker.handles.behavior.EvaluationContext;
+import org.checkerframework.checker.handles.context.Context;
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.dataflow.expression.ClassName;
 import org.checkerframework.dataflow.expression.JavaExpression;
@@ -16,20 +17,18 @@ public enum TypeParser implements Parser<ClassType> {
     INSTANCE;
 
     @Override
-    public ClassType parse(final String value, final EvaluationContext context) {
+    public ClassType parse(final String value, final Context context) {
         TreePath path = context.typeFactory().getVisitorTreePath();
-        if (path == null) {
-            path = context.typeFactory().getPath(context.tree());
-        }
+        assert path != null;
         return parse(value, context, path);
     }
 
     @Override
-    public ClassType parse(final Lexer lexer, final EvaluationContext context) {
+    public ClassType parse(final Lexer lexer, final Context context) {
         throw new UnsupportedOperationException("todo");
     }
 
-    private ClassType parse(final String value, final EvaluationContext context, final TreePath path) {
+    private ClassType parse(final String value, final Context context, final TreePath path) {
         return new ClassType(parseType(value, path, context));
     }
 
@@ -38,7 +37,7 @@ public enum TypeParser implements Parser<ClassType> {
     }
 
     private TypeMirror parseType(final String r, final TreePath path,
-                                 final EvaluationContext context) {
+                                 final Context context) {
         try {
             final JavaExpression parse =
                 JavaExpressionParseUtil.parse(r + ".class", enclosingType(path), null, null, path,

@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import java.util.stream.Stream;
 
+import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 public record WhileLoopNode(SignatureNode init, SignatureNode body, SignatureNode pred)
