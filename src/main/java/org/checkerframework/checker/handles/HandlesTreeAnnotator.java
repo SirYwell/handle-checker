@@ -148,7 +148,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         };
     }
 
-    private static @Nullable String identifier(final MethodInvocationTree node) {
+    static @Nullable String identifier(final MethodInvocationTree node) {
         if (node.getMethodSelect() instanceof MemberSelectTree mst) {
             return mst.getIdentifier().toString();
         } else if (node.getMethodSelect() instanceof IdentifierTree it) {

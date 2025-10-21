@@ -16,18 +16,15 @@ import org.checkerframework.dataflow.analysis.TransferResult;
 import org.checkerframework.dataflow.cfg.node.MethodInvocationNode;
 import org.checkerframework.dataflow.expression.JavaExpression;
 import org.checkerframework.dataflow.util.NodeUtils;
-import org.checkerframework.framework.flow.CFAnalysis;
-import org.checkerframework.framework.flow.CFStore;
-import org.checkerframework.framework.flow.CFTransfer;
-import org.checkerframework.framework.flow.CFValue;
+import org.checkerframework.framework.flow.CFAbstractTransfer;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.TreeUtils;
 
-public class HandleTransfer extends CFTransfer {
+public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore, HandleTransfer> {
     private final ExecutableElement hasInvokeExactBehavior;
 
     public HandleTransfer(
-        final CFAnalysis analysis) {
+        final HandleAnalysis analysis) {
         super(analysis);
         final ProcessingEnvironment env = analysis.getEnv();
         this.hasInvokeExactBehavior =
@@ -35,12 +32,12 @@ public class HandleTransfer extends CFTransfer {
     }
 
     @Override
-    public TransferResult<CFValue, CFStore> visitMethodInvocation(final MethodInvocationNode n,
-                                                                  final TransferInput<CFValue, CFStore> in) {
-        final TransferResult<CFValue, CFStore> result = super.visitMethodInvocation(n, in);
+    public TransferResult<HandleValue, HandleStore> visitMethodInvocation(final MethodInvocationNode n,
+                                                                  final TransferInput<HandleValue, HandleStore> in) {
+        final TransferResult<HandleValue, HandleStore> result = super.visitMethodInvocation(n, in);
         if (NodeUtils.isMethodInvocation(n, this.hasInvokeExactBehavior, analysis.getEnv())) {
             final JavaExpression targetExpr = JavaExpression.fromNode(n.getTarget().getReceiver());
-            final CFValue value = in.getRegularStore().getValue(targetExpr);
+            final HandleValue value = in.getRegularStore().getValue(targetExpr);
             if (value == null) {
                 return result;
             }
@@ -52,7 +49,7 @@ public class HandleTransfer extends CFTransfer {
             final long exactTypes = accessorTypes.stream().filter(AccessorType::exact).count();
             boolean allExact = exactTypes == accessorTypes.size();
             boolean allInexact = exactTypes == 0;
-            final CFValue exact = allInexact
+            final HandleValue exact = allInexact
                 ? analysis.createSingleAnnotationValue(getTypeFactory().handleBottom, value.getUnderlyingType())
                 : analysis.createSingleAnnotationValue(
                 AnnotationSupport.toAccessorAnnotation(
@@ -60,7 +57,7 @@ public class HandleTransfer extends CFTransfer {
                     context),
                 value.getUnderlyingType()
             );
-            final CFValue inexact = allExact
+            final HandleValue inexact = allExact
                 ? analysis.createSingleAnnotationValue(getTypeFactory().handleBottom, value.getUnderlyingType())
                 : analysis.createSingleAnnotationValue(
                 AnnotationSupport.toAccessorAnnotation(accessorTypes.stream().map(WithInvokeBehaviorNode::makeInexact),

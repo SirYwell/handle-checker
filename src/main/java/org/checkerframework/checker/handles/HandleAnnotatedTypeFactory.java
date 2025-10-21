@@ -24,7 +24,6 @@ import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.qual.ClassVal;
 import org.checkerframework.common.value.qual.BoolVal;
@@ -32,6 +31,7 @@ import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
+import org.checkerframework.framework.type.GenericAnnotatedTypeFactory;
 import org.checkerframework.framework.type.QualifierHierarchy;
 import org.checkerframework.framework.type.treeannotator.ListTreeAnnotator;
 import org.checkerframework.framework.type.treeannotator.TreeAnnotator;
@@ -44,7 +44,8 @@ import org.checkerframework.javacutil.TreeUtils;
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
 @SuppressWarnings("this-escape")
-public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
+public class HandleAnnotatedTypeFactory
+    extends GenericAnnotatedTypeFactory<HandleValue, HandleStore, HandleTransfer, HandleAnalysis> {
     public final ExecutableElement signatureValueMethod =
         TreeUtils.getMethod(Signature.class, "value", 0, getProcessingEnv());
     public final ExecutableElement accessorValueMethod =
@@ -206,7 +207,8 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
                         final EvaluationContext context =
-                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf() );
+                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null,
+                                getVisitorTreePath().getLeaf());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
                             .map(s -> SignatureParser.INSTANCE.parse(s, context))
                             .map(SignatureType::toString)
@@ -220,7 +222,8 @@ public class HandleAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                         final List<String> s1 = getElementValueArray(qualifier1, accessorValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, accessorValueMethod, String.class);
                         final EvaluationContext context =
-                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf());
+                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null,
+                                getVisitorTreePath().getLeaf());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
                             .map(s -> AccessorParser.INSTANCE.parse(s, context))
                             .map(AccessorType::toString)

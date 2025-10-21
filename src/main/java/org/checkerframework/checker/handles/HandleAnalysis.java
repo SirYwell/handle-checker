@@ -1,0 +1,41 @@
+package org.checkerframework.checker.handles;
+
+import javax.lang.model.type.TypeMirror;
+
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.common.basetype.BaseTypeChecker;
+import org.checkerframework.framework.flow.CFAbstractAnalysis;
+import org.checkerframework.framework.flow.CFAbstractValue;
+import org.checkerframework.framework.flow.CFValue;
+import org.checkerframework.javacutil.AnnotationMirrorSet;
+
+public class HandleAnalysis extends CFAbstractAnalysis<HandleValue, HandleStore, HandleTransfer> {
+    public HandleAnalysis(final BaseTypeChecker checker,
+                          final HandleAnnotatedTypeFactory factory,
+                          final int maxCountBeforeWidening) {
+        super(checker, factory, maxCountBeforeWidening);
+    }
+
+    public HandleAnalysis(final BaseTypeChecker checker,
+                          final HandleAnnotatedTypeFactory factory) {
+        super(checker, factory);
+    }
+
+    @Override
+    public HandleStore createEmptyStore(final boolean sequentialSemantics) {
+        return new HandleStore(this, sequentialSemantics);
+    }
+
+    @Override
+    public HandleStore createCopiedStore(final HandleStore handleStore) {
+        return new HandleStore(handleStore);
+    }
+
+    @Override
+    public @Nullable HandleValue createAbstractValue(final AnnotationMirrorSet annotations,
+                                                     final TypeMirror underlyingType) {
+        return !CFAbstractValue.validateSet(annotations, underlyingType, this.atypeFactory)
+            ? null
+            : new HandleValue(this, annotations, underlyingType);
+    }
+}
