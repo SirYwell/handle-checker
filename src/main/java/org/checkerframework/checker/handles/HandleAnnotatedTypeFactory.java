@@ -1,7 +1,9 @@
 package org.checkerframework.checker.handles;
 
 import java.lang.annotation.Annotation;
+import java.util.ArrayDeque;
 import java.util.Collection;
+import java.util.Deque;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -29,6 +31,7 @@ import org.checkerframework.common.reflection.qual.ClassVal;
 import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
+import org.checkerframework.framework.flow.CFAbstractAnalysis;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
 import org.checkerframework.framework.type.GenericAnnotatedTypeFactory;
@@ -65,6 +68,16 @@ public class HandleAnnotatedTypeFactory
     protected final AnnotationMirror handleBottom =
         AnnotationBuilder.fromClass(elements, HandleBottom.class);
 
+    private final Deque<HandleAnalysis> additionalAnalysisStack = new ArrayDeque<>();
+
+    void addAnalysis(HandleAnalysis analysis) {
+        this.additionalAnalysisStack.push(analysis);
+    }
+
+    HandleAnalysis removeAnalysis() {
+        return this.additionalAnalysisStack.pop();
+    }
+
     public HandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
         postInit();
@@ -82,7 +95,15 @@ public class HandleAnnotatedTypeFactory
 
     @Override
     protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type) {
-        super.addComputedTypeAnnotations(tree, type);
+        boolean shouldCacheOld = this.shouldCache;
+        if (!this.additionalAnalysisStack.isEmpty()) {
+            this.shouldCache = false;
+        }
+        try {
+            super.addComputedTypeAnnotations(tree, type);
+        } finally {
+            this.shouldCache = shouldCacheOld;
+        }
         AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
             final Context context = new ParseContext(this, tree);
@@ -97,6 +118,20 @@ public class HandleAnnotatedTypeFactory
             final AnnotationMirror replacement = AnnotationSupport.toAccessorAnnotation(accessors, context);
             type.replaceAnnotation(replacement);
         }
+    }
+
+    @Override
+    public @Nullable HandleValue getInferredValueFor(final Tree tree) {
+        if (this.additionalAnalysisStack.isEmpty()) {
+            return super.getInferredValueFor(tree);
+        }
+        return this.additionalAnalysisStack.getLast().getValue(tree);
+    }
+
+    @Override
+    public HandleTransfer createFlowTransferFunction(
+        final CFAbstractAnalysis<HandleValue, HandleStore, HandleTransfer> analysis) {
+        return new HandleTransfer((HandleAnalysis) analysis);
     }
 
     @Override
