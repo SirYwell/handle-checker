@@ -1,12 +1,15 @@
 package org.checkerframework.checker.handles;
 
+import java.util.List;
 import javax.lang.model.type.TypeMirror;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
+import org.checkerframework.dataflow.analysis.TransferResult;
+import org.checkerframework.dataflow.cfg.node.LocalVariableNode;
+import org.checkerframework.dataflow.cfg.node.ReturnNode;
 import org.checkerframework.framework.flow.CFAbstractAnalysis;
 import org.checkerframework.framework.flow.CFAbstractValue;
-import org.checkerframework.framework.flow.CFValue;
 import org.checkerframework.javacutil.AnnotationMirrorSet;
 
 public class HandleAnalysis extends CFAbstractAnalysis<HandleValue, HandleStore, HandleTransfer> {
@@ -37,5 +40,13 @@ public class HandleAnalysis extends CFAbstractAnalysis<HandleValue, HandleStore,
         return !CFAbstractValue.validateSet(annotations, underlyingType, this.atypeFactory)
             ? null
             : new HandleValue(this, annotations, underlyingType);
+    }
+
+    public void onReturn(final ReturnNode n, final TransferResult<HandleValue, HandleStore> p) {
+
+    }
+
+    public void updateInitialStore(HandleStore store, List<LocalVariableNode> parameters) {
+
     }
 }
