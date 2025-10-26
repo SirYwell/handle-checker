@@ -48,7 +48,7 @@ public class TransformingVarHandle {
     static void main() {
         final int[] array = new int[1];
         ARRAY.set(array, 0, "ABCDEF");
-        String _ = (String) ARRAY.getAndAdd(array, 0, "3C4");
+        String result = (String) ARRAY.getAndAdd(array, 0, "3C4");
         System.out.println((String) ARRAY.get(array, 0));
     }
 }
