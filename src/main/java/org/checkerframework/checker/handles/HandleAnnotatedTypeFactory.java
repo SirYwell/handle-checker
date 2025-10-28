@@ -4,6 +4,7 @@ import java.lang.annotation.Annotation;
 import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Deque;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
@@ -69,12 +70,19 @@ public class HandleAnnotatedTypeFactory
         AnnotationBuilder.fromClass(elements, HandleBottom.class);
 
     private final Deque<HandleAnalysis> additionalAnalysisStack = new ArrayDeque<>();
+    private final Set<ExecutableElement> cycleDetection = new HashSet<>();
 
-    void addAnalysis(HandleAnalysis analysis) {
+    boolean addAnalysis(HandleAnalysis analysis, ExecutableElement method) {
+        if (this.cycleDetection.contains(method)) {
+            return false;
+        }
+        this.cycleDetection.add(method);
         this.additionalAnalysisStack.push(analysis);
+        return true;
     }
 
-    HandleAnalysis removeAnalysis() {
+    HandleAnalysis removeAnalysis(ExecutableElement method) {
+        this.cycleDetection.remove(method);
         return this.additionalAnalysisStack.pop();
     }
 

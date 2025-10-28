@@ -79,23 +79,23 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
             result.getThenStore().insertValue(targetExpr, exact);
             result.getElseStore().insertValue(targetExpr, inexact);
         } else {
-            ExecutableElement methodElement = TreeUtils.elementFromUse(n.getTree());
-            if (methodElement.getAnnotation(Interpretable.class) == null) {
-                return result;
-            }
-            final MethodTree methodTree =
-                getTypeFactory().getTreeUtils().getTree(methodElement);
-            if (methodTree == null || !methodTree.getModifiers().getFlags().contains(Modifier.STATIC)) {
-                return result;
-            }
-            return interpretMethod(n, methodTree, result);
+            return interpretMethod(n, result);
         }
         return result;
     }
 
-    private RegularTransferResult<HandleValue, HandleStore> interpretMethod(
-        final MethodInvocationNode n, final MethodTree methodTree,
+    private TransferResult<HandleValue, HandleStore> interpretMethod(
+        final MethodInvocationNode n,
         final TransferResult<HandleValue, HandleStore> result) {
+        ExecutableElement methodElement = TreeUtils.elementFromUse(n.getTree());
+        if (methodElement.getAnnotation(Interpretable.class) == null) {
+            return result;
+        }
+        final MethodTree methodTree =
+            getTypeFactory().getTreeUtils().getTree(methodElement);
+        if (methodTree == null || !methodTree.getModifiers().getFlags().contains(Modifier.STATIC)) {
+            return result;
+        }
         List<HandleValue> returnValues = new ArrayList<>();
         final HandleAnalysis handleAnalysis =
             new HandleAnalysis(getTypeFactory().getChecker(), getTypeFactory()) {
@@ -114,13 +114,16 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
                     }
                 }
             };
-        getTypeFactory().addAnalysis(handleAnalysis);
+        if (!getTypeFactory().addAnalysis(handleAnalysis, methodElement)) {
+            getTypeFactory().getChecker().reportWarning(n.getTree(), "interpretable.cycle");
+            return result;
+        }
         final ClassTree classTree = getTypeFactory().getTreeUtils().getTree(
             (TypeElement) TreeUtils.elementFromUse(n.getTree()).getEnclosingElement());
         TreeUtils.elementFromUse(n.getTree()).getEnclosingElement();
         handleAnalysis.performAnalysis(CFGBuilder.build(n.getTreePath().getCompilationUnit(), methodTree, classTree,
             getTypeFactory().getProcessingEnv()));
-        if (handleAnalysis != getTypeFactory().removeAnalysis()) {
+        if (handleAnalysis != getTypeFactory().removeAnalysis(methodElement)) {
             throw new IllegalStateException("inconsistent analysis stack");
         }
         return new RegularTransferResult<>(
