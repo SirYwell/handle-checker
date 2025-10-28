@@ -14,6 +14,7 @@ import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.dataflow.analysis.RegularTransferResult;
@@ -78,8 +79,12 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
             result.getThenStore().insertValue(targetExpr, exact);
             result.getElseStore().insertValue(targetExpr, inexact);
         } else {
+            ExecutableElement methodElement = TreeUtils.elementFromUse(n.getTree());
+            if (methodElement.getAnnotation(Interpretable.class) == null) {
+                return result;
+            }
             final MethodTree methodTree =
-                getTypeFactory().getTreeUtils().getTree(TreeUtils.elementFromUse(n.getTree()));
+                getTypeFactory().getTreeUtils().getTree(methodElement);
             if (methodTree == null || !methodTree.getModifiers().getFlags().contains(Modifier.STATIC)) {
                 return result;
             }

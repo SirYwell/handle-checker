@@ -4,10 +4,12 @@ import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
 import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Interpretable;
 
 public class TransformingVarHandle {
     private static final @Accessor("(int[],int;String)") VarHandle ARRAY = init(fromHex(), toHex());
 
+    @Interpretable
     private static VarHandle init(MethodHandle stringToInt, MethodHandle intToString) {
         try {
             final VarHandle intArrayHandle = MethodHandles.arrayElementVarHandle(int[].class);
@@ -18,6 +20,7 @@ public class TransformingVarHandle {
         }
     }
 
+    @Interpretable
     private static MethodHandle toHex() {
         try {
             return MethodHandles.lookup().findStatic(
@@ -30,6 +33,7 @@ public class TransformingVarHandle {
         }
     }
 
+    @Interpretable
     private static MethodHandle fromHex() {
         MethodHandle parseHex;
         try {
