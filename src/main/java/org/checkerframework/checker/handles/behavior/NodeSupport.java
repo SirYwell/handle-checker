@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles.behavior;
 
 import java.util.List;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
 
@@ -23,6 +24,15 @@ enum NodeSupport {
         final TypeMirror voidType = context.voidType();
         for (final ClassType type : types) {
             if (type.type().equals(voidType)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean anyNonDeclared(final Iterable<ClassType> types, final EvaluationContext context) {
+        for (final ClassType type : types) {
+            if (type.type().getKind() != TypeKind.DECLARED) {
                 return true;
             }
         }

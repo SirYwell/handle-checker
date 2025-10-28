@@ -19,5 +19,5 @@ class FindStaticGetterTest {
 }
 class StaticGetters {
   static int intField;
-  static Getters gettersField;
+  static StaticGetters gettersField;
 }
