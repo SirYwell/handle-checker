@@ -7,6 +7,9 @@ import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.element.Modifier;
 import javax.lang.model.element.TypeElement;
+import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.Elements;
+import javax.lang.model.util.Types;
 
 import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.MethodTree;
@@ -17,6 +20,7 @@ import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
+import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.dataflow.analysis.RegularTransferResult;
 import org.checkerframework.dataflow.analysis.TransferInput;
 import org.checkerframework.dataflow.analysis.TransferResult;
@@ -31,6 +35,7 @@ import org.checkerframework.framework.flow.CFAbstractTransfer;
 import org.checkerframework.framework.flow.CFAbstractValue;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.TreeUtils;
+import org.checkerframework.javacutil.TypesUtils;
 
 public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore, HandleTransfer> {
     private final ExecutableElement hasInvokeExactBehavior;
@@ -87,8 +92,16 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
     private TransferResult<HandleValue, HandleStore> interpretMethod(
         final MethodInvocationNode n,
         final TransferResult<HandleValue, HandleStore> result) {
+        if (n.getTree() == null) {
+            return result;
+        }
+        BaseTypeChecker checker = getTypeFactory().getChecker();
         ExecutableElement methodElement = TreeUtils.elementFromUse(n.getTree());
         if (methodElement.getAnnotation(Interpretable.class) == null) {
+            return result;
+        }
+        if (unrelatedReturnType(methodElement)) {
+            checker.reportWarning(n.getTree(), "interpretable.unrelated");
             return result;
         }
         final MethodTree methodTree =
@@ -98,7 +111,7 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
         }
         List<HandleValue> returnValues = new ArrayList<>();
         final HandleAnalysis handleAnalysis =
-            new HandleAnalysis(getTypeFactory().getChecker(), getTypeFactory()) {
+            new HandleAnalysis(checker, getTypeFactory()) {
                 @Override
                 public void onReturn(final ReturnNode n, final TransferResult<HandleValue, HandleStore> p) {
                     returnValues.add(getValue(n.getResult()));
@@ -115,7 +128,7 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
                 }
             };
         if (!getTypeFactory().addAnalysis(handleAnalysis, methodElement)) {
-            getTypeFactory().getChecker().reportWarning(n.getTree(), "interpretable.cycle");
+            checker.reportWarning(n.getTree(), "interpretable.cycle");
             return result;
         }
         final ClassTree classTree = getTypeFactory().getTreeUtils().getTree(
@@ -129,6 +142,18 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
         return new RegularTransferResult<>(
             returnValues.stream().reduce(CFAbstractValue::greatestLowerBound).orElseThrow(),
             result.getRegularStore());
+    }
+
+    private boolean unrelatedReturnType(ExecutableElement methodElement) {
+        TypeMirror returnType = methodElement.getReturnType();
+        Elements elements = getTypeFactory().getElementUtils();
+        Types types = getTypeFactory().types;
+        TypeMirror vhType = elements.getTypeElement("java.lang.invoke.VarHandle").asType();
+        TypeMirror mhType = elements.getTypeElement("java.lang.invoke.MethodHandle").asType();
+        TypeMirror mtType = elements.getTypeElement("java.lang.invoke.MethodType").asType();
+        return !types.isSameType(returnType, vhType)
+            && !types.isSameType(returnType, mhType)
+            && !types.isSameType(returnType, mtType);
     }
 
     @Override
