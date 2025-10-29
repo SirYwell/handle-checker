@@ -133,7 +133,7 @@ public class HandleAnnotatedTypeFactory
         if (this.additionalAnalysisStack.isEmpty()) {
             return super.getInferredValueFor(tree);
         }
-        return this.additionalAnalysisStack.getLast().getValue(tree);
+        return this.additionalAnalysisStack.peek().getValue(tree);
     }
 
     @Override
