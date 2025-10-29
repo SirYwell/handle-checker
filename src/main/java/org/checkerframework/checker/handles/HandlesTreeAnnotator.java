@@ -58,6 +58,7 @@ import org.checkerframework.checker.handles.behavior.FindStaticGetterNode;
 import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FindStaticSetterNode;
 import org.checkerframework.checker.handles.behavior.FindStaticVarHandle;
+import org.checkerframework.checker.handles.behavior.FindVarHandle;
 import org.checkerframework.checker.handles.behavior.FindVirtualNode;
 import org.checkerframework.checker.handles.behavior.FoldArgumentsNode;
 import org.checkerframework.checker.handles.behavior.GenericMethodTypeNode;
@@ -195,6 +196,11 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractClassArgument(node, node.getArguments().getLast())
             );
             case "findStaticVarHandle" -> new FindStaticVarHandle(
+                extractClassArgument(node, node.getArguments().getFirst()),
+                new StringNode(List.of()), // TODO
+                extractClassArgument(node, node.getArguments().getLast())
+            );
+            case "findVarHandle" -> new FindVarHandle(
                 extractClassArgument(node, node.getArguments().getFirst()),
                 new StringNode(List.of()), // TODO
                 extractClassArgument(node, node.getArguments().getLast())
