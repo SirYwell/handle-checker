@@ -85,6 +85,7 @@ import org.checkerframework.checker.handles.behavior.UnwrapNode;
 import org.checkerframework.checker.handles.behavior.WhileLoopNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode;
+import org.checkerframework.checker.handles.behavior.WithVarargsNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.context.EvaluationContext;
@@ -362,6 +363,10 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 true
             );
             case "type" -> new TypeNode(extractSignature(receiver(node)));
+            case "withVarargs" -> new WithVarargsNode(
+                extractSignature(receiver(node)),
+                extractBooleanArgument(node.getArguments().getFirst())
+            );
             default -> null;
         };
     }

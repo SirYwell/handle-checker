@@ -15,4 +15,8 @@ public enum BooleanType implements Type {
     public boolean isSubtype(final Type supertype, final Types types) {
         return isSameType(supertype, types);
     }
+
+    public boolean value() {
+        return this == TRUE;
+    }
 }

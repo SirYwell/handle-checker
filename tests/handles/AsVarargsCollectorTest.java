@@ -22,7 +22,7 @@ class AsVarargsCollectorTest {
         MethodHandle mh22 = mh00.asVarargsCollector(short[].class);
         // :: error: (methodhandles.asvarargscollector.type)
         MethodHandle mh23 = mh01.asVarargsCollector(Object[].class);
-        // :: error: (methodhandles.asvarargscollector.type)
+        // :: error: (methodhandles.asvarargscollector.array)
         MethodHandle mh24 = mh01.asVarargsCollector(Object.class);
         // :: error: (methodhandles.asvarargscollector.type)
         MethodHandle mh25 = mh02.asVarargsCollector(String[].class);
