@@ -6,8 +6,10 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import javax.annotation.Nullable;
+import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.PrimitiveType;
 import javax.lang.model.type.TypeKind;
+import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
 
 import org.checkerframework.checker.handles.context.EvaluationContext;
@@ -36,15 +38,20 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
                            final Stream.Builder<SignatureType> result, final EvaluationContext context) {
         final List<ClassType> oldParams = receiver.parameterTypes();
         final List<ClassType> newParams = newType.parameterTypes();
-        if (oldParams.size() != newParams.size()) {
-            // TODO deal with varargs
-            return false;
+        int toCompare;
+        if (receiver.variadic()) {
+            toCompare = oldParams.size() - 1;
+            if (varargsIncompatible(oldParams.get(toCompare), newParams, context.processingEnv().getTypeUtils())) {
+                return false;
+            }
+        } else {
+            toCompare = oldParams.size();
         }
         final Types types = context.processingEnv().getTypeUtils();
         if (asType(receiver.returnType(), newType.returnType(), types) == null) {
             return false;
         }
-        for (int i = 0; i < oldParams.size(); i++) {
+        for (int i = 0; i < toCompare; i++) {
             final ClassType oldParam = oldParams.get(i);
             final ClassType newParam = newParams.get(i);
             final ClassType asType = asType(newParam, oldParam, types);
@@ -54,6 +61,25 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
         }
         result.add(newType);
         return true;
+    }
+
+    private boolean varargsIncompatible(ClassType last, List<ClassType> classTypes, Types types) {
+        if (last.type().getKind() != TypeKind.ARRAY) {
+            throw new IllegalArgumentException("last must be an array type");
+        }
+        if (classTypes.isEmpty()) {
+            return false; // no argument provided, like "new T[0]"
+        }
+        if (classTypes.size() == 1 && classTypes.getFirst().isSameType(last, types)) {
+            return false; // definitely not incompatible
+        }
+        ClassType oldParam =  new ClassType(((ArrayType) last.type()).getComponentType());
+        for (ClassType newParam : classTypes) {
+            if (asType(newParam, oldParam, types) == null) {
+                return true; // found something incompatible
+            }
+        }
+        return false;
     }
 
     private @Nullable ClassType asType(final ClassType t0, final ClassType t1, final Types types) {

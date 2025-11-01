@@ -6,7 +6,9 @@ class InvokeTest {
     void testInvoke(
         @Signature("(Object)void") MethodHandle mh00,
         @Signature("(int,double)int") MethodHandle mh01,
-        @Signature("()double") MethodHandle mh02
+        @Signature("()double") MethodHandle mh02,
+        @Signature("(int...)void") MethodHandle mh03,
+        @Signature("(Object...)void") MethodHandle mh04
     ) throws Throwable {
         mh00.invoke(new Object());
         int i00 = (int) mh01.invoke(123, 321d);
@@ -16,5 +18,10 @@ class InvokeTest {
         mh00.invoke(null);
         // :: error: (methodhandle.astype)
         mh01.invoke("hello", 321d);
+        mh03.invoke();
+        mh03.invoke(1, 2, 3);
+        mh04.invoke();
+        mh04.invoke(1, 2, 3);
+        mh04.invoke(1, 2, 3, "x", 9d);
     }
 }
