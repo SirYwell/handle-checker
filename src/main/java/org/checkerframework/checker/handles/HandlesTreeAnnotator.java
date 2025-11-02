@@ -21,6 +21,7 @@ import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
+import org.checkerframework.checker.handles.behavior.AsCollectorNode;
 import org.checkerframework.checker.handles.behavior.AsFixedArityNode;
 import org.checkerframework.checker.handles.behavior.AsTypeNode;
 import org.checkerframework.checker.handles.behavior.AsVarargsCollectorNode;
@@ -341,6 +342,12 @@ class HandlesTreeAnnotator extends TreeAnnotator {
 
     private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
         return switch (identifier) {
+            case "asCollector" -> new AsCollectorNode(
+                extractSignature(receiver(node)),
+                node.getArguments().size() == 3 ? extractIntArgument(node.getArguments().getFirst()) : null,
+                extractClassArgument(node, node.getArguments().get(node.getArguments().size() == 3 ? 1 : 0)),
+                extractIntArgument(node.getArguments().getLast())
+            );
             case "asFixedArity" -> new AsFixedArityNode(extractSignature(receiver(node)));
             case "asVarargsCollector" -> new AsVarargsCollectorNode(
                 extractSignature(receiver(node)),
