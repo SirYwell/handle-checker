@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
 
+import org.checkerframework.checker.handles.HandleAnnotatedTypeFactory;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.parser.AccessorParser;
 import org.checkerframework.checker.handles.parser.Parser;
@@ -31,6 +32,16 @@ public enum AnnotationSupport {
         final List<String> signatures =
             getElementValueArray(annotation, context.typeFactory().signatureValueMethod, String.class);
         return parse(context, signatures, SignatureParser.INSTANCE);
+    }
+
+    public static Stream<? extends Type> extractType(AnnotationMirror annotation, Context context) {
+        HandleAnnotatedTypeFactory factory = context.typeFactory();
+        if (factory.areSameByClass(annotation, Signature.class)) {
+            return extractSignature(annotation, context);
+        } else if (factory.areSameByClass(annotation, Accessor.class)) {
+            return extractAccessor(annotation, context);
+        }
+        throw new IllegalArgumentException("Unsupported annotation type: " + annotation);
     }
 
     private static <T extends Type> Stream<T> parse(final Context context, final List<String> list, Parser<T> parser) {

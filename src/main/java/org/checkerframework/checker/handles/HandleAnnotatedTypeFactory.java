@@ -24,6 +24,7 @@ import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -194,42 +195,18 @@ public class HandleAnnotatedTypeFactory
                 return false;
             }
 
-            if (areSameByClass(subQualifier, Signature.class) && areSameByClass(superQualifier, Signature.class)) {
-                final List<String> sub = getElementValueArray(subQualifier, signatureValueMethod, String.class);
-                final List<String> sup = getElementValueArray(superQualifier, signatureValueMethod, String.class);
-                final EvaluationContext context =
-                    new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf());
-                final List<SignatureType> subSig = sub.stream().map(s -> SignatureParser.INSTANCE.parse(s, context))
-                    .toList();
-                final List<SignatureType> supSig = sup.stream().map(s -> SignatureParser.INSTANCE.parse(s, context))
-                    .toList();
-                for (final SignatureType subtype : subSig) {
-                    for (final SignatureType supertype : supSig) {
-                        if (!subtype.isSubtype(supertype, types)) {
-                            return false;
-                        }
+            ParseContext context = new ParseContext(HandleAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
+            List<? extends Type> sub = AnnotationSupport.extractType(subQualifier, context).toList();
+            List<? extends Type> sup = AnnotationSupport.extractType(superQualifier, context).toList();
+
+            for (Type subT : sub) {
+                for (Type supT : sup) {
+                    if (!subT.isSubtype(supT, types)) {
+                        return false;
                     }
                 }
-                return true;
-            } else if (areSameByClass(subQualifier, Accessor.class) && areSameByClass(superQualifier, Accessor.class)) {
-                final List<String> sub = getElementValueArray(subQualifier, accessorValueMethod, String.class);
-                final List<String> sup = getElementValueArray(superQualifier, accessorValueMethod, String.class);
-                final EvaluationContext context =
-                    new EvaluationContext(HandleAnnotatedTypeFactory.this, null, getVisitorTreePath().getLeaf());
-                final List<AccessorType> subSig = sub.stream().map(s -> AccessorParser.INSTANCE.parse(s, context))
-                    .toList();
-                final List<AccessorType> supSig = sup.stream().map(s -> AccessorParser.INSTANCE.parse(s, context))
-                    .toList();
-                for (final AccessorType subtype : subSig) {
-                    for (final AccessorType supertype : supSig) {
-                        if (!subtype.isSubtype(supertype, types)) {
-                            return false;
-                        }
-                    }
-                }
-                return true;
             }
-            return false;
+            return true;
         }
 
         @Override
