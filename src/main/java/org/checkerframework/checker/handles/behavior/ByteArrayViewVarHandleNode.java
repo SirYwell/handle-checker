@@ -1,14 +1,14 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.stream.Stream;
-import javax.lang.model.type.ArrayType;
-import javax.lang.model.type.TypeKind;
-import javax.lang.model.util.Types;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
+
+import javax.lang.model.type.ArrayType;
+import javax.lang.model.type.TypeKind;
+import javax.lang.model.util.Types;
+import java.util.List;
+import java.util.stream.Stream;
 
 public record ByteArrayViewVarHandleNode(ClassNode classNode) implements AccessorNode {
 
@@ -20,7 +20,7 @@ public record ByteArrayViewVarHandleNode(ClassNode classNode) implements Accesso
     }
 
     static Stream<AccessorType> byteStorageView(final EvaluationContext context, final Types types,
-                                                        final ClassNode classNode, final ClassType byteArrayType) {
+                                                final ClassNode classNode, final ClassType byteArrayType) {
         if (classNode.evaluate(context)
             .anyMatch(ct -> ct.type().getKind() != TypeKind.ARRAY || invalidArrayType(ct))) {
             context.checker().reportError(context.tree(), "methodhandles.numeric.arraytype");

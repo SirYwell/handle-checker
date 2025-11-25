@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.util;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 public enum CollectionSupport {
     ;
@@ -23,5 +24,19 @@ public enum CollectionSupport {
 
     public static List<String> mapToString(List<?> list) {
         return list.stream().map(Object::toString).toList();
+    }
+
+    public static <E> boolean pairwiseEqual(List<E> a, List<E> b, BiPredicate<E, E> comparison) {
+        if (a.size() != b.size()) {
+            return false;
+        }
+        for (int i = 0; i < a.size(); i++) {
+            E e1 = a.get(i);
+            E e2 = b.get(i);
+            if (!comparison.test(e1, e2)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

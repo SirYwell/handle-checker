@@ -1,13 +1,13 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.stream.Stream;
-import javax.lang.model.type.ArrayType;
-import javax.lang.model.type.TypeKind;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
+
+import javax.lang.model.type.ArrayType;
+import javax.lang.model.type.TypeKind;
+import java.util.List;
+import java.util.stream.Stream;
 
 public record ArrayElementVarHandleNode(ClassNode classNode) implements AccessorNode {
 

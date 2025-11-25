@@ -121,7 +121,7 @@ sourceSets {
     }
     testSources {
         java {
-            srcDirs += ['tests/handles']
+            srcDirs += ['tests/handles', 'tests/layouts']
         }
         compileClasspath += project(':handles-checker-qual').sourceSets.main.output
         runtimeClasspath += project(':handles-checker-qual').sourceSets.main.output

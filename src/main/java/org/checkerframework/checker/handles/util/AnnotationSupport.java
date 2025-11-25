@@ -6,15 +6,20 @@ import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
 
 import org.checkerframework.checker.handles.HandleAnnotatedTypeFactory;
+import org.checkerframework.checker.handles.LayoutAnnotatedTypeFactory;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.parser.AccessorParser;
+import org.checkerframework.checker.handles.parser.LayoutParser;
 import org.checkerframework.checker.handles.parser.Parser;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;
+import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
+import org.checkerframework.framework.type.AnnotatedTypeFactory;
 import org.checkerframework.javacutil.AnnotationBuilder;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
@@ -23,23 +28,34 @@ public enum AnnotationSupport {
     ;
 
     public static Stream<AccessorType> extractAccessor(AnnotationMirror annotation, Context context) {
+        HandleAnnotatedTypeFactory factory = context.typeFactory(HandleAnnotatedTypeFactory.class).orElseThrow();
         final List<String> signatures =
-            getElementValueArray(annotation, context.typeFactory().accessorValueMethod, String.class);
+            getElementValueArray(annotation, factory.accessorValueMethod, String.class);
         return parse(context, signatures, AccessorParser.INSTANCE);
     }
 
     public static Stream<SignatureType> extractSignature(AnnotationMirror annotation, Context context) {
+        HandleAnnotatedTypeFactory factory = context.typeFactory(HandleAnnotatedTypeFactory.class).orElseThrow();
         final List<String> signatures =
-            getElementValueArray(annotation, context.typeFactory().signatureValueMethod, String.class);
+            getElementValueArray(annotation, factory.signatureValueMethod, String.class);
         return parse(context, signatures, SignatureParser.INSTANCE);
     }
 
+    public static Stream<LayoutType> extractLayout(AnnotationMirror annotation, Context context) {
+        LayoutAnnotatedTypeFactory factory = context.typeFactory(LayoutAnnotatedTypeFactory.class).orElseThrow();
+        final List<String> signatures =
+            getElementValueArray(annotation, factory.layoutValueMethod, String.class);
+        return parse(context, signatures, LayoutParser.INSTANCE);
+    }
+
     public static Stream<? extends Type> extractType(AnnotationMirror annotation, Context context) {
-        HandleAnnotatedTypeFactory factory = context.typeFactory();
+        AnnotatedTypeFactory factory = context.typeFactory();
         if (factory.areSameByClass(annotation, Signature.class)) {
             return extractSignature(annotation, context);
         } else if (factory.areSameByClass(annotation, Accessor.class)) {
             return extractAccessor(annotation, context);
+        } else if (factory.areSameByClass(annotation, Layout.class)) {
+            return extractLayout(annotation, context);
         }
         throw new IllegalArgumentException("Unsupported annotation type: " + annotation);
     }
@@ -54,6 +70,10 @@ public enum AnnotationSupport {
 
     public static AnnotationMirror toSignatureAnnotation(Stream<SignatureType> accessors, Context context) {
         return toAnnotation(accessors, context, Signature.class);
+    }
+
+    public static AnnotationMirror toLayoutAnnotation(Stream<LayoutType> accessors, Context context) {
+        return toAnnotation(accessors, context, Layout.class);
     }
 
     private static AnnotationMirror toAnnotation(final Stream<? extends Type> accessors, final Context context,

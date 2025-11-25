@@ -1,16 +1,16 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Stream;
-import javax.lang.model.util.Types;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.type.adapter.Adapter;
+
+import javax.lang.model.util.Types;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Stream;
 
 public record InsertArgumentsNode(SignatureNode target, IntNode pos, List<ClassType> staticArgumentTypes)
     implements SignatureNode {
@@ -25,7 +25,7 @@ public record InsertArgumentsNode(SignatureNode target, IntNode pos, List<ClassT
         final IntNode posNode,
         final List<ClassType> staticArgumentTypes,
         final EvaluationContext context,
-                                                                        final Adapter<T> adapter) {
+        final Adapter<T> adapter) {
         final T[] target = targetNode.evaluate(context).toArray(adapter::array);
         final int[] pos = posNode.evaluate(context).mapToInt(IntType::value).toArray();
         final Types types = context.processingEnv().getTypeUtils();

@@ -1,12 +1,12 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.stream.Stream;
-import javax.lang.model.type.TypeMirror;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+
+import javax.lang.model.type.TypeMirror;
+import java.util.List;
+import java.util.stream.Stream;
 
 public record CatchExceptionNode(SignatureNode target, ClassNode exceptionType, SignatureNode handler)
     implements SignatureNode {

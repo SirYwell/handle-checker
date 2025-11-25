@@ -1,0 +1,199 @@
+package org.checkerframework.checker.handles.type;
+
+import org.checkerframework.checker.nullness.qual.Nullable;
+
+import javax.lang.model.util.Types;
+import java.util.List;
+
+import static org.checkerframework.checker.handles.util.CollectionSupport.pairwiseEqual;
+
+public sealed interface LayoutType extends Type {
+
+    StringType name();
+
+    IntType size();
+
+    IntType alignment();
+
+    LayoutType withName(StringType name);
+
+    LayoutType withAlignment(IntType alignment);
+
+    @Override
+    default boolean isSubtype(Type supertype, Types types) {
+        // TODO
+        return false;
+    }
+
+    record StructType(List<LayoutType> members, StringType name, IntType alignment) implements LayoutType {
+        @Override
+        public IntType size() {
+            return new IntType(members().stream().map(LayoutType::size).mapToInt(IntType::value).sum());
+        }
+
+        @Override
+        public StructType withName(StringType name) {
+            return new StructType(members, name, alignment);
+        }
+
+        @Override
+        public StructType withAlignment(IntType alignment) {
+            return new StructType(members, name, alignment);
+        }
+
+        @Override
+        public boolean isSameType(Type other, Types types) {
+            if (!(other instanceof StructType(var om, var on, var oa))) {
+                return false;
+            }
+            return alignment().isSameType(oa, types) && name().isSameType(on, types)
+                && pairwiseEqual(members(), om, (a, b) -> a.isSameType(b, types));
+        }
+    }
+
+    record UnionType(List<LayoutType> members, StringType name, IntType alignment) implements LayoutType {
+        @Override
+        public IntType size() {
+            return new IntType(members().stream().map(LayoutType::size).mapToInt(IntType::value).max().orElseThrow());
+        }
+
+        @Override
+        public UnionType withName(StringType name) {
+            return new UnionType(members, name, alignment);
+        }
+
+        @Override
+        public UnionType withAlignment(IntType alignment) {
+            return new UnionType(members, name, alignment);
+        }
+
+        @Override
+        public boolean isSameType(Type other, Types types) {
+            if (!(other instanceof UnionType(var om, var on, var oa))) {
+                return false;
+            }
+            return alignment().isSameType(oa, types) && name().isSameType(on, types)
+                // TODO is order relevant here??
+                && pairwiseEqual(members(), om, (a, b) -> a.isSameType(b, types));
+        }
+    }
+
+    record SequenceType(LayoutType elementType, StringType name, IntType alignment,
+                        IntType elementCount) implements LayoutType {
+        @Override
+        public IntType size() {
+            return new IntType(elementType().size().value() * elementCount().value());
+        }
+
+        @Override
+        public SequenceType withName(StringType name) {
+            return new SequenceType(elementType, name, alignment, elementCount);
+        }
+
+        @Override
+        public SequenceType withAlignment(IntType alignment) {
+            return new SequenceType(elementType, name, alignment, elementCount);
+        }
+
+        @Override
+        public boolean isSameType(Type other, Types types) {
+            if (!(other instanceof SequenceType(var om, var on, var oa, var oc))) {
+                return false;
+            }
+            return elementCount().isSameType(oc, types)
+                && alignment().isSameType(oa, types)
+                && name().isSameType(on, types)
+                && elementType().isSameType(om, types);
+        }
+    }
+
+    sealed interface ValueLayoutType extends LayoutType {
+        @Override
+        ValueLayoutType withName(StringType name);
+
+        @Override
+        ValueLayoutType withAlignment(IntType alignment);
+    }
+
+    record AddressLayoutType(@Nullable LayoutType targetLayout, StringType name, IntType size,
+                             IntType alignment) implements ValueLayoutType {
+        @Override
+        public AddressLayoutType withName(StringType name) {
+            return new AddressLayoutType(targetLayout, name, size, alignment);
+        }
+
+        @Override
+        public AddressLayoutType withAlignment(IntType alignment) {
+            return new AddressLayoutType(targetLayout, name, size, alignment);
+        }
+
+        @Override
+        public boolean isSameType(Type other, Types types) {
+            if (!(other instanceof AddressLayoutType(var ot, var on, var os, var oa))) {
+                return false;
+            }
+            // TODO target layout
+            return size().isSameType(os, types)
+                && alignment().isSameType(oa, types)
+                && name().isSameType(on, types);
+        }
+    }
+
+    record NormalValueLayoutType(ValueLayoutKind type, StringType name, IntType alignment) implements ValueLayoutType {
+
+        public NormalValueLayoutType(ValueLayoutKind type) {
+            this(type, null, new IntType(type.size));
+        }
+
+        @Override
+        public IntType size() {
+            return new IntType(type().size);
+        }
+
+        @Override
+        public NormalValueLayoutType withName(StringType name) {
+            return new NormalValueLayoutType(type, name, alignment);
+        }
+
+        @Override
+        public NormalValueLayoutType withAlignment(IntType alignment) {
+            return new NormalValueLayoutType(type, name, alignment);
+        }
+
+        @Override
+        public boolean isSameType(Type other, Types types) {
+            if (!(other instanceof NormalValueLayoutType(var ot, var on, var oa))) {
+                return false;
+            }
+            // TODO target layout
+            return type() == ot
+                && alignment().isSameType(oa, types)
+                && name().isSameType(on, types);
+        }
+
+        @Override
+        public String toString() {
+            return type().symbol + "%" + alignment().value();
+        }
+    }
+
+    enum ValueLayoutKind {
+        BOOLEAN(1, 'z'),
+        BYTE(1, 'b'),
+        SHORT(2, 's'),
+        CHAR(2, 'c'),
+        INT(4, 'i'),
+        LONG(8, 'l'),
+        FLOAT(4, 'f'),
+        DOUBLE(8, 'd');
+
+        private final int size;
+        private final char symbol;
+
+        ValueLayoutKind(int size, char symbol) {
+            this.size = size;
+            this.symbol = symbol;
+        }
+    }
+
+}

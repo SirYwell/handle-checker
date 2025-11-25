@@ -1,21 +1,19 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Stream;
+import org.checkerframework.checker.handles.context.EvaluationContext;
+import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.javacutil.TypesUtils;
 
 import javax.annotation.Nullable;
 import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.PrimitiveType;
 import javax.lang.model.type.TypeKind;
-import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
-
-import org.checkerframework.checker.handles.context.EvaluationContext;
-import org.checkerframework.checker.handles.type.ClassType;
-import org.checkerframework.checker.handles.type.SignatureType;
-import org.checkerframework.javacutil.TypesUtils;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
 
 public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implements SignatureNode {
     @Override
@@ -73,7 +71,7 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
         if (classTypes.size() == 1 && classTypes.getFirst().isSameType(last, types)) {
             return false; // definitely not incompatible
         }
-        ClassType oldParam =  new ClassType(((ArrayType) last.type()).getComponentType());
+        ClassType oldParam = new ClassType(((ArrayType) last.type()).getComponentType());
         for (ClassType newParam : classTypes) {
             if (asType(newParam, oldParam, types) == null) {
                 return true; // found something incompatible

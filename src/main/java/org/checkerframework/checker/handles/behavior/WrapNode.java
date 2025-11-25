@@ -1,13 +1,13 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.stream.Stream;
-import javax.lang.model.type.PrimitiveType;
-import javax.lang.model.type.TypeKind;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+
+import javax.lang.model.type.PrimitiveType;
+import javax.lang.model.type.TypeKind;
+import java.util.List;
+import java.util.stream.Stream;
 
 public record WrapNode(SignatureNode receiver) implements SignatureNode {
 

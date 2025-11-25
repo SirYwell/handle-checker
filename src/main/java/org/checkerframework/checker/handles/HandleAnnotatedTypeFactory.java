@@ -115,14 +115,14 @@ public class HandleAnnotatedTypeFactory
         }
         AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation != null) {
-            final Context context = new ParseContext(this, tree);
+            final var context = new ParseContext(this, tree);
             final Stream<SignatureType> accessors = AnnotationSupport.extractSignature(annotation, context);
             final AnnotationMirror replacement = AnnotationSupport.toSignatureAnnotation(accessors, context);
             type.replaceAnnotation(replacement);
         }
         annotation = type.getAnnotation(Accessor.class);
         if (annotation != null) {
-            final Context context = new ParseContext(this, tree);
+            final var context = new ParseContext(this, tree);
             final Stream<AccessorType> accessors = AnnotationSupport.extractAccessor(annotation, context);
             final AnnotationMirror replacement = AnnotationSupport.toAccessorAnnotation(accessors, context);
             type.replaceAnnotation(replacement);
@@ -160,7 +160,7 @@ public class HandleAnnotatedTypeFactory
 
     protected @NonNull Stream<SignatureType> toSignature(final Tree node, final AnnotatedTypeMirror type,
                                                          final AnnotationMirror annotation) {
-        final EvaluationContext context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
+        final var context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
         final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
         return raw.stream()
             .map(value -> SignatureParser.INSTANCE.parse(value, context));
@@ -195,7 +195,7 @@ public class HandleAnnotatedTypeFactory
                 return false;
             }
 
-            ParseContext context = new ParseContext(HandleAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
+            var context = new ParseContext(HandleAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
             List<? extends Type> sub = AnnotationSupport.extractType(subQualifier, context).toList();
             List<? extends Type> sup = AnnotationSupport.extractType(superQualifier, context).toList();
 
@@ -226,7 +226,7 @@ public class HandleAnnotatedTypeFactory
                     case "org.checkerframework.checker.handles.qual.Signature" -> {
                         final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
-                        final EvaluationContext context =
+                        final var context =
                             new EvaluationContext(HandleAnnotatedTypeFactory.this, null,
                                 getVisitorTreePath().getLeaf());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())
@@ -241,7 +241,7 @@ public class HandleAnnotatedTypeFactory
                     case "org.checkerframework.checker.handles.qual.Accessor" -> {
                         final List<String> s1 = getElementValueArray(qualifier1, accessorValueMethod, String.class);
                         final List<String> s2 = getElementValueArray(qualifier2, accessorValueMethod, String.class);
-                        final EvaluationContext context =
+                        final var context =
                             new EvaluationContext(HandleAnnotatedTypeFactory.this, null,
                                 getVisitorTreePath().getLeaf());
                         final List<String> combined = Stream.concat(s1.stream(), s2.stream())

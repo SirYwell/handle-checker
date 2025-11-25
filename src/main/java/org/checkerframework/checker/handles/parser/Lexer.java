@@ -47,4 +47,19 @@ public class Lexer {
     public void consume() {
         this.pos++;
     }
+
+    public boolean hasMore() {
+        return pos < value.length();
+    }
+
+    public String readUntil(char c) {
+        int s = pos;
+        while (hasMore()) {
+            if (peek() == c) {
+                return value.substring(s, pos);
+            }
+            consume();
+        }
+        throw new IllegalStateException("unexpected eoi");
+    }
 }

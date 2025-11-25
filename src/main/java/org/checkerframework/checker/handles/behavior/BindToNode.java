@@ -1,14 +1,14 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.stream.Stream;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.TypesUtils;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType) implements SignatureNode {
     @Override

@@ -13,7 +13,7 @@ public record FindStaticVarHandle(ClassNode receiver, StringNode name,
     public Stream<AccessorType> evaluate(EvaluationContext context) {
         List<ClassType> receiver = receiver().evaluate(context).toList();
         List<ClassType> field = fieldType().evaluate(context).toList();
-        if (NodeSupport.anyNonDeclared(receiver, context)) {
+        if (NodeSupport.anyNonDeclared(receiver)) {
             context.error("methodhandles.findstaticvarhandle.receiver.not.declared");
             return Stream.empty();
         } else if (NodeSupport.anyVoid(field, context)) {

@@ -556,7 +556,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         if (annotation == null) {
             return defaultValue;
         }
-        final EvaluationContext context = new EvaluationContext(handleAnnotatedTypeFactory, type, node);
+        final var context = new EvaluationContext(handleAnnotatedTypeFactory, type, node);
         final List<String> raw =
             getElementValueArray(annotation, handleAnnotatedTypeFactory.accessorValueMethod, String.class);
         final List<AccessorType> normalized = raw.stream()
@@ -590,7 +590,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             }
             return new ClassNode(List.of()); // TODO handle not present
         }
-        final EvaluationContext context = new EvaluationContext(handleAnnotatedTypeFactory, type, node);
+        final var context = new EvaluationContext(handleAnnotatedTypeFactory, type, node);
         final List<ClassType> classTypes =
             getElementValueArray(annotation, handleAnnotatedTypeFactory.classValValueMethod, String.class)
                 .stream()

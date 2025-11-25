@@ -1,12 +1,12 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
+import org.checkerframework.checker.handles.context.EvaluationContext;
+import org.checkerframework.checker.handles.type.ClassType;
+
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
 import javax.lang.model.util.Types;
-
-import org.checkerframework.checker.handles.context.EvaluationContext;
-import org.checkerframework.checker.handles.type.ClassType;
+import java.util.List;
 
 enum NodeSupport {
     ;
@@ -30,7 +30,7 @@ enum NodeSupport {
         return false;
     }
 
-    static boolean anyNonDeclared(final Iterable<ClassType> types, final EvaluationContext context) {
+    static boolean anyNonDeclared(final Iterable<ClassType> types) {
         for (final ClassType type : types) {
             if (type.type().getKind() != TypeKind.DECLARED) {
                 return true;

@@ -1,11 +1,11 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.stream.Stream;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+
+import java.util.List;
+import java.util.stream.Stream;
 
 public record FindGetterNode(ClassNode owner, ClassNode fieldType)
     implements SignatureNode {

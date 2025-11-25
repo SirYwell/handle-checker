@@ -9,10 +9,11 @@ import org.checkerframework.checker.handles.HandleAnnotatedTypeFactory;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.signature.qual.FullyQualifiedName;
+import org.checkerframework.framework.type.AnnotatedTypeFactory;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 
 public record EvaluationContext(
-    HandleAnnotatedTypeFactory typeFactory,
+    AnnotatedTypeFactory typeFactory,
     AnnotatedTypeMirror annotations,
     Tree tree
 ) implements Context {

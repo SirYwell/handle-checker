@@ -1,12 +1,12 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.List;
-import java.util.function.BiFunction;
-import java.util.stream.Stream;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+
+import java.util.List;
+import java.util.function.BiFunction;
+import java.util.stream.Stream;
 
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
 

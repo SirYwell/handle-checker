@@ -1,9 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.stream.Stream;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.SignatureType;
+
+import java.util.stream.Stream;
 
 public record CollectArgumentsNode(SignatureNode target, IntNode pos, SignatureNode filter)
     implements SignatureNode {

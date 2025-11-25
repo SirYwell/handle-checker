@@ -1,14 +1,14 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.lang.invoke.VarHandle;
-import java.util.List;
-import java.util.stream.Stream;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.util.CollectionSupport;
+
+import java.lang.invoke.VarHandle;
+import java.util.List;
+import java.util.stream.Stream;
 
 public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMode> accessModes)
     implements SignatureNode {

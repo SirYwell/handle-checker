@@ -1,9 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
-import java.util.stream.Stream;
-
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
+
+import java.util.stream.Stream;
 
 public record WithInvokeExactBehaviorNode(AccessorNode receiver) implements AccessorNode {
     public static AccessorType makeExact(AccessorType accessorType) {

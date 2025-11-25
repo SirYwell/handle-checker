@@ -1,18 +1,19 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.HandleAnnotatedTypeFactory;
+import org.checkerframework.checker.handles.context.EvaluationContext;
+import org.checkerframework.checker.handles.type.AccessorType;
+import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.IntType;
+import org.checkerframework.checker.handles.type.Type;
+
+import javax.lang.model.type.TypeKind;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.OptionalInt;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.stream.Stream;
-import javax.lang.model.type.TypeKind;
-
-import org.checkerframework.checker.handles.context.EvaluationContext;
-import org.checkerframework.checker.handles.type.AccessorType;
-import org.checkerframework.checker.handles.type.ClassType;
-import org.checkerframework.checker.handles.type.IntType;
-import org.checkerframework.checker.handles.type.Type;
 
 public record CollectCoordinatesNode(AccessorNode target, IntNode pos, SignatureNode filter) implements AccessorNode {
 
