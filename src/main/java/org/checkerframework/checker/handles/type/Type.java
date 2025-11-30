@@ -2,7 +2,7 @@ package org.checkerframework.checker.handles.type;
 
 import javax.lang.model.util.Types;
 
-public sealed interface Type permits AccessorType, BooleanType, ClassType, IntType, LayoutType, SignatureType, StringType {
+public sealed interface Type permits AccessorType, BooleanType, ClassType, IntType, LayoutType, LongType, SignatureType, StringType {
 
     boolean isSameType(Type other, Types types);
 

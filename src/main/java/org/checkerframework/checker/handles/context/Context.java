@@ -1,20 +1,17 @@
 package org.checkerframework.checker.handles.context;
 
-import javax.annotation.processing.ProcessingEnvironment;
-
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.compilermsgs.qual.CompilerMessageKey;
-import org.checkerframework.checker.handles.HandleAnnotatedTypeFactory;
-import org.checkerframework.checker.handles.HandleChecker;
-import org.checkerframework.checker.handles.behavior.ClassNode;
+import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.framework.type.AnnotatedTypeFactory;
 
+import javax.annotation.processing.ProcessingEnvironment;
 import java.util.Optional;
 
 public interface Context {
 
-    default HandleChecker checker() {
-        return (HandleChecker) typeFactory().getChecker();
+    default BaseTypeChecker checker() {
+        return typeFactory().getChecker();
     }
 
     default ProcessingEnvironment processingEnv() {

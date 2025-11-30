@@ -23,13 +23,13 @@ public sealed interface LayoutType extends Type {
         return n.isSameType(on, types);
     }
 
-    IntType size();
+    LongType size();
 
-    IntType alignment();
+    LongType alignment();
 
     LayoutType withName(@Nullable StringType name);
 
-    LayoutType withAlignment(IntType alignment);
+    LayoutType withAlignment(LongType alignment);
 
     @Override
     default boolean isSubtype(Type supertype, Types types) {
@@ -45,10 +45,12 @@ public sealed interface LayoutType extends Type {
         return "(" + n.value() + ")";
     }
 
-    record StructType(List<LayoutType> members, @Nullable StringType name, IntType alignment) implements LayoutType {
+    boolean alignmentCompatible(long value);
+
+    record StructType(List<LayoutType> members, @Nullable StringType name, LongType alignment) implements LayoutType {
         @Override
-        public IntType size() {
-            return new IntType(members().stream().map(LayoutType::size).mapToInt(IntType::value).sum());
+        public LongType size() {
+            return new LongType(members().stream().map(LayoutType::size).mapToLong(LongType::value).sum());
         }
 
         @Override
@@ -57,8 +59,15 @@ public sealed interface LayoutType extends Type {
         }
 
         @Override
-        public StructType withAlignment(IntType alignment) {
+        public StructType withAlignment(LongType alignment) {
             return new StructType(members, name, alignment);
+        }
+
+        @Override
+        public boolean alignmentCompatible(long value) {
+            return members().stream()
+                .mapToLong(l -> l.alignment().value())
+                .allMatch(v -> v <= value);
         }
 
         @Override
@@ -71,10 +80,10 @@ public sealed interface LayoutType extends Type {
         }
     }
 
-    record UnionType(List<LayoutType> members, @Nullable StringType name, IntType alignment) implements LayoutType {
+    record UnionType(List<LayoutType> members, @Nullable StringType name, LongType alignment) implements LayoutType {
         @Override
-        public IntType size() {
-            return new IntType(members().stream().map(LayoutType::size).mapToInt(IntType::value).max().orElseThrow());
+        public LongType size() {
+            return new LongType(members().stream().map(LayoutType::size).mapToLong(LongType::value).max().orElseThrow());
         }
 
         @Override
@@ -83,7 +92,7 @@ public sealed interface LayoutType extends Type {
         }
 
         @Override
-        public UnionType withAlignment(IntType alignment) {
+        public UnionType withAlignment(LongType alignment) {
             return new UnionType(members, name, alignment);
         }
 
@@ -96,13 +105,20 @@ public sealed interface LayoutType extends Type {
                 // TODO is order relevant here??
                 && pairwiseEqual(members(), om, (a, b) -> a.isSameType(b, types));
         }
+
+        @Override
+        public boolean alignmentCompatible(long value) {
+            return members().stream()
+                .mapToLong(l -> l.alignment().value())
+                .allMatch(v -> v <= value);
+        }
     }
 
-    record SequenceType(LayoutType elementType, @Nullable StringType name, IntType alignment,
-                        IntType elementCount) implements LayoutType {
+    record SequenceType(LayoutType elementType, @Nullable StringType name, LongType alignment,
+                        LongType elementCount) implements LayoutType {
         @Override
-        public IntType size() {
-            return new IntType(elementType().size().value() * elementCount().value());
+        public LongType size() {
+            return new LongType(elementType().size().value() * elementCount().value());
         }
 
         @Override
@@ -111,7 +127,7 @@ public sealed interface LayoutType extends Type {
         }
 
         @Override
-        public SequenceType withAlignment(IntType alignment) {
+        public SequenceType withAlignment(LongType alignment) {
             return new SequenceType(elementType, name, alignment, elementCount);
         }
 
@@ -125,6 +141,11 @@ public sealed interface LayoutType extends Type {
                 && hasSameName((LayoutType) other, types)
                 && elementType().isSameType(om, types);
         }
+
+        @Override
+        public boolean alignmentCompatible(long value) {
+            return elementType().alignment().value() <= value;
+        }
     }
 
     sealed interface ValueLayoutType extends LayoutType {
@@ -132,18 +153,24 @@ public sealed interface LayoutType extends Type {
         ValueLayoutType withName(StringType name);
 
         @Override
-        ValueLayoutType withAlignment(IntType alignment);
+        ValueLayoutType withAlignment(LongType alignment);
+
+        @Override
+        default boolean alignmentCompatible(long value) {
+            // value layouts accept every alignment
+            return true;
+        }
     }
 
-    record AddressLayoutType(@Nullable LayoutType targetLayout, @Nullable StringType name, IntType size,
-                             IntType alignment) implements ValueLayoutType {
+    record AddressLayoutType(@Nullable LayoutType targetLayout, @Nullable StringType name, LongType size,
+                             LongType alignment) implements ValueLayoutType {
         @Override
         public AddressLayoutType withName(StringType name) {
             return new AddressLayoutType(targetLayout, name, size, alignment);
         }
 
         @Override
-        public AddressLayoutType withAlignment(IntType alignment) {
+        public AddressLayoutType withAlignment(LongType alignment) {
             return new AddressLayoutType(targetLayout, name, size, alignment);
         }
 
@@ -159,15 +186,15 @@ public sealed interface LayoutType extends Type {
         }
     }
 
-    record NormalValueLayoutType(ValueLayoutKind type, @Nullable StringType name, IntType alignment) implements ValueLayoutType {
+    record NormalValueLayoutType(ValueLayoutKind type, @Nullable StringType name, LongType alignment) implements ValueLayoutType {
 
         public NormalValueLayoutType(ValueLayoutKind type) {
-            this(type, null, new IntType(type.size));
+            this(type, null, new LongType(type.size));
         }
 
         @Override
-        public IntType size() {
-            return new IntType(type().size);
+        public LongType size() {
+            return new LongType(type().size);
         }
 
         @Override
@@ -176,7 +203,7 @@ public sealed interface LayoutType extends Type {
         }
 
         @Override
-        public NormalValueLayoutType withAlignment(IntType alignment) {
+        public NormalValueLayoutType withAlignment(LongType alignment) {
             return new NormalValueLayoutType(type, name, alignment);
         }
 

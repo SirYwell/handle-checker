@@ -1,8 +1,8 @@
 package org.checkerframework.checker.handles.parser;
 
 import org.checkerframework.checker.handles.context.Context;
-import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.LongType;
 import org.checkerframework.checker.handles.type.StringType;
 
 public enum LayoutParser implements Parser<LayoutType> {
@@ -29,7 +29,7 @@ public enum LayoutParser implements Parser<LayoutType> {
         lexer.consume();
         if (lexer.hasMore() && lexer.peek() == '%') {
             lexer.consume();
-            lt = lt.withAlignment(new IntType(parseAlignment(lexer)));
+            lt = lt.withAlignment(new LongType(parseAlignment(lexer)));
         }
         if (lexer.hasMore() && lexer.peek() == '(') {
             lexer.consume();
@@ -42,16 +42,16 @@ public enum LayoutParser implements Parser<LayoutType> {
         return lexer.readUntil(')');
     }
 
-    private int parseAlignment(Lexer lexer) {
-        int alignment = parsePositiveLong(lexer);
+    private long parseAlignment(Lexer lexer) {
+        long alignment = parsePositiveLong(lexer);
         if (Long.bitCount(alignment) != 1) {
             throw new IllegalArgumentException("not a power of 2: " + alignment);
         }
         return alignment;
     }
 
-    private int parsePositiveLong(Lexer lexer) {
-        int alignment = 0;
+    private long parsePositiveLong(Lexer lexer) {
+        long alignment = 0;
         while (lexer.hasMore()) {
             char peek = lexer.peek();
             if (isDigit(peek)) {

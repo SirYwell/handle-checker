@@ -8,7 +8,9 @@ import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
+import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
+import org.checkerframework.checker.handles.behavior.WithByteAlignmentNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
 import org.checkerframework.checker.handles.behavior.WithoutNameNode;
 import org.checkerframework.checker.handles.context.Context;
@@ -19,6 +21,7 @@ import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.LayoutBottom;
 import org.checkerframework.checker.handles.qual.UnknownLayout;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.LongType;
 import org.checkerframework.checker.handles.type.StringType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
@@ -27,6 +30,7 @@ import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.value.ValueChecker;
+import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
@@ -56,6 +60,8 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(Layout.class, "value", 0, getProcessingEnv());
     private final ExecutableElement stringValValueMethod =
         TreeUtils.getMethod(StringVal.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement intValValueMethod =
+        TreeUtils.getMethod(IntVal.class, "value", 0, getProcessingEnv());
 
     @SuppressWarnings("this-escape")
     public LayoutAnnotatedTypeFactory(BaseTypeChecker checker, boolean useFlow) {
@@ -151,6 +157,10 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleMemoryLayout(String identifier, MethodInvocationTree node) {
             return switch (identifier) {
+                case "withByteAlignment" -> new WithByteAlignmentNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT),
+                    extractLongArgument(node.getArguments().getFirst())
+                );
                 case "withName" -> new WithNameNode(
                     extractLayout(receiver(node), DEFAULT_LAYOUT),
                     extractStringArgument(node.getArguments().getFirst())
@@ -175,9 +185,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         }
 
         private StringNode extractStringArgument(final ExpressionTree argument) {
-            final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
-            final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
-            final AnnotationMirror annotation = type.getAnnotation(StringVal.class);
+            final AnnotationMirror annotation = valueAnnotation(argument, StringVal.class);
             if (annotation == null) {
                 return null;
             }
@@ -188,6 +196,26 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 list.add(new StringType(stringValue));
             }
             return new StringNode(list);
+        }
+
+        private LongNode extractLongArgument(final ExpressionTree argument) {
+            final AnnotationMirror annotation = valueAnnotation(argument, IntVal.class);
+            if (annotation == null) {
+                return null;
+            }
+            final List<Long> longValues =
+                getElementValueArray(annotation, factory().intValValueMethod, Long.class);
+            final List<LongType> list = new ArrayList<>();
+            for (final long longValue : longValues) {
+                list.add(new LongType(longValue));
+            }
+            return new LongNode(list);
+        }
+
+        private AnnotationMirror valueAnnotation(ExpressionTree argument, Class<? extends Annotation> annoClass) {
+            final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
+            final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
+            return type.getAnnotation(annoClass);
         }
     }
 
