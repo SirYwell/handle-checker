@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.checkerframework.checker.handles.context.Context;
-import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 
@@ -12,25 +11,25 @@ public enum AccessorParser implements Parser<AccessorType> {
     INSTANCE;
 
     @Override
-    public AccessorType parse(final Lexer lexer, final Context context) {
+    public AccessorType parse(final StringReader stringReader, final Context context) {
         boolean exact = true;
-        if (lexer.peek() == '~') {
+        if (stringReader.peek() == '~') {
             exact = false;
-            lexer.consume();
+            stringReader.consume();
         }
-        lexer.expect('(');
+        stringReader.expect('(');
         List<ClassType> params = new ArrayList<>();
-        while (lexer.peek() != ';') {
-            final String ident = lexer.classReferenceLike();
+        while (stringReader.peek() != ';') {
+            final String ident = stringReader.classReferenceLike();
             params.add(parseClassReference(ident, context));
-            if (lexer.peek() != ';') {
-                lexer.expect(',', ';');
+            if (stringReader.peek() != ';') {
+                stringReader.expect(',', ';');
             }
         }
-        lexer.expect(';');
-        final String returnType = lexer.classReferenceLike();
-        lexer.expect(')');
-        lexer.expectEOI();
+        stringReader.expect(';');
+        final String returnType = stringReader.classReferenceLike();
+        stringReader.expect(')');
+        stringReader.expectEOI();
         return new AccessorType(params, parseClassReference(returnType, context), exact);
     }
 

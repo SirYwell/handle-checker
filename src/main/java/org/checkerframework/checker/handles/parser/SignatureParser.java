@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.checkerframework.checker.handles.context.Context;
-import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
@@ -12,34 +11,34 @@ public enum SignatureParser implements Parser<SignatureType> {
     INSTANCE;
 
     @Override
-    public SignatureType parse(final Lexer lexer, final Context context) {
-        lexer.expect('(');
+    public SignatureType parse(final StringReader stringReader, final Context context) {
+        stringReader.expect('(');
         List<ClassType> params = new ArrayList<>();
         boolean variadic = false;
-        while (lexer.peek() != ')') {
-            String ident = lexer.classReferenceLike();
+        while (stringReader.peek() != ')') {
+            String ident = stringReader.classReferenceLike();
             if (ident.endsWith("...")) {
                 ident = ident.substring(0, ident.length() - 3) + "[]";
                 variadic = true;
             }
             ClassType ct = parseClassType(ident, context);
-            ct = parseAdditional(ct, lexer, context);
+            ct = parseAdditional(ct, stringReader, context);
             params.add(ct);
-            if (lexer.peek() != ')') {
+            if (stringReader.peek() != ')') {
                 if (variadic) {
                     context.error("methodhandles.signature.variadic.last");
                     throw new IllegalStateException("Variadic must be last");
                 }
-                lexer.expect(',', ')');
+                stringReader.expect(',', ')');
             }
         }
-        lexer.expect(')');
-        final String returnType = lexer.classReferenceLike();
-        lexer.expectEOI();
+        stringReader.expect(')');
+        final String returnType = stringReader.classReferenceLike();
+        stringReader.expectEOI();
         return new SignatureType(params, parseClassType(returnType, context), variadic);
     }
 
-    private ClassType parseAdditional(final ClassType classType, final Lexer lexer, final Context context) {
+    private ClassType parseAdditional(final ClassType classType, final StringReader stringReader, final Context context) {
         return classType;
     }
 

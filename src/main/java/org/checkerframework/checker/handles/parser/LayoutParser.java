@@ -9,12 +9,12 @@ public enum LayoutParser implements Parser<LayoutType> {
     INSTANCE;
 
     @Override
-    public LayoutType parse(Lexer lexer, Context context) {
-        return parseLayout(lexer);
+    public LayoutType parse(StringReader stringReader, Context context) {
+        return parseLayout(stringReader);
     }
 
-    private LayoutType parseLayout(Lexer lexer) {
-        char peek = lexer.peek();
+    private LayoutType parseLayout(StringReader stringReader) {
+        char peek = stringReader.peek();
         LayoutType lt = switch (peek) {
             case 'z' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.BOOLEAN);
             case 'b' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.BYTE);
@@ -26,37 +26,37 @@ public enum LayoutParser implements Parser<LayoutType> {
             case 'd' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.DOUBLE);
             default -> throw new IllegalArgumentException("illegal input " + peek);
         };
-        lexer.consume();
-        if (lexer.hasMore() && lexer.peek() == '%') {
-            lexer.consume();
-            lt = lt.withAlignment(new LongType(parseAlignment(lexer)));
+        stringReader.consume();
+        if (stringReader.hasMore() && stringReader.peek() == '%') {
+            stringReader.consume();
+            lt = lt.withAlignment(new LongType(parseAlignment(stringReader)));
         }
-        if (lexer.hasMore() && lexer.peek() == '(') {
-            lexer.consume();
-            lt = lt.withName(new StringType(parseName(lexer)));
+        if (stringReader.hasMore() && stringReader.peek() == '(') {
+            stringReader.consume();
+            lt = lt.withName(new StringType(parseName(stringReader)));
         }
         return lt;
     }
 
-    private String parseName(Lexer lexer) {
-        return lexer.readUntil(')');
+    private String parseName(StringReader stringReader) {
+        return stringReader.readUntil(')');
     }
 
-    private long parseAlignment(Lexer lexer) {
-        long alignment = parsePositiveLong(lexer);
+    private long parseAlignment(StringReader stringReader) {
+        long alignment = parsePositiveLong(stringReader);
         if (Long.bitCount(alignment) != 1) {
             throw new IllegalArgumentException("not a power of 2: " + alignment);
         }
         return alignment;
     }
 
-    private long parsePositiveLong(Lexer lexer) {
+    private long parsePositiveLong(StringReader stringReader) {
         long alignment = 0;
-        while (lexer.hasMore()) {
-            char peek = lexer.peek();
+        while (stringReader.hasMore()) {
+            char peek = stringReader.peek();
             if (isDigit(peek)) {
                 alignment = Math.addExact(Math.multiplyExact(alignment, 10), peek - '0');
-                lexer.consume();
+                stringReader.consume();
             } else {
                 break;
             }
@@ -68,9 +68,9 @@ public enum LayoutParser implements Parser<LayoutType> {
         return '0' <= c && c <= '9';
     }
 
-    private LayoutType parseComplex(Lexer lexer) {
-        lexer.consume();
-        if (isDigit(lexer.peek())) {
+    private LayoutType parseComplex(StringReader stringReader) {
+        stringReader.consume();
+        if (isDigit(stringReader.peek())) {
             // return parseSequenceLayout();
         }
         return null;

@@ -5,7 +5,6 @@ import javax.lang.model.type.TypeMirror;
 
 import com.sun.source.util.TreePath;
 import org.checkerframework.checker.handles.context.Context;
-import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.dataflow.expression.ClassName;
 import org.checkerframework.dataflow.expression.JavaExpression;
@@ -24,7 +23,7 @@ public enum TypeParser implements Parser<ClassType> {
     }
 
     @Override
-    public ClassType parse(final Lexer lexer, final Context context) {
+    public ClassType parse(final StringReader stringReader, final Context context) {
         throw new UnsupportedOperationException("todo");
     }
 

@@ -2,11 +2,11 @@ package org.checkerframework.checker.handles.parser;
 
 import static java.lang.Character.isJavaIdentifierPart;
 
-public class Lexer {
+public class StringReader {
     private int pos;
     private String value;
 
-    public Lexer(String value) {
+    public StringReader(String value) {
         this.pos = 0;
         this.value = value;
     }
