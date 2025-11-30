@@ -10,6 +10,7 @@ import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
+import org.checkerframework.checker.handles.behavior.WithoutNameNode;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
@@ -154,6 +155,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractLayout(receiver(node), DEFAULT_LAYOUT),
                     extractStringArgument(node.getArguments().getFirst())
                 );
+                case "withoutName" -> new WithoutNameNode(extractLayout(receiver(node), DEFAULT_LAYOUT));
                 default -> null;
             };
         }

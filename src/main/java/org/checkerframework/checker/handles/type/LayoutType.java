@@ -9,13 +9,25 @@ import static org.checkerframework.checker.handles.util.CollectionSupport.pairwi
 
 public sealed interface LayoutType extends Type {
 
-    StringType name();
+    @Nullable StringType name();
+
+    default boolean hasSameName(LayoutType other, Types types) {
+        StringType n = name();
+        StringType on = other.name();
+        if (n == null && on == null) {
+            return true;
+        }
+        if (n == null || on == null) {
+            return false;
+        }
+        return n.isSameType(on, types);
+    }
 
     IntType size();
 
     IntType alignment();
 
-    LayoutType withName(StringType name);
+    LayoutType withName(@Nullable StringType name);
 
     LayoutType withAlignment(IntType alignment);
 
@@ -26,13 +38,14 @@ public sealed interface LayoutType extends Type {
     }
 
     default String formattedName() {
-        if (name() == null) {
+        StringType n = name();
+        if (n == null) {
             return "";
         }
-        return "(" + name().value() + ")";
+        return "(" + n.value() + ")";
     }
 
-    record StructType(List<LayoutType> members, StringType name, IntType alignment) implements LayoutType {
+    record StructType(List<LayoutType> members, @Nullable StringType name, IntType alignment) implements LayoutType {
         @Override
         public IntType size() {
             return new IntType(members().stream().map(LayoutType::size).mapToInt(IntType::value).sum());
@@ -50,15 +63,15 @@ public sealed interface LayoutType extends Type {
 
         @Override
         public boolean isSameType(Type other, Types types) {
-            if (!(other instanceof StructType(var om, var on, var oa))) {
+            if (!(other instanceof StructType(var om, var _, var oa))) {
                 return false;
             }
-            return alignment().isSameType(oa, types) && name().isSameType(on, types)
+            return alignment().isSameType(oa, types) && hasSameName((LayoutType) other, types)
                 && pairwiseEqual(members(), om, (a, b) -> a.isSameType(b, types));
         }
     }
 
-    record UnionType(List<LayoutType> members, StringType name, IntType alignment) implements LayoutType {
+    record UnionType(List<LayoutType> members, @Nullable StringType name, IntType alignment) implements LayoutType {
         @Override
         public IntType size() {
             return new IntType(members().stream().map(LayoutType::size).mapToInt(IntType::value).max().orElseThrow());
@@ -76,16 +89,16 @@ public sealed interface LayoutType extends Type {
 
         @Override
         public boolean isSameType(Type other, Types types) {
-            if (!(other instanceof UnionType(var om, var on, var oa))) {
+            if (!(other instanceof UnionType(var om, var _, var oa))) {
                 return false;
             }
-            return alignment().isSameType(oa, types) && name().isSameType(on, types)
+            return alignment().isSameType(oa, types) && hasSameName((LayoutType) other, types)
                 // TODO is order relevant here??
                 && pairwiseEqual(members(), om, (a, b) -> a.isSameType(b, types));
         }
     }
 
-    record SequenceType(LayoutType elementType, StringType name, IntType alignment,
+    record SequenceType(LayoutType elementType, @Nullable StringType name, IntType alignment,
                         IntType elementCount) implements LayoutType {
         @Override
         public IntType size() {
@@ -104,12 +117,12 @@ public sealed interface LayoutType extends Type {
 
         @Override
         public boolean isSameType(Type other, Types types) {
-            if (!(other instanceof SequenceType(var om, var on, var oa, var oc))) {
+            if (!(other instanceof SequenceType(var om, var _, var oa, var oc))) {
                 return false;
             }
             return elementCount().isSameType(oc, types)
                 && alignment().isSameType(oa, types)
-                && name().isSameType(on, types)
+                && hasSameName((LayoutType) other, types)
                 && elementType().isSameType(om, types);
         }
     }
@@ -122,7 +135,7 @@ public sealed interface LayoutType extends Type {
         ValueLayoutType withAlignment(IntType alignment);
     }
 
-    record AddressLayoutType(@Nullable LayoutType targetLayout, StringType name, IntType size,
+    record AddressLayoutType(@Nullable LayoutType targetLayout, @Nullable StringType name, IntType size,
                              IntType alignment) implements ValueLayoutType {
         @Override
         public AddressLayoutType withName(StringType name) {
@@ -136,17 +149,17 @@ public sealed interface LayoutType extends Type {
 
         @Override
         public boolean isSameType(Type other, Types types) {
-            if (!(other instanceof AddressLayoutType(var ot, var on, var os, var oa))) {
+            if (!(other instanceof AddressLayoutType(var ot, var _, var os, var oa))) {
                 return false;
             }
             // TODO target layout
             return size().isSameType(os, types)
                 && alignment().isSameType(oa, types)
-                && name().isSameType(on, types);
+                && hasSameName((LayoutType) other, types);
         }
     }
 
-    record NormalValueLayoutType(ValueLayoutKind type, StringType name, IntType alignment) implements ValueLayoutType {
+    record NormalValueLayoutType(ValueLayoutKind type, @Nullable StringType name, IntType alignment) implements ValueLayoutType {
 
         public NormalValueLayoutType(ValueLayoutKind type) {
             this(type, null, new IntType(type.size));
@@ -169,13 +182,13 @@ public sealed interface LayoutType extends Type {
 
         @Override
         public boolean isSameType(Type other, Types types) {
-            if (!(other instanceof NormalValueLayoutType(var ot, var on, var oa))) {
+            if (!(other instanceof NormalValueLayoutType(var ot, var o_n, var oa))) {
                 return false;
             }
             // TODO target layout
             return type() == ot
                 && alignment().isSameType(oa, types)
-                && name().isSameType(on, types);
+                && hasSameName((LayoutType) other, types);
         }
 
         @Override
