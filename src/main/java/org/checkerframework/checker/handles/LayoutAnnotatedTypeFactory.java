@@ -1,23 +1,32 @@
 package org.checkerframework.checker.handles;
 
+import com.sun.source.tree.ExpressionTree;
+import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
+import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
+import org.checkerframework.checker.handles.behavior.LayoutNode;
+import org.checkerframework.checker.handles.behavior.StringNode;
+import org.checkerframework.checker.handles.behavior.WithNameNode;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.LayoutParser;
 import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.LayoutBottom;
-import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.UnknownLayout;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.StringType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.checkerframework.common.basetype.BaseAnnotatedTypeFactory;
 import org.checkerframework.common.basetype.BaseTypeChecker;
+import org.checkerframework.common.value.ValueChecker;
+import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
 import org.checkerframework.framework.type.QualifierHierarchy;
@@ -25,13 +34,15 @@ import org.checkerframework.framework.type.treeannotator.ListTreeAnnotator;
 import org.checkerframework.framework.type.treeannotator.TreeAnnotator;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.AnnotationUtils;
+import org.checkerframework.javacutil.ElementUtils;
 import org.checkerframework.javacutil.TreeUtils;
 
 import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.Element;
 import javax.lang.model.element.ExecutableElement;
-import javax.lang.model.element.Name;
 import javax.lang.model.util.Elements;
 import java.lang.annotation.Annotation;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -42,6 +53,8 @@ import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArra
 public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     public final ExecutableElement layoutValueMethod =
         TreeUtils.getMethod(Layout.class, "value", 0, getProcessingEnv());
+    private final ExecutableElement stringValValueMethod =
+        TreeUtils.getMethod(StringVal.class, "value", 0, getProcessingEnv());
 
     @SuppressWarnings("this-escape")
     public LayoutAnnotatedTypeFactory(BaseTypeChecker checker, boolean useFlow) {
@@ -71,8 +84,8 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         AnnotationMirror annotation = type.getAnnotation(Layout.class);
         if (annotation != null) {
             final Context context = new ParseContext(LayoutAnnotatedTypeFactory.this, tree);
-            final Stream<LayoutType> accessors = AnnotationSupport.extractLayout(annotation, context);
-            final AnnotationMirror replacement = AnnotationSupport.toLayoutAnnotation(accessors, context);
+            final Stream<LayoutType> layouts = AnnotationSupport.extractLayout(annotation, context);
+            final AnnotationMirror replacement = AnnotationSupport.toLayoutAnnotation(layouts, context);
             type.replaceAnnotation(replacement);
         }
     }
@@ -84,6 +97,8 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     class LayoutTreeAnnotator extends TreeAnnotator {
 
+        private static final DirectLayoutNode DEFAULT_LAYOUT = new DirectLayoutNode(List.of());
+
         /**
          * Create a new TreeAnnotator.
          */
@@ -91,30 +106,86 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             super(LayoutAnnotatedTypeFactory.this);
         }
 
-        @Override
-        public Void visitMethodInvocation(MethodInvocationTree node, AnnotatedTypeMirror annotatedTypeMirror) {
-            return super.visitMethodInvocation(node, annotatedTypeMirror);
+        private LayoutAnnotatedTypeFactory factory() {
+            return LayoutAnnotatedTypeFactory.this;
         }
 
         @Override
-        public Void visitMemberSelect(MemberSelectTree node, AnnotatedTypeMirror annotatedTypeMirror) {
-            String className = TreeUtils.elementFromUse(node).getEnclosingElement().toString();
-            BehaviorNode<?> b = handleFieldAccess(className, node.getIdentifier(), node);
+        public Void visitMethodInvocation(MethodInvocationTree node, AnnotatedTypeMirror annotatedTypeMirror) {
+            String className = getSuperTypeContainingMethod(node).toString();
+            BehaviorNode<?> b = handleInvocation(className, identifier(node), node);
             if (b != null) {
                 b.apply(new EvaluationContext(LayoutAnnotatedTypeFactory.this, annotatedTypeMirror, node));
             }
-            return super.visitMemberSelect(node, annotatedTypeMirror);
+            return super.visitMethodInvocation(node, annotatedTypeMirror);
         }
 
-        private BehaviorNode<?> handleFieldAccess(String className, Name identifier, MemberSelectTree node) {
+        private Element getSuperTypeContainingMethod(MethodInvocationTree node) {
+            ExecutableElement direct = TreeUtils.elementFromUse(node);
+            Set<? extends ExecutableElement> overriddenMethods = ElementUtils.getOverriddenMethods(direct, types);
+            return overriddenMethods.stream()
+                .map(ExecutableElement::getEnclosingElement)
+                .reduce(direct.getEnclosingElement(), (a, b) -> types.isSubtype(a.asType(), b.asType()) ? b : a);
+        }
+
+        static @Nullable String identifier(final MethodInvocationTree node) {
+            if (node.getMethodSelect() instanceof MemberSelectTree mst) {
+                return mst.getIdentifier().toString();
+            } else if (node.getMethodSelect() instanceof IdentifierTree it) {
+                return it.getName().toString();
+            }
+            return null;
+        }
+
+        private ExpressionTree receiver(MethodInvocationTree invocation) {
+            return ((MemberSelectTree) invocation.getMethodSelect()).getExpression();
+        }
+
+        private BehaviorNode<?> handleInvocation(String className, String identifier, MethodInvocationTree node) {
             return switch (className) {
-                case "java.lang.foreign.ValueLayout" -> handleValueLayoutFields(identifier.toString(), node);
+                case "java.lang.foreign.MemoryLayout" -> handleMemoryLayout(identifier, node);
                 default -> null;
             };
         }
 
-        private BehaviorNode<?> handleValueLayoutFields(String identifier, MemberSelectTree node) {
-            return null;
+        private BehaviorNode<?> handleMemoryLayout(String identifier, MethodInvocationTree node) {
+            return switch (identifier) {
+                case "withName" -> new WithNameNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT),
+                    extractStringArgument(node.getArguments().getFirst())
+                );
+                default -> null;
+            };
+        }
+
+        private @PolyNull LayoutNode extractLayout(final ExpressionTree node,
+                                                   @PolyNull LayoutNode defaultValue) {
+            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final AnnotationMirror annotation = type.getAnnotation(Layout.class);
+            if (annotation == null) {
+                return defaultValue;
+            }
+            final List<LayoutType> normalized = AnnotationSupport.extractLayout(
+                annotation,
+                new ParseContext(LayoutAnnotatedTypeFactory.this, node)
+            ).toList();
+            return new DirectLayoutNode(normalized);
+        }
+
+        private StringNode extractStringArgument(final ExpressionTree argument) {
+            final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
+            final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
+            final AnnotationMirror annotation = type.getAnnotation(StringVal.class);
+            if (annotation == null) {
+                return null;
+            }
+            final List<String> stringValues =
+                getElementValueArray(annotation, factory().stringValValueMethod, String.class);
+            final List<StringType> list = new ArrayList<>();
+            for (final String stringValue : stringValues) {
+                list.add(new StringType(stringValue));
+            }
+            return new StringNode(list);
         }
     }
 

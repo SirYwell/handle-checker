@@ -91,6 +91,7 @@ import org.checkerframework.checker.handles.behavior.WithVarargsNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.context.EvaluationContext;
+import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.AccessorParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.Accessor;
@@ -100,6 +101,7 @@ import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.checkerframework.common.reflection.ClassValChecker;
@@ -120,11 +122,12 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
     private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
 
-    private final HandleAnnotatedTypeFactory handleAnnotatedTypeFactory;
-
     protected HandlesTreeAnnotator(final HandleAnnotatedTypeFactory handleAnnotatedTypeFactory) {
         super(handleAnnotatedTypeFactory);
-        this.handleAnnotatedTypeFactory = handleAnnotatedTypeFactory;
+    }
+
+    private HandleAnnotatedTypeFactory factory() {
+        return (HandleAnnotatedTypeFactory) this.atypeFactory;
     }
 
     @Override
@@ -135,7 +138,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         if (b == null) {
             return null;
         }
-        b.apply(new EvaluationContext(handleAnnotatedTypeFactory, annotatedTypeMirror, node));
+        b.apply(new EvaluationContext(factory(), annotatedTypeMirror, node));
         return super.visitMethodInvocation(node, annotatedTypeMirror);
     }
 
@@ -295,26 +298,26 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     }
 
     private List<VarHandle.AccessMode> extractAccessMode(final ExpressionTree argument) {
-        final var factory = handleAnnotatedTypeFactory.getTypeFactoryOfSubchecker(ValueChecker.class);
+        final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(StringVal.class);
         if (annotation == null) {
             return null;
         }
         final List<String> values =
-            getElementValueArray(annotation, handleAnnotatedTypeFactory.stringValValueMethod, String.class);
+            getElementValueArray(annotation, factory().stringValValueMethod, String.class);
         return values.stream().map(VarHandle.AccessMode::valueOf).toList();
     }
 
     private BooleanNode extractBooleanArgument(final ExpressionTree argument) {
-        final var factory = handleAnnotatedTypeFactory.getTypeFactoryOfSubchecker(ValueChecker.class);
+        final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(BoolVal.class);
         if (annotation == null) {
             return null;
         }
         final List<Boolean> boolValues =
-            getElementValueArray(annotation, handleAnnotatedTypeFactory.boolValValueMethod, Boolean.class);
+            getElementValueArray(annotation, factory().boolValValueMethod, Boolean.class);
         final List<BooleanType> list = new ArrayList<>();
         for (final Boolean boolValue : boolValues) {
             list.add(boolValue ? BooleanType.TRUE : BooleanType.FALSE);
@@ -323,14 +326,14 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     }
 
     private IntNode extractIntArgument(final ExpressionTree argument) {
-        final var factory = handleAnnotatedTypeFactory.getTypeFactoryOfSubchecker(ValueChecker.class);
+        final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(IntVal.class);
         if (annotation == null) {
             return null;
         }
         final List<Long> intValues =
-            getElementValueArray(annotation, handleAnnotatedTypeFactory.intValValueMethod, Long.class);
+            getElementValueArray(annotation, factory().intValValueMethod, Long.class);
         final List<IntType> list = new ArrayList<>();
         for (final Long intValue : intValues) {
             if (intValue < Integer.MIN_VALUE || intValue > Integer.MAX_VALUE) {
@@ -534,31 +537,34 @@ class HandlesTreeAnnotator extends TreeAnnotator {
 
     private ClassType extractStaticType(final List<? extends ExpressionTree> arguments, int index) {
         final ExpressionTree expressionTree = arguments.get(index);
-        final AnnotatedTypeMirror type = handleAnnotatedTypeFactory.getAnnotatedType(expressionTree);
+        final AnnotatedTypeMirror type = factory().getAnnotatedType(expressionTree);
         return new ClassType(type.getUnderlyingType());
     }
 
     private @PolyNull SignatureNode extractSignature(final ExpressionTree node,
                                                      @PolyNull SignatureNode defaultValue) {
-        final AnnotatedTypeMirror type = handleAnnotatedTypeFactory.getAnnotatedType(node);
+        final AnnotatedTypeMirror type = factory().getAnnotatedType(node);
         final AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation == null) {
             return defaultValue;
         }
-        final List<SignatureType> normalized = handleAnnotatedTypeFactory.toSignature(node, type, annotation).toList();
+        final List<SignatureType> normalized = AnnotationSupport.extractSignature(
+            annotation,
+            new ParseContext(factory(), node)
+        ).toList();
         return new DirectSignatureNode(normalized);
     }
 
     private @PolyNull AccessorNode extractAccessor(final ExpressionTree node,
                                                    @PolyNull AccessorNode defaultValue) {
-        final AnnotatedTypeMirror type = handleAnnotatedTypeFactory.getAnnotatedType(node);
+        final AnnotatedTypeMirror type = factory().getAnnotatedType(node);
         final AnnotationMirror annotation = type.getAnnotation(Accessor.class);
         if (annotation == null) {
             return defaultValue;
         }
-        final var context = new EvaluationContext(handleAnnotatedTypeFactory, type, node);
+        final var context = new EvaluationContext(factory(), type, node);
         final List<String> raw =
-            getElementValueArray(annotation, handleAnnotatedTypeFactory.accessorValueMethod, String.class);
+            getElementValueArray(annotation, factory().accessorValueMethod, String.class);
         final List<AccessorType> normalized = raw.stream()
             .map(value -> AccessorParser.INSTANCE.parse(value, context))
             .toList();
@@ -575,7 +581,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
 
     private ClassNode extractClassArgument(final MethodInvocationTree node,
                                            final ExpressionTree expressionTree) {
-        final var classValATF = handleAnnotatedTypeFactory.getTypeFactoryOfSubchecker(ClassValChecker.class);
+        final var classValATF = factory().getTypeFactoryOfSubchecker(ClassValChecker.class);
         final AnnotatedTypeMirror type = classValATF.getAnnotatedType(expressionTree);
         final AnnotationMirror annotation = type.getAnnotation(ClassVal.class);
         if (annotation == null) {
@@ -586,13 +592,13 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             ) {
                 return new ClassNode(
                     List.of(new ClassType(
-                        handleAnnotatedTypeFactory.getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
+                        factory().getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
             }
             return new ClassNode(List.of()); // TODO handle not present
         }
-        final var context = new EvaluationContext(handleAnnotatedTypeFactory, type, node);
+        final var context = new EvaluationContext(factory(), type, node);
         final List<ClassType> classTypes =
-            getElementValueArray(annotation, handleAnnotatedTypeFactory.classValValueMethod, String.class)
+            getElementValueArray(annotation, factory().classValValueMethod, String.class)
                 .stream()
                 .map(r -> TypeParser.INSTANCE.parse(r, context))
                 .toList();

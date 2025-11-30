@@ -1,19 +1,6 @@
 package org.checkerframework.checker.handles;
 
-import java.lang.annotation.Annotation;
-import java.util.ArrayDeque;
-import java.util.Collection;
-import java.util.Deque;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Stream;
-import javax.lang.model.element.AnnotationMirror;
-import javax.lang.model.element.ExecutableElement;
-import javax.lang.model.util.Elements;
-
 import com.sun.source.tree.Tree;
-import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.AccessorParser;
@@ -26,7 +13,6 @@ import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
-import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.qual.ClassVal;
@@ -45,6 +31,18 @@ import org.checkerframework.framework.type.typeannotator.TypeAnnotator;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.TreeUtils;
+
+import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.util.Elements;
+import java.lang.annotation.Annotation;
+import java.util.ArrayDeque;
+import java.util.Collection;
+import java.util.Deque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
@@ -156,14 +154,6 @@ public class HandleAnnotatedTypeFactory
     @Override
     protected QualifierHierarchy createQualifierHierarchy() {
         return new SignatureQualifierHierarchy(this.getSupportedTypeQualifiers(), this.getElementUtils());
-    }
-
-    protected @NonNull Stream<SignatureType> toSignature(final Tree node, final AnnotatedTypeMirror type,
-                                                         final AnnotationMirror annotation) {
-        final var context = new EvaluationContext(HandleAnnotatedTypeFactory.this, type, node);
-        final List<String> raw = getElementValueArray(annotation, signatureValueMethod, String.class);
-        return raw.stream()
-            .map(value -> SignatureParser.INSTANCE.parse(value, context));
     }
 
     // TODO is this needed?

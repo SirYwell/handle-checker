@@ -2,8 +2,10 @@ package org.checkerframework.checker.handles.behavior;
 
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;
+import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.javacutil.AnnotationBuilder;
@@ -33,12 +35,26 @@ public interface BehaviorNode<T extends Type> {
         context.annotations().replaceAnnotation(type);
     }
 
+    default void replaceLayout(EvaluationContext context, String[] types) {
+        if (types.length == 0) {
+            return;
+        }
+        final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Layout.class)
+            .setValue("value", types)
+            .build();
+        context.annotations().replaceAnnotation(type);
+    }
+
     default void replaceSignature(EvaluationContext context, Stream<SignatureType> types) {
         replaceSignature(context, types.map(SignatureType::toString).toArray(String[]::new));
     }
 
     default void replaceAccessor(EvaluationContext context, Stream<AccessorType> types) {
         replaceAccessor(context, types.map(AccessorType::toString).toArray(String[]::new));
+    }
+
+    default void replaceLayout(EvaluationContext context, Stream<LayoutType> types) {
+        replaceLayout(context, types.map(LayoutType::toString).toArray(String[]::new));
     }
 
     void apply(EvaluationContext context);

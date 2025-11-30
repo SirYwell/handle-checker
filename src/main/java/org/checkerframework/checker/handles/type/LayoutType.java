@@ -25,6 +25,13 @@ public sealed interface LayoutType extends Type {
         return false;
     }
 
+    default String formattedName() {
+        if (name() == null) {
+            return "";
+        }
+        return "(" + name().value() + ")";
+    }
+
     record StructType(List<LayoutType> members, StringType name, IntType alignment) implements LayoutType {
         @Override
         public IntType size() {
@@ -173,7 +180,7 @@ public sealed interface LayoutType extends Type {
 
         @Override
         public String toString() {
-            return type().symbol + "%" + alignment().value();
+            return type().symbol + "%" + alignment().value() + formattedName();
         }
     }
 
