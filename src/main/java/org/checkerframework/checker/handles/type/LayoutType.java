@@ -5,6 +5,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import javax.lang.model.util.Types;
 import java.util.List;
 
+import static org.checkerframework.checker.handles.util.CollectionSupport.joinToString;
 import static org.checkerframework.checker.handles.util.CollectionSupport.pairwiseEqual;
 
 public sealed interface LayoutType extends Type {
@@ -77,6 +78,11 @@ public sealed interface LayoutType extends Type {
             }
             return alignment().isSameType(oa, types) && hasSameName((LayoutType) other, types)
                 && pairwiseEqual(members(), om, (a, b) -> a.isSameType(b, types));
+        }
+
+        @Override
+        public String toString() {
+            return "{" + joinToString(members(), Object::toString, ",") + "}%" + alignment().value() + formattedName();
         }
     }
 

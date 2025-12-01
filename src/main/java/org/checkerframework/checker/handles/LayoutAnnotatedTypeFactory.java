@@ -10,6 +10,7 @@ import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
+import org.checkerframework.checker.handles.behavior.StructLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithByteAlignmentNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
 import org.checkerframework.checker.handles.behavior.WithoutNameNode;
@@ -157,6 +158,9 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleMemoryLayout(String identifier, MethodInvocationTree node) {
             return switch (identifier) {
+                case "structLayout" -> new StructLayoutNode(
+                    mapLayouts(node.getArguments())
+                );
                 case "withByteAlignment" -> new WithByteAlignmentNode(
                     extractLayout(receiver(node), DEFAULT_LAYOUT),
                     extractLongArgument(node.getArguments().getFirst())
@@ -168,6 +172,14 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "withoutName" -> new WithoutNameNode(extractLayout(receiver(node), DEFAULT_LAYOUT));
                 default -> null;
             };
+        }
+
+        private List<LayoutNode> mapLayouts(List<? extends ExpressionTree> arguments) {
+            List<LayoutNode> nodes = new ArrayList<>();
+            for (ExpressionTree argument : arguments) {
+                nodes.add(extractLayout(argument, DEFAULT_LAYOUT));
+            }
+            return nodes;
         }
 
         private @PolyNull LayoutNode extractLayout(final ExpressionTree node,

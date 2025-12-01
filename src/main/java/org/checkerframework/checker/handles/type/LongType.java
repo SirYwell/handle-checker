@@ -12,4 +12,11 @@ public record LongType(long value) implements Type {
     public boolean isSubtype(final Type supertype, final Types types) {
         return isSameType(supertype, types);
     }
+
+    public LongType max(LongType other) {
+        if (value() >= other.value()) {
+            return this;
+        }
+        return other;
+    }
 }

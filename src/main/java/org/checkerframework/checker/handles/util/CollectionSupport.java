@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 public enum CollectionSupport {
     ;
@@ -38,5 +40,9 @@ public enum CollectionSupport {
             }
         }
         return true;
+    }
+
+    public static <T> String joinToString(List<T> elements, Function<T, String> toString, String delimiter) {
+        return elements.stream().map(toString).collect(Collectors.joining(delimiter));
     }
 }

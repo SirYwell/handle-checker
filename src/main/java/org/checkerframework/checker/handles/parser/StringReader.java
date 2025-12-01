@@ -62,4 +62,9 @@ public class StringReader {
         }
         throw new IllegalStateException("unexpected eoi");
     }
+
+    @Override
+    public String toString() {
+        return "StringReader[pos=" + this.pos + ",content=" + this.value + "]";
+    }
 }

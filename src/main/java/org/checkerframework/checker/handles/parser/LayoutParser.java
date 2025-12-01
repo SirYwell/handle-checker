@@ -5,6 +5,9 @@ import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
 import org.checkerframework.checker.handles.type.StringType;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public enum LayoutParser implements Parser<LayoutType> {
     INSTANCE;
 
@@ -13,8 +16,8 @@ public enum LayoutParser implements Parser<LayoutType> {
         return parseLayout(stringReader);
     }
 
-    private LayoutType parseLayout(StringReader stringReader) {
-        char peek = stringReader.peek();
+    private LayoutType parseLayout(StringReader reader) {
+        char peek = reader.peek();
         LayoutType lt = switch (peek) {
             case 'z' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.BOOLEAN);
             case 'b' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.BYTE);
@@ -24,18 +27,43 @@ public enum LayoutParser implements Parser<LayoutType> {
             case 'l' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.LONG);
             case 'f' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.FLOAT);
             case 'd' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.DOUBLE);
-            default -> throw new IllegalArgumentException("illegal input " + peek);
+            case '{' -> parseStruct(reader);
+            default -> throw new IllegalArgumentException("illegal input " + reader);
         };
-        stringReader.consume();
-        if (stringReader.hasMore() && stringReader.peek() == '%') {
-            stringReader.consume();
-            lt = lt.withAlignment(new LongType(parseAlignment(stringReader)));
+        reader.consume();
+        if (reader.hasMore() && reader.peek() == '%') {
+            reader.consume();
+            lt = lt.withAlignment(new LongType(parseAlignment(reader)));
         }
-        if (stringReader.hasMore() && stringReader.peek() == '(') {
-            stringReader.consume();
-            lt = lt.withName(new StringType(parseName(stringReader)));
+        if (reader.hasMore() && reader.peek() == '(') {
+            reader.consume();
+            lt = lt.withName(new StringType(parseName(reader)));
+            reader.consume();
         }
         return lt;
+    }
+
+    private LayoutType.StructType parseStruct(StringReader reader) {
+        reader.consume();
+        long size = 0;
+        long alin = 1;
+        List<LayoutType> members = new ArrayList<>();
+        if (reader.peek() != '}') {
+            while (true) {
+                LayoutType e = parseLayout(reader);
+                if (size % e.alignment().value() != 0) {
+                    throw new IllegalStateException("illegal alignment");
+                }
+                alin = Math.max(alin, e.alignment().value());
+                size += e.size().value();
+                members.add(e);
+                if (reader.peek() == '}') {
+                    break;
+                }
+                reader.expect(',');
+            }
+        }
+        return new LayoutType.StructType(members, null, new LongType(alin));
     }
 
     private String parseName(StringReader stringReader) {
