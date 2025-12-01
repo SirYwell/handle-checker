@@ -28,6 +28,7 @@ public enum LayoutParser implements Parser<LayoutType> {
             case 'f' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.FLOAT);
             case 'd' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.DOUBLE);
             case '{' -> parseStruct(reader);
+            case '|' -> parseUnion(reader);
             default -> throw new IllegalArgumentException("illegal input " + reader);
         };
         reader.consume();
@@ -41,6 +42,25 @@ public enum LayoutParser implements Parser<LayoutType> {
             reader.consume();
         }
         return lt;
+    }
+
+    private LayoutType.UnionType parseUnion(StringReader reader) {
+        reader.consume();
+        reader.expect('{');
+        long alin = 1;
+        List<LayoutType> members = new ArrayList<>();
+        if (reader.peek() != '}') {
+            while (true) {
+                LayoutType e = parseLayout(reader);
+                alin = Math.max(alin, e.alignment().value());
+                members.add(e);
+                if (reader.peek() == '}') {
+                    break;
+                }
+                reader.expect(',');
+            }
+        }
+        return new LayoutType.UnionType(members, null, new LongType(alin));
     }
 
     private LayoutType.StructType parseStruct(StringReader reader) {

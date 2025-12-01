@@ -113,6 +113,11 @@ public sealed interface LayoutType extends Type {
         }
 
         @Override
+        public String toString() {
+            return "|{" + joinToString(members(), Object::toString, ",") + "}%" + alignment().value() + formattedName();
+        }
+
+        @Override
         public boolean alignmentCompatible(long value) {
             return members().stream()
                 .mapToLong(l -> l.alignment().value())

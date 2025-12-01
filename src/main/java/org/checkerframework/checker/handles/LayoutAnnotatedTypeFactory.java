@@ -11,6 +11,7 @@ import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.StructLayoutNode;
+import org.checkerframework.checker.handles.behavior.UnionLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithByteAlignmentNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
 import org.checkerframework.checker.handles.behavior.WithoutNameNode;
@@ -159,6 +160,9 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private BehaviorNode<?> handleMemoryLayout(String identifier, MethodInvocationTree node) {
             return switch (identifier) {
                 case "structLayout" -> new StructLayoutNode(
+                    mapLayouts(node.getArguments())
+                );
+                case "unionLayout" -> new UnionLayoutNode(
                     mapLayouts(node.getArguments())
                 );
                 case "withByteAlignment" -> new WithByteAlignmentNode(
