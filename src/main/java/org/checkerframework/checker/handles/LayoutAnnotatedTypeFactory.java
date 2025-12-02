@@ -9,6 +9,7 @@ import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
+import org.checkerframework.checker.handles.behavior.PaddingLayoutNode;
 import org.checkerframework.checker.handles.behavior.SequenceLayoutNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.StructLayoutNode;
@@ -160,6 +161,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleMemoryLayout(String identifier, MethodInvocationTree node) {
             return switch (identifier) {
+                case "paddingLayout" -> new PaddingLayoutNode(extractLongArgument(node.getArguments().getFirst()));
                 case "sequenceLayout" -> new SequenceLayoutNode(
                     extractLongArgument(node.getArguments().getFirst()),
                     extractLayout(node.getArguments().getLast(), DEFAULT_LAYOUT)

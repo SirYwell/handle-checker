@@ -30,6 +30,7 @@ public enum LayoutParser implements Parser<LayoutType> {
             case '{' -> parseStruct(reader);
             case '|' -> parseUnion(reader);
             case '[' -> parseSequence(reader);
+            case '<' -> parsePadding(reader);
             default -> throw new IllegalArgumentException("illegal input " + reader);
         };
         reader.consume();
@@ -45,13 +46,25 @@ public enum LayoutParser implements Parser<LayoutType> {
         return lt;
     }
 
+    private LayoutType parsePadding(StringReader reader) {
+        reader.consume();
+        long v = parseNonNegative(reader);
+        if (v == 0) {
+            throw new IllegalArgumentException("illegal zero size padding " + reader);
+        }
+        if (reader.peek() != '>') {
+            throw new IllegalArgumentException("illegal end of padding layout " + reader);
+        }
+        return new LayoutType.PaddingLayoutType(new LongType(v), new LongType(1), null);
+    }
+
     private LayoutType parseSequence(StringReader reader) {
         reader.consume();
         long ec = parseNonNegative(reader);
         reader.expect(';');
         LayoutType el = parseLayout(reader);
         if (reader.peek() != ']') {
-            throw new IllegalArgumentException("illegal end of sequence type " + reader);
+            throw new IllegalArgumentException("illegal end of sequence layout " + reader);
         }
         return new LayoutType.SequenceType(el, null, el.alignment(), new LongType(ec));
     }

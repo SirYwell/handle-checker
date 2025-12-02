@@ -164,6 +164,38 @@ public sealed interface LayoutType extends Type {
         }
     }
 
+    record PaddingLayoutType(LongType size, LongType alignment, @Nullable StringType name) implements LayoutType {
+
+        @Override
+        public LayoutType withName(@Nullable StringType name) {
+            return new PaddingLayoutType(size, alignment, name);
+        }
+
+        @Override
+        public LayoutType withAlignment(LongType alignment) {
+            return new PaddingLayoutType(size, alignment, name);
+        }
+
+        @Override
+        public boolean alignmentCompatible(long value) {
+            // padding layouts accept every alignment
+            return true;
+        }
+
+        @Override
+        public boolean isSameType(Type other, Types types) {
+            if (!(other instanceof PaddingLayoutType(var os, var oa, _))) {
+                return false;
+            }
+            return size().isSameType(os, types) && alignment().isSameType(oa, types) && hasSameName((LayoutType) other, types);
+        }
+
+        @Override
+        public String toString() {
+            return "<" + size().value() + ">%" + alignment().value() + formattedName();
+        }
+    }
+
     sealed interface ValueLayoutType extends LayoutType {
         @Override
         ValueLayoutType withName(StringType name);
