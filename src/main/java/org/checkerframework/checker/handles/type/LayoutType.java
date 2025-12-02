@@ -157,6 +157,11 @@ public sealed interface LayoutType extends Type {
         public boolean alignmentCompatible(long value) {
             return elementType().alignment().value() <= value;
         }
+
+        @Override
+        public String toString() {
+            return "[" + elementCount().value() + ";" + elementType() + "]%" + alignment().value() + formattedName();
+        }
     }
 
     sealed interface ValueLayoutType extends LayoutType {

@@ -29,6 +29,7 @@ public enum LayoutParser implements Parser<LayoutType> {
             case 'd' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.DOUBLE);
             case '{' -> parseStruct(reader);
             case '|' -> parseUnion(reader);
+            case '[' -> parseSequence(reader);
             default -> throw new IllegalArgumentException("illegal input " + reader);
         };
         reader.consume();
@@ -42,6 +43,17 @@ public enum LayoutParser implements Parser<LayoutType> {
             reader.consume();
         }
         return lt;
+    }
+
+    private LayoutType parseSequence(StringReader reader) {
+        reader.consume();
+        long ec = parseNonNegative(reader);
+        reader.expect(';');
+        LayoutType el = parseLayout(reader);
+        if (reader.peek() != ']') {
+            throw new IllegalArgumentException("illegal end of sequence type " + reader);
+        }
+        return new LayoutType.SequenceType(el, null, el.alignment(), new LongType(ec));
     }
 
     private LayoutType.UnionType parseUnion(StringReader reader) {
@@ -91,14 +103,14 @@ public enum LayoutParser implements Parser<LayoutType> {
     }
 
     private long parseAlignment(StringReader stringReader) {
-        long alignment = parsePositiveLong(stringReader);
+        long alignment = parseNonNegative(stringReader);
         if (Long.bitCount(alignment) != 1) {
             throw new IllegalArgumentException("not a power of 2: " + alignment);
         }
         return alignment;
     }
 
-    private long parsePositiveLong(StringReader stringReader) {
+    private long parseNonNegative(StringReader stringReader) {
         long alignment = 0;
         while (stringReader.hasMore()) {
             char peek = stringReader.peek();
