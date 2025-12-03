@@ -7,6 +7,7 @@ import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
+import org.checkerframework.checker.handles.behavior.FunctionDescriptorOfNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.PaddingLayoutNode;
@@ -21,9 +22,11 @@ import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.LayoutParser;
+import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.LayoutBottom;
 import org.checkerframework.checker.handles.qual.UnknownLayout;
+import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
 import org.checkerframework.checker.handles.type.StringType;
@@ -62,6 +65,8 @@ import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArra
 public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     public final ExecutableElement layoutValueMethod =
         TreeUtils.getMethod(Layout.class, "value", 0, getProcessingEnv());
+    public final ExecutableElement descriptorValueMethod =
+        TreeUtils.getMethod(Descriptor.class, "value", 0, getProcessingEnv());
     private final ExecutableElement stringValValueMethod =
         TreeUtils.getMethod(StringVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
@@ -81,7 +86,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     @Override
     protected Set<Class<? extends Annotation>> createSupportedTypeQualifiers() {
-        return Set.of(UnknownLayout.class, Layout.class, LayoutBottom.class);
+        return Set.of(UnknownLayout.class, Layout.class, Descriptor.class, LayoutBottom.class);
     }
 
     @Override
@@ -97,6 +102,13 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final Context context = new ParseContext(LayoutAnnotatedTypeFactory.this, tree);
             final Stream<LayoutType> layouts = AnnotationSupport.extractLayout(annotation, context);
             final AnnotationMirror replacement = AnnotationSupport.toLayoutAnnotation(layouts, context);
+            type.replaceAnnotation(replacement);
+        }
+        annotation = type.getAnnotation(Descriptor.class);
+        if (annotation != null) {
+            final Context context = new ParseContext(LayoutAnnotatedTypeFactory.this, tree);
+            final Stream<DescriptorType> descriptors = AnnotationSupport.extractDescriptor(annotation, context);
+            final AnnotationMirror replacement = AnnotationSupport.toDescriptorAnnotation(descriptors, context);
             type.replaceAnnotation(replacement);
         }
     }
@@ -154,7 +166,18 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleInvocation(String className, String identifier, MethodInvocationTree node) {
             return switch (className) {
+                case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptor(identifier, node);
                 case "java.lang.foreign.MemoryLayout" -> handleMemoryLayout(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode<?> handleFunctionDescriptor(String identifier, MethodInvocationTree node) {
+            return switch (identifier) {
+                case "of" -> new FunctionDescriptorOfNode(
+                    extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT),
+                    mapLayouts(node.getArguments().stream().skip(1).toList())
+                );
                 default -> null;
             };
         }
