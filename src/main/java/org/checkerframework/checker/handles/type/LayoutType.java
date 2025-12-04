@@ -35,7 +35,7 @@ public sealed interface LayoutType extends Type {
     @Override
     default boolean isSubtype(Type supertype, Types types) {
         // TODO
-        return false;
+        return isSameType(supertype, types);
     }
 
     default String formattedName() {

@@ -6,11 +6,15 @@ import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
+import org.checkerframework.checker.handles.behavior.DescriptorNode;
+import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.FunctionDescriptorOfNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
+import org.checkerframework.checker.handles.behavior.OptionalNode;
 import org.checkerframework.checker.handles.behavior.PaddingLayoutNode;
+import org.checkerframework.checker.handles.behavior.ReturnLayoutNode;
 import org.checkerframework.checker.handles.behavior.SequenceLayoutNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.StructLayoutNode;
@@ -121,6 +125,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
     class LayoutTreeAnnotator extends TreeAnnotator {
 
         private static final DirectLayoutNode DEFAULT_LAYOUT = new DirectLayoutNode(List.of());
+        private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
 
         /**
          * Create a new TreeAnnotator.
@@ -178,6 +183,9 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT),
                     mapLayouts(node.getArguments().stream().skip(1).toList())
                 );
+                case "returnLayout" -> new OptionalNode<>(
+                    new ReturnLayoutNode(extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR))
+                );
                 default -> null;
             };
         }
@@ -228,6 +236,20 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 new ParseContext(LayoutAnnotatedTypeFactory.this, node)
             ).toList();
             return new DirectLayoutNode(normalized);
+        }
+
+        private @PolyNull DescriptorNode extractDescriptor(final ExpressionTree node,
+                                                           @PolyNull DescriptorNode defaultValue) {
+            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final AnnotationMirror annotation = type.getAnnotation(Descriptor.class);
+            if (annotation == null) {
+                return defaultValue;
+            }
+            final List<DescriptorType> normalized = AnnotationSupport.extractDescriptor(
+                annotation,
+                new ParseContext(LayoutAnnotatedTypeFactory.this, node)
+            ).toList();
+            return new DirectDescriptorNode(normalized);
         }
 
         private StringNode extractStringArgument(final ExpressionTree argument) {
