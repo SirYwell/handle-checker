@@ -205,9 +205,9 @@ public class HandleAnnotatedTypeFactory
             if (!AnnotationUtils.areSameByName(getTopAnnotation(qualifier1), getTopAnnotation(qualifier1))) {
                 return null;
             } else if (isSubtypeQualifiers(qualifier1, qualifier2)) {
-                return qualifier1;
-            } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
                 return qualifier2;
+            } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
+                return qualifier1;
             }
             final String n1 = AnnotationUtils.annotationName(qualifier1);
             final String n2 = AnnotationUtils.annotationName(qualifier2);

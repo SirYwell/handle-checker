@@ -25,6 +25,7 @@ import org.checkerframework.checker.handles.behavior.WithoutNameNode;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
+import org.checkerframework.checker.handles.parser.DescriptorParser;
 import org.checkerframework.checker.handles.parser.LayoutParser;
 import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Layout;
@@ -328,9 +329,9 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             if (!AnnotationUtils.areSameByName(getTopAnnotation(qualifier1), getTopAnnotation(qualifier1))) {
                 return null;
             } else if (isSubtypeQualifiers(qualifier1, qualifier2)) {
-                return qualifier1;
-            } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
                 return qualifier2;
+            } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
+                return qualifier1;
             }
             final String n1 = AnnotationUtils.annotationName(qualifier1);
             final String n2 = AnnotationUtils.annotationName(qualifier2);
@@ -349,6 +350,21 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                             .toList();
                         yield new AnnotationBuilder(getProcessingEnv(), Layout.class)
                             .setValue(layoutValueMethod, combined)
+                            .build();
+                    }
+                    case "org.checkerframework.checker.handles.qual.Descriptor" -> {
+                        final List<String> s1 = getElementValueArray(qualifier1, descriptorValueMethod, String.class);
+                        final List<String> s2 = getElementValueArray(qualifier2, descriptorValueMethod, String.class);
+                        final var context =
+                            new EvaluationContext(LayoutAnnotatedTypeFactory.this, null,
+                                getVisitorTreePath().getLeaf());
+                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
+                            .map(s -> DescriptorParser.INSTANCE.parse(s, context))
+                            .map(DescriptorType::toString)
+                            .distinct()
+                            .toList();
+                        yield new AnnotationBuilder(getProcessingEnv(), Descriptor.class)
+                            .setValue(descriptorValueMethod, combined)
                             .build();
                     }
                     default -> null;
