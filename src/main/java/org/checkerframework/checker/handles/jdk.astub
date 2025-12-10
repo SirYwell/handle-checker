@@ -2,6 +2,8 @@ package java.lang.foreign;
 
 import org.checkerframework.checker.handles.qual.Layout;
 interface ValueLayout {
+    @Layout("a") AddressLayout ADDRESS;
+    @Layout("a%1") AddressLayout ADDRESS_UNALIGNED;
     ValueLayout.@Layout("z") OfBoolean JAVA_BOOLEAN;
     ValueLayout.@Layout("b") OfByte JAVA_BYTE;
     ValueLayout.@Layout("s") OfShort JAVA_SHORT;

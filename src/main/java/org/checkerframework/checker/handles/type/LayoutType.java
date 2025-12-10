@@ -232,6 +232,11 @@ public sealed interface LayoutType extends Type {
                 && alignment().isSameType(oa, types)
                 && hasSameName((LayoutType) other, types);
         }
+
+        @Override
+        public String toString() {
+            return "a%" + alignment().value() + formattedName();
+        }
     }
 
     record NormalValueLayoutType(ValueLayoutKind type, @Nullable StringType name, LongType alignment) implements ValueLayoutType {

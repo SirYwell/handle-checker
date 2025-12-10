@@ -19,6 +19,8 @@ public enum LayoutParser implements Parser<LayoutType> {
     private LayoutType parseLayout(StringReader reader) {
         char peek = reader.peek();
         LayoutType lt = switch (peek) {
+            // TODO more flexible address layouts?
+            case 'a' -> new LayoutType.AddressLayoutType(null, null, new LongType(8), new LongType(8));
             case 'z' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.BOOLEAN);
             case 'b' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.BYTE);
             case 's' -> new LayoutType.NormalValueLayoutType(LayoutType.ValueLayoutKind.SHORT);
@@ -118,7 +120,7 @@ public enum LayoutParser implements Parser<LayoutType> {
     private long parseAlignment(StringReader stringReader) {
         long alignment = parseNonNegative(stringReader);
         if (Long.bitCount(alignment) != 1) {
-            throw new IllegalArgumentException("not a power of 2: " + alignment);
+            throw new IllegalArgumentException("not a power of 2: " + alignment + "; " + stringReader);
         }
         return alignment;
     }

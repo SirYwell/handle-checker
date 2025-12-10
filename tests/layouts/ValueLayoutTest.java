@@ -4,6 +4,8 @@ import java.lang.foreign.ValueLayout;
 
 class ValueLayoutTest {
     void test() {
+        @Layout("a") ValueLayout ADD = ValueLayout.ADDRESS;
+        @Layout("a%1") ValueLayout ADD_U = ValueLayout.ADDRESS_UNALIGNED;
         @Layout("z") ValueLayout BOO = ValueLayout.JAVA_BOOLEAN;
         @Layout("b") ValueLayout BYT = ValueLayout.JAVA_BYTE;
         @Layout("s") ValueLayout SHO = ValueLayout.JAVA_SHORT;
