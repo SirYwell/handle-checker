@@ -24,6 +24,13 @@ public enum CollectionSupport {
         return list;
     }
 
+    public static <T> List<T> prepend(List<T> list, T t) {
+        var result = new ArrayList<T>(list.size() + 1);
+        result.add(t);
+        result.addAll(list);
+        return result;
+    }
+
     public static List<String> mapToString(List<?> list) {
         return list.stream().map(Object::toString).toList();
     }

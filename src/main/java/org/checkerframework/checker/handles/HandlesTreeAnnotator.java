@@ -45,6 +45,7 @@ import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
 import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
+import org.checkerframework.checker.handles.behavior.DowncallHandleNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
 import org.checkerframework.checker.handles.behavior.DropCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.DropParameterTypesNode;
@@ -163,6 +164,18 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "java.lang.invoke.VarHandle" -> handleVarHandleMethod(identifier, node);
             case "java.lang.invoke.MethodHandles.Lookup" -> handleLookupMethod(identifier, node);
             case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptorMethod(identifier, node);
+            case "java.lang.foreign.Linker" -> handleLinkerMethod(identifier, node);
+            default -> null;
+        };
+    }
+
+    private BehaviorNode<?> handleLinkerMethod(String identifier, MethodInvocationTree node) {
+        return switch (identifier) {
+            case "downcallHandle" -> {
+                int size = TreeUtils.elementFromUse(node).getParameters().size();
+                DescriptorNode descriptor = extractDescriptor(node.getArguments().get(size - 2), DEFAULT_DESCRIPTOR);
+                yield new DowncallHandleNode(descriptor, size == 3);
+            }
             default -> null;
         };
     }
