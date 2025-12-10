@@ -40,7 +40,9 @@ import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
 import org.checkerframework.checker.handles.behavior.CollectCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.CountedLoopNode;
+import org.checkerframework.checker.handles.behavior.DescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
+import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
@@ -74,6 +76,7 @@ import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.InvokeNode;
+import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.PermuteArgumentsNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
@@ -81,6 +84,7 @@ import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
 import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
 import org.checkerframework.checker.handles.behavior.ToMethodHandleNode;
+import org.checkerframework.checker.handles.behavior.ToMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.TryFinallyNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
@@ -93,12 +97,15 @@ import org.checkerframework.checker.handles.behavior.ZeroNode;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.AccessorParser;
+import org.checkerframework.checker.handles.parser.DescriptorParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
@@ -111,6 +118,7 @@ import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
+import org.checkerframework.framework.type.GenericAnnotatedTypeFactory;
 import org.checkerframework.framework.type.treeannotator.TreeAnnotator;
 import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
@@ -121,6 +129,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
 
     private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
     private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
+    private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
 
     protected HandlesTreeAnnotator(final HandleAnnotatedTypeFactory handleAnnotatedTypeFactory) {
         super(handleAnnotatedTypeFactory);
@@ -153,6 +162,16 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "java.lang.invoke.MethodType" -> handleMethodTypeMethod(identifier, node);
             case "java.lang.invoke.VarHandle" -> handleVarHandleMethod(identifier, node);
             case "java.lang.invoke.MethodHandles.Lookup" -> handleLookupMethod(identifier, node);
+            case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptorMethod(identifier, node);
+            default -> null;
+        };
+    }
+
+    private BehaviorNode<?> handleFunctionDescriptorMethod(String identifier, MethodInvocationTree node) {
+        return switch (identifier) {
+            case "toMethodType" -> new ToMethodTypeNode(
+                extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR    )
+            );
             default -> null;
         };
     }
@@ -569,6 +588,23 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             .map(value -> AccessorParser.INSTANCE.parse(value, context))
             .toList();
         return new DirectAccessorNode(normalized);
+    }
+
+    private @PolyNull DescriptorNode extractDescriptor(final ExpressionTree node,
+                                                   @PolyNull DescriptorNode defaultValue) {
+        var factory = (LayoutAnnotatedTypeFactory) factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
+        final AnnotatedTypeMirror type = factory.getAnnotatedType(node);
+        final AnnotationMirror annotation = type.getAnnotation(Descriptor.class);
+        if (annotation == null) {
+            return defaultValue;
+        }
+        final var context = new EvaluationContext(factory(), type, node);
+        final List<String> raw =
+            getElementValueArray(annotation, factory.descriptorValueMethod, String.class);
+        final List<DescriptorType> normalized = raw.stream()
+            .map(value -> DescriptorParser.INSTANCE.parse(value, context))
+            .toList();
+        return new DirectDescriptorNode(normalized);
     }
 
     private SignatureNode extractSignature(final ExpressionTree node) {

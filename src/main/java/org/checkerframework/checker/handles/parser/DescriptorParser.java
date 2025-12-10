@@ -23,7 +23,13 @@ public enum DescriptorParser implements Parser<DescriptorType> {
             }
         }
         reader.expect(')');
-        return new DescriptorType(LayoutParser.INSTANCE.parse(reader, context), params);
+        LayoutType resLayout;
+        if (reader.hasMore()) {
+            resLayout = LayoutParser.INSTANCE.parse(reader, context);
+        } else {
+            resLayout = null;
+        }
+        return new DescriptorType(resLayout, params);
     }
 
     private LayoutType parseLayout(String ident, Context context) {
