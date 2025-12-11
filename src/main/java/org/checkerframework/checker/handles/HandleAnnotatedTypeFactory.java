@@ -13,6 +13,7 @@ import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
+import org.checkerframework.checker.handles.util.InterpretableCache;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.reflection.qual.ClassVal;
@@ -68,6 +69,8 @@ public class HandleAnnotatedTypeFactory
     protected final AnnotationMirror handleBottom =
         AnnotationBuilder.fromClass(elements, HandleBottom.class);
 
+    protected final InterpretableCache interpretableCache;
+
     private final Deque<HandleAnalysis> additionalAnalysisStack = new ArrayDeque<>();
     private final Set<ExecutableElement> cycleDetection = new HashSet<>();
 
@@ -88,11 +91,13 @@ public class HandleAnnotatedTypeFactory
     public HandleAnnotatedTypeFactory(final BaseTypeChecker checker, final boolean useFlow) {
         super(checker, useFlow);
         postInit();
+        this.interpretableCache = new InterpretableCache(this.elements, this.getTreeUtils());
     }
 
     public HandleAnnotatedTypeFactory(final BaseTypeChecker checker) {
         super(checker);
         postInit();
+        this.interpretableCache = new InterpretableCache(this.elements, this.getTreeUtils());
     }
 
     @Override

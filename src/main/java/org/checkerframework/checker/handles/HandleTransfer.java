@@ -12,6 +12,7 @@ import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 
 import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.MethodTree;
 import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode;
@@ -20,10 +21,14 @@ import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
+import org.checkerframework.checker.handles.util.InterpretableCache;
+import org.checkerframework.checker.handles.util.JavacSupport;
+import org.checkerframework.checker.handles.util.JavacSupport.WithCU;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.dataflow.analysis.RegularTransferResult;
 import org.checkerframework.dataflow.analysis.TransferInput;
 import org.checkerframework.dataflow.analysis.TransferResult;
+import org.checkerframework.dataflow.cfg.ControlFlowGraph;
 import org.checkerframework.dataflow.cfg.UnderlyingAST;
 import org.checkerframework.dataflow.cfg.builder.CFGBuilder;
 import org.checkerframework.dataflow.cfg.node.LocalVariableNode;
@@ -34,6 +39,7 @@ import org.checkerframework.dataflow.util.NodeUtils;
 import org.checkerframework.framework.flow.CFAbstractTransfer;
 import org.checkerframework.framework.flow.CFAbstractValue;
 import org.checkerframework.javacutil.AnnotationUtils;
+import org.checkerframework.javacutil.ElementUtils;
 import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
@@ -100,13 +106,19 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
         if (methodElement.getAnnotation(Interpretable.class) == null) {
             return result;
         }
+        if (!ElementUtils.isElementFromSourceCode(methodElement)) {
+            return result; // let's not dig into it if code is not present at compile-time
+        }
         if (unrelatedReturnType(methodElement)) {
             checker.reportWarning(n.getTree(), "interpretable.unrelated");
             return result;
         }
-        final MethodTree methodTree =
-            getTypeFactory().getTreeUtils().getTree(methodElement);
-        if (methodTree == null || !methodTree.getModifiers().getFlags().contains(Modifier.STATIC)) {
+        InterpretableCache.InterpretableMethodState state = getTypeFactory().interpretableCache.getOrCreate(methodElement);
+        if (!(state instanceof InterpretableCache.PresentMethodState(MethodTree mt, ClassTree ct, _, CompilationUnitTree cu))) {
+            return result;
+        }
+        // TODO move check somewhere else
+        if (!mt.getModifiers().getFlags().contains(Modifier.STATIC)) {
             return result;
         }
         List<HandleValue> returnValues = new ArrayList<>();
@@ -131,11 +143,8 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
             checker.reportWarning(n.getTree(), "interpretable.cycle");
             return result;
         }
-        final ClassTree classTree = getTypeFactory().getTreeUtils().getTree(
-            (TypeElement) TreeUtils.elementFromUse(n.getTree()).getEnclosingElement());
-        TreeUtils.elementFromUse(n.getTree()).getEnclosingElement();
-        handleAnalysis.performAnalysis(CFGBuilder.build(n.getTreePath().getCompilationUnit(), methodTree, classTree,
-            getTypeFactory().getProcessingEnv()));
+        ControlFlowGraph cfg = CFGBuilder.build(cu, mt, ct, getTypeFactory().getProcessingEnv());
+        handleAnalysis.performAnalysis(cfg);
         if (handleAnalysis != getTypeFactory().removeAnalysis(methodElement)) {
             throw new IllegalStateException("inconsistent analysis stack");
         }

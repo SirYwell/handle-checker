@@ -5,12 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.TypeElement;
 import javax.lang.model.type.TypeKind;
 
+import com.sun.source.tree.ClassTree;
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
+import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import org.checkerframework.checker.handles.behavior.AccessModeInvokeNode;
 import org.checkerframework.checker.handles.behavior.AccessModeTypeNode;
@@ -102,6 +105,7 @@ import org.checkerframework.checker.handles.parser.DescriptorParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Descriptor;
+import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.BooleanType;
@@ -150,6 +154,16 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         }
         b.apply(new EvaluationContext(factory(), annotatedTypeMirror, node));
         return super.visitMethodInvocation(node, annotatedTypeMirror);
+    }
+
+    @Override
+    public Void visitMethod(MethodTree tree, AnnotatedTypeMirror p) {
+        if (p.hasAnnotation(Interpretable.class)) {
+            ClassTree ct = factory().getTreeUtils().getTree(
+                (TypeElement) TreeUtils.elementFromDeclaration(tree).getEnclosingElement());
+            factory().interpretableCache.store(tree, ct, factory().getPath(tree).getCompilationUnit());
+        }
+        return super.visitMethod(tree, p);
     }
 
     private BehaviorNode<?> handleMethodCall(final String receiver, final MethodInvocationTree node) {

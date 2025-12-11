@@ -6,6 +6,7 @@ import javax.lang.model.type.TypeMirror;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.dataflow.analysis.TransferResult;
+import org.checkerframework.dataflow.cfg.ControlFlowGraph;
 import org.checkerframework.dataflow.cfg.node.LocalVariableNode;
 import org.checkerframework.dataflow.cfg.node.ReturnNode;
 import org.checkerframework.framework.flow.CFAbstractAnalysis;
@@ -48,5 +49,9 @@ public class HandleAnalysis extends CFAbstractAnalysis<HandleValue, HandleStore,
 
     public void updateInitialStore(HandleStore store, List<LocalVariableNode> parameters) {
 
+    }
+
+    public ControlFlowGraph cfg() {
+        return this.cfg;
     }
 }
