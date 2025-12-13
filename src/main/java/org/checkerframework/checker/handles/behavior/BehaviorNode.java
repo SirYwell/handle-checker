@@ -4,12 +4,15 @@ import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Layout;
+import org.checkerframework.checker.handles.qual.PathElement;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.PathElementType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
+import org.checkerframework.checker.handles.util.AnnotationSupport;
 import org.checkerframework.javacutil.AnnotationBuilder;
 
 import javax.lang.model.element.AnnotationMirror;
@@ -57,6 +60,16 @@ public interface BehaviorNode<T extends Type> {
         context.annotations().replaceAnnotation(type);
     }
 
+    default void replacePathElement(EvaluationContext context, String[] types) {
+        if (types.length == 0) {
+            return;
+        }
+        final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), PathElement.class)
+            .setValue("value", types)
+            .build();
+        context.annotations().replaceAnnotation(type);
+    }
+
     default void replaceSignature(EvaluationContext context, Stream<SignatureType> types) {
         replaceSignature(context, types.map(SignatureType::toString).toArray(String[]::new));
     }
@@ -71,6 +84,10 @@ public interface BehaviorNode<T extends Type> {
 
     default void replaceDescriptor(EvaluationContext context, Stream<DescriptorType> types) {
         replaceDescriptor(context, types.map(DescriptorType::toString).toArray(String[]::new));
+    }
+
+    default void replacePathElement(EvaluationContext context, Stream<PathElementType> types) {
+        replacePathElement(context, types.map(PathElementType::toString).toArray(String[]::new));
     }
 
     void apply(EvaluationContext context);

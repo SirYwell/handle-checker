@@ -67,6 +67,7 @@ publishing {
 
 test {
     inputs.files("tests/handles")
+    inputs.files("tests/layouts")
     if (!JavaVersion.current().java9Compatible) {
         jvmArgs "-Xbootclasspath/p:${configurations.errorproneJavac.asPath}"
     } else {

@@ -7,14 +7,17 @@ import org.checkerframework.checker.handles.parser.AccessorParser;
 import org.checkerframework.checker.handles.parser.DescriptorParser;
 import org.checkerframework.checker.handles.parser.LayoutParser;
 import org.checkerframework.checker.handles.parser.Parser;
+import org.checkerframework.checker.handles.parser.PathElementParser;
 import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Layout;
+import org.checkerframework.checker.handles.qual.PathElement;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.PathElementType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.framework.type.AnnotatedTypeFactory;
@@ -58,6 +61,13 @@ public enum AnnotationSupport {
         return parse(context, signatures, DescriptorParser.INSTANCE);
     }
 
+    public static Stream<PathElementType> extractPathElement(AnnotationMirror annotation, Context context) {
+        LayoutAnnotatedTypeFactory factory = context.typeFactory(LayoutAnnotatedTypeFactory.class).orElseThrow();
+        final List<String> signatures =
+            getElementValueArray(annotation, factory.pathElementValueMethod, String.class);
+        return parse(context, signatures, PathElementParser.INSTANCE);
+    }
+
     public static Stream<? extends Type> extractType(AnnotationMirror annotation, Context context) {
         AnnotatedTypeFactory factory = context.typeFactory();
         if (factory.areSameByClass(annotation, Signature.class)) {
@@ -67,6 +77,8 @@ public enum AnnotationSupport {
         } else if (factory.areSameByClass(annotation, Layout.class)) {
             return extractLayout(annotation, context);
         } else if (factory.areSameByClass(annotation, Descriptor.class)) {
+            return extractDescriptor(annotation, context);
+        } else if (factory.areSameByClass(annotation, PathElement.class)) {
             return extractDescriptor(annotation, context);
         }
         throw new IllegalArgumentException("Unsupported annotation type: " + annotation);
@@ -90,6 +102,10 @@ public enum AnnotationSupport {
 
     public static AnnotationMirror toDescriptorAnnotation(Stream<DescriptorType> accessors, Context context) {
         return toAnnotation(accessors, context, Descriptor.class);
+    }
+
+    public static AnnotationMirror toPathElementAnnotation(Stream<PathElementType> accessors, Context context) {
+        return toAnnotation(accessors, context, PathElement.class);
     }
 
     private static AnnotationMirror toAnnotation(final Stream<? extends Type> accessors, final Context context,

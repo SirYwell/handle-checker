@@ -11,6 +11,6 @@ import java.lang.annotation.Target;
 @Retention(RetentionPolicy.RUNTIME)
 @Target({ElementType.TYPE_USE, ElementType.TYPE_PARAMETER})
 @InvisibleQualifier
-@SubtypeOf({Layout.class, Descriptor.class})
+@SubtypeOf({Layout.class, Descriptor.class, PathElement.class})
 public @interface LayoutBottom {
 }

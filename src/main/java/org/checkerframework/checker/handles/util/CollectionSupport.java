@@ -5,7 +5,9 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public enum CollectionSupport {
     ;
@@ -51,5 +53,16 @@ public enum CollectionSupport {
 
     public static <T> String joinToString(List<T> elements, Function<T, String> toString, String delimiter) {
         return elements.stream().map(toString).collect(Collectors.joining(delimiter));
+    }
+
+    public static <T, R> Stream<R> mapOrEmpty(Stream<T> stream, Predicate<T> predicate, Function<T, R> mapper) {
+        Stream.Builder<R> result = Stream.builder();
+        for (T t : (Iterable<T>) stream::iterator) {
+            if (!predicate.test(t)) {
+                return Stream.empty();
+            }
+            result.add(mapper.apply(t));
+        }
+        return result.build();
     }
 }

@@ -9,12 +9,17 @@ import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.DescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
+import org.checkerframework.checker.handles.behavior.DirectPathElementNode;
 import org.checkerframework.checker.handles.behavior.FunctionDescriptorOfNode;
+import org.checkerframework.checker.handles.behavior.GroupElementByIndexNode;
+import org.checkerframework.checker.handles.behavior.GroupElementByNameNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.OptionalNode;
 import org.checkerframework.checker.handles.behavior.PaddingLayoutNode;
 import org.checkerframework.checker.handles.behavior.ReturnLayoutNode;
+import org.checkerframework.checker.handles.behavior.SequenceElementByIndexNode;
+import org.checkerframework.checker.handles.behavior.SequenceElementByRangeNode;
 import org.checkerframework.checker.handles.behavior.SequenceLayoutNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
 import org.checkerframework.checker.handles.behavior.StructLayoutNode;
@@ -27,13 +32,16 @@ import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.parser.DescriptorParser;
 import org.checkerframework.checker.handles.parser.LayoutParser;
+import org.checkerframework.checker.handles.parser.PathElementParser;
 import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.LayoutBottom;
+import org.checkerframework.checker.handles.qual.PathElement;
 import org.checkerframework.checker.handles.qual.UnknownLayout;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
+import org.checkerframework.checker.handles.type.PathElementType;
 import org.checkerframework.checker.handles.type.StringType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
@@ -57,6 +65,7 @@ import org.checkerframework.javacutil.TreeUtils;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.Element;
 import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Elements;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
@@ -72,6 +81,8 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         TreeUtils.getMethod(Layout.class, "value", 0, getProcessingEnv());
     public final ExecutableElement descriptorValueMethod =
         TreeUtils.getMethod(Descriptor.class, "value", 0, getProcessingEnv());
+    public final ExecutableElement pathElementValueMethod =
+        TreeUtils.getMethod(PathElement.class, "value", 0, getProcessingEnv());
     private final ExecutableElement stringValValueMethod =
         TreeUtils.getMethod(StringVal.class, "value", 0, getProcessingEnv());
     private final ExecutableElement intValValueMethod =
@@ -91,7 +102,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     @Override
     protected Set<Class<? extends Annotation>> createSupportedTypeQualifiers() {
-        return Set.of(UnknownLayout.class, Layout.class, Descriptor.class, LayoutBottom.class);
+        return Set.of(UnknownLayout.class, Layout.class, Descriptor.class, PathElement.class, LayoutBottom.class);
     }
 
     @Override
@@ -114,6 +125,13 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final Context context = new ParseContext(LayoutAnnotatedTypeFactory.this, tree);
             final Stream<DescriptorType> descriptors = AnnotationSupport.extractDescriptor(annotation, context);
             final AnnotationMirror replacement = AnnotationSupport.toDescriptorAnnotation(descriptors, context);
+            type.replaceAnnotation(replacement);
+        }
+        annotation = type.getAnnotation(PathElement.class);
+        if (annotation != null) {
+            final Context context = new ParseContext(LayoutAnnotatedTypeFactory.this, tree);
+            final Stream<PathElementType> pathElements = AnnotationSupport.extractPathElement(annotation, context);
+            final AnnotationMirror replacement = AnnotationSupport.toPathElementAnnotation(pathElements, context);
             type.replaceAnnotation(replacement);
         }
     }
@@ -174,6 +192,35 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             return switch (className) {
                 case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptor(identifier, node);
                 case "java.lang.foreign.MemoryLayout" -> handleMemoryLayout(identifier, node);
+                case "java.lang.foreign.MemoryLayout.PathElement" -> handlePathElement(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode<?> handlePathElement(String identifier, MethodInvocationTree node) {
+            return switch (identifier) {
+                case "dereferenceElement" ->
+                    new DirectPathElementNode(List.of(PathElementType.DereferenceElementType.INSTANCE));
+                case "groupElement" -> {
+                    boolean byIndex = TreeUtils.elementFromUse(node)
+                        .getParameters()
+                        .getFirst()
+                        .asType()
+                        .getKind() == TypeKind.LONG;
+                    if (byIndex) {
+                        yield new GroupElementByIndexNode(extractLongArgument(node.getArguments().getFirst()));
+                    }
+                    yield new GroupElementByNameNode(extractStringArgument(node.getArguments().getFirst()));
+                }
+                case "sequenceElement" -> switch (node.getArguments().size()) {
+                    case 0 -> new DirectPathElementNode(List.of(PathElementType.OpenSequenceElementType.INSTANCE));
+                    case 1 -> new SequenceElementByIndexNode(extractLongArgument(node.getArguments().getFirst()));
+                    case 2 -> new SequenceElementByRangeNode(
+                        extractLongArgument(node.getArguments().getFirst()),
+                        extractLongArgument(node.getArguments().getLast())
+                    );
+                    default -> null;
+                };
                 default -> null;
             };
         }
@@ -369,6 +416,21 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                             .toList();
                         yield new AnnotationBuilder(getProcessingEnv(), Descriptor.class)
                             .setValue(descriptorValueMethod, combined)
+                            .build();
+                    }
+                    case "org.checkerframework.checker.handles.qual.PathElement" -> {
+                        final List<String> s1 = getElementValueArray(qualifier1, pathElementValueMethod, String.class);
+                        final List<String> s2 = getElementValueArray(qualifier2, pathElementValueMethod, String.class);
+                        final var context =
+                            new EvaluationContext(LayoutAnnotatedTypeFactory.this, null,
+                                getVisitorTreePath().getLeaf());
+                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
+                            .map(s -> PathElementParser.INSTANCE.parse(s, context))
+                            .map(PathElementType::toString)
+                            .distinct()
+                            .toList();
+                        yield new AnnotationBuilder(getProcessingEnv(), PathElement.class)
+                            .setValue(pathElementValueMethod, combined)
                             .build();
                     }
                     default -> null;
