@@ -17,7 +17,9 @@ import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.OptionalNode;
 import org.checkerframework.checker.handles.behavior.PaddingLayoutNode;
+import org.checkerframework.checker.handles.behavior.PathElementNode;
 import org.checkerframework.checker.handles.behavior.ReturnLayoutNode;
+import org.checkerframework.checker.handles.behavior.SelectNode;
 import org.checkerframework.checker.handles.behavior.SequenceElementByIndexNode;
 import org.checkerframework.checker.handles.behavior.SequenceElementByRangeNode;
 import org.checkerframework.checker.handles.behavior.SequenceLayoutNode;
@@ -145,6 +147,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private static final DirectLayoutNode DEFAULT_LAYOUT = new DirectLayoutNode(List.of());
         private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
+        private static final DirectPathElementNode DEFAULT_PATH_ELEMENT = new DirectPathElementNode(List.of());
 
         /**
          * Create a new TreeAnnotator.
@@ -245,6 +248,10 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private BehaviorNode<?> handleMemoryLayout(String identifier, MethodInvocationTree node) {
             return switch (identifier) {
                 case "paddingLayout" -> new PaddingLayoutNode(extractLongArgument(node.getArguments().getFirst()));
+                case "select" -> new SelectNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT),
+                    mapPathElements(node.getArguments())
+                );
                 case "sequenceLayout" -> new SequenceLayoutNode(
                     extractLongArgument(node.getArguments().getFirst()),
                     extractLayout(node.getArguments().getLast(), DEFAULT_LAYOUT)
@@ -268,6 +275,14 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             };
         }
 
+        private List<PathElementNode> mapPathElements(List<? extends ExpressionTree> arguments) {
+            List<PathElementNode> nodes = new ArrayList<>();
+            for (ExpressionTree argument : arguments) {
+                nodes.add(extractPathElement(argument, DEFAULT_PATH_ELEMENT));
+            }
+            return nodes;
+        }
+
         private List<LayoutNode> mapLayouts(List<? extends ExpressionTree> arguments) {
             List<LayoutNode> nodes = new ArrayList<>();
             for (ExpressionTree argument : arguments) {
@@ -288,6 +303,20 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 new ParseContext(LayoutAnnotatedTypeFactory.this, node)
             ).toList();
             return new DirectLayoutNode(normalized);
+        }
+
+        private @PolyNull PathElementNode extractPathElement(final ExpressionTree node,
+                                                   @PolyNull PathElementNode defaultValue) {
+            final AnnotatedTypeMirror type = getAnnotatedType(node);
+            final AnnotationMirror annotation = type.getAnnotation(PathElement.class);
+            if (annotation == null) {
+                return defaultValue;
+            }
+            final List<PathElementType> normalized = AnnotationSupport.extractPathElement(
+                annotation,
+                new ParseContext(LayoutAnnotatedTypeFactory.this, node)
+            ).toList();
+            return new DirectPathElementNode(normalized);
         }
 
         private @PolyNull DescriptorNode extractDescriptor(final ExpressionTree node,

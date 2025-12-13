@@ -79,7 +79,7 @@ public enum AnnotationSupport {
         } else if (factory.areSameByClass(annotation, Descriptor.class)) {
             return extractDescriptor(annotation, context);
         } else if (factory.areSameByClass(annotation, PathElement.class)) {
-            return extractDescriptor(annotation, context);
+            return extractPathElement(annotation, context);
         }
         throw new IllegalArgumentException("Unsupported annotation type: " + annotation);
     }

@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles.type;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.dataflow.qual.Pure;
 
 import javax.lang.model.util.Types;
 import java.util.List;
@@ -10,7 +11,7 @@ import static org.checkerframework.checker.handles.util.CollectionSupport.pairwi
 
 public sealed interface LayoutType extends Type {
 
-    @Nullable StringType name();
+    @Pure @Nullable StringType name();
 
     default boolean hasSameName(LayoutType other, Types types) {
         StringType n = name();
@@ -48,7 +49,15 @@ public sealed interface LayoutType extends Type {
 
     boolean alignmentCompatible(long value);
 
-    record StructType(List<LayoutType> members, @Nullable StringType name, LongType alignment) implements LayoutType {
+    default boolean hasName(StringType stringType) {
+        return name() instanceof StringType(String value) && stringType.value().equals(value);
+    }
+
+    sealed interface GroupLayoutType extends LayoutType {
+        List<LayoutType> members();
+    }
+
+    record StructType(List<LayoutType> members, @Nullable StringType name, LongType alignment) implements GroupLayoutType {
         @Override
         public LongType size() {
             return new LongType(members().stream().map(LayoutType::size).mapToLong(LongType::value).sum());
@@ -86,7 +95,7 @@ public sealed interface LayoutType extends Type {
         }
     }
 
-    record UnionType(List<LayoutType> members, @Nullable StringType name, LongType alignment) implements LayoutType {
+    record UnionType(List<LayoutType> members, @Nullable StringType name, LongType alignment) implements GroupLayoutType {
         @Override
         public LongType size() {
             return new LongType(members().stream().map(LayoutType::size).mapToLong(LongType::value).max().orElseThrow());

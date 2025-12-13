@@ -3,6 +3,8 @@ package org.checkerframework.checker.handles.util;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.SequencedCollection;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -64,5 +66,14 @@ public enum CollectionSupport {
             result.add(mapper.apply(t));
         }
         return result.build();
+    }
+
+    public static <T> Optional<T> findFirst(SequencedCollection<T> coll, Predicate<T> predicate) {
+        for (T t : coll) {
+            if (predicate.test(t)) {
+                return Optional.of(t);
+            }
+        }
+        return Optional.empty();
     }
 }
