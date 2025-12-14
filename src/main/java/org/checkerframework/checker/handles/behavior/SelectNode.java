@@ -21,7 +21,7 @@ public record SelectNode(LayoutNode receiver, List<PathElementNode> elements) im
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType r : receiver) {
             List<Path> paths = new ArrayList<>();
-            if (!Path.apply(r, elements, paths::add)) {
+            if (!Path.apply(r, elements, paths::add, context)) {
                 return Stream.empty();
             }
             if (paths.stream().anyMatch(Path::hasDereference)) {
@@ -38,6 +38,7 @@ public record SelectNode(LayoutNode receiver, List<PathElementNode> elements) im
                 context.error("layout.path.selecting.sequence.index");
                 return Stream.empty();
             }
+            paths.forEach(p -> result.add(p.selected()));
         }
         return result.build();
     }

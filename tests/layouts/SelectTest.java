@@ -44,5 +44,15 @@ class SelectTest {
         MemoryLayout ml80 = ml05.select(MemoryLayout.PathElement.sequenceElement(0));
         // :: error: (layout.path.selecting.sequence.index)
         MemoryLayout ml81 = ml05.select(MemoryLayout.PathElement.sequenceElement(0, 2));
+        // :: error: (layout.path.mismatch.open.sequence)
+        MemoryLayout ml82 = ml00.select(MemoryLayout.PathElement.sequenceElement());
+        // :: error: (layout.path.mismatch.name.group)
+        MemoryLayout ml83 = ml00.select(MemoryLayout.PathElement.groupElement("a"));
+        // :: error: (layout.path.mismatch.name.group.missing)
+        MemoryLayout ml84 = ml01.select(MemoryLayout.PathElement.groupElement("a"));
+        // :: error: (layout.path.mismatch.index.group)
+        MemoryLayout ml85 = ml00.select(MemoryLayout.PathElement.groupElement(0));
+        // :: error: (layout.path.mismatch.index.group.out.of.bounds)
+        MemoryLayout ml86 = ml03.select(MemoryLayout.PathElement.groupElement(2));
     }
 }
