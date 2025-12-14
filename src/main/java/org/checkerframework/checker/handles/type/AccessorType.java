@@ -16,7 +16,11 @@ public record AccessorType(List<ClassType> coordinateTypes, ClassType variableTy
         if (!exact()) {
             pre = "~" + pre;
         }
-        return pre + coordinateTypes.stream().map(ClassType::type).map(TypeMirror::toString).collect(Collectors.joining(",")) + ";" + variableType.type().toString() + ")";
+        String coordinates = coordinateTypes()
+            .stream()
+            .map(ClassType::toString)
+            .collect(Collectors.joining(","));
+        return pre + coordinates + ";" + variableType() + ")";
     }
 
     @Override
