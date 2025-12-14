@@ -45,6 +45,12 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs.add("-Xlint:all")
 }
 
+tasks.named('jar') {
+    manifest {
+        attributes('Automatic-Module-Name': 'handles.checker')
+    }
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
