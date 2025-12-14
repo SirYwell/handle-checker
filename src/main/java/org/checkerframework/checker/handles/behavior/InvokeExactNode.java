@@ -31,7 +31,7 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
             final List<ClassType> parameterTypes = signature.parameterTypes();
             final int size = parameterTypes.size();
             if (size != staticArgumentTypes().size()) {
-                context.error("methodhandles.invokeexact.parameter.count");
+                context.error("methodhandles.invokeexact.parameter.count", size, staticArgumentTypes().size());
                 return Stream.empty();
             }
             for (int i = 0; i < size; i++) {
@@ -40,12 +40,12 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
                     staticType = context.getTypeByName("java.lang.Void");
                 }
                 if (!parameterTypes.get(i).isSameType(staticType, typeUtils)) {
-                    context.error("methodhandles.invokeexact.parameter.type", i);
+                    context.error("methodhandles.invokeexact.parameter.type", i, parameterTypes.get(i), staticType);
                     return Stream.empty();
                 }
             }
-            if (!signature.returnType().equals(staticReturnType())) {
-                context.error("methodhandles.invokeexact.return.type");
+            if (!signature.returnType().isSameType(staticReturnType(), typeUtils)) {
+                context.error("methodhandles.invokeexact.return.type", signature.returnType(), staticReturnType());
                 return Stream.empty();
             }
         }

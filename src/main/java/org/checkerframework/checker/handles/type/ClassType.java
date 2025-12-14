@@ -19,7 +19,7 @@ public record ClassType(TypeMirror type, @Nullable Type addition) implements Typ
         if (!(other instanceof ClassType(TypeMirror t, Type add))) {
             return false;
         }
-        if (!types.isSameType(type(), t)) {
+        if (!types.isSameType(types.erasure(type()), types.erasure(t))) {
             return false;
         }
         if (addition() == null ^ add == null) {
