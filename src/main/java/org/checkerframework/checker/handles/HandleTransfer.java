@@ -20,6 +20,7 @@ import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.dataflow.analysis.RegularTransferResult;
 import org.checkerframework.dataflow.analysis.TransferInput;
@@ -38,7 +39,7 @@ import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
 public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore, HandleTransfer> {
-    private final ExecutableElement hasInvokeExactBehavior;
+    private final @Nullable ExecutableElement hasInvokeExactBehavior;
 
     public HandleTransfer(
         final HandleAnalysis analysis) {
@@ -52,7 +53,7 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
     public TransferResult<HandleValue, HandleStore> visitMethodInvocation(final MethodInvocationNode n,
                                                                           final TransferInput<HandleValue, HandleStore> in) {
         final TransferResult<HandleValue, HandleStore> result = super.visitMethodInvocation(n, in);
-        if (NodeUtils.isMethodInvocation(n, this.hasInvokeExactBehavior, analysis.getEnv())) {
+        if (this.hasInvokeExactBehavior != null && NodeUtils.isMethodInvocation(n, this.hasInvokeExactBehavior, analysis.getEnv())) {
             final JavaExpression targetExpr = JavaExpression.fromNode(n.getTarget().getReceiver());
             final HandleValue value = in.getRegularStore().getValue(targetExpr);
             if (value == null) {
