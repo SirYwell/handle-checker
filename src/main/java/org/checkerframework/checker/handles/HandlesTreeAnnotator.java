@@ -649,7 +649,13 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final List<ClassType> classTypes =
             getElementValueArray(annotation, factory().classValValueMethod, String.class)
                 .stream()
-                .map(r -> TypeParser.INSTANCE.parse(r, context))
+                .<ClassType>mapMulti((r, down) -> {
+                    try {
+                        down.accept(TypeParser.INSTANCE.parse(r, context));
+                    } catch (Exception _) {
+                        // ignore types that cannot be parsed
+                    }
+                })
                 .toList();
         return new ClassNode(classTypes);
     }
