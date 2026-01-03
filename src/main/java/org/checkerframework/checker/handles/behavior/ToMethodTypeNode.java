@@ -24,7 +24,7 @@ public record ToMethodTypeNode(DescriptorNode receiver) implements SignatureNode
         return new SignatureType(params, ret);
     }
 
-    private static ClassType carrier(LayoutType layout, EvaluationContext context) {
+    static ClassType carrier(LayoutType layout, EvaluationContext context) {
         return switch (layout) {
             case null -> new ClassType(context.voidType());
             case LayoutType.PaddingLayoutType _ ->

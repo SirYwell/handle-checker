@@ -1,11 +1,13 @@
 package org.checkerframework.checker.handles.util;
 
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
 /// Immutable linked list aka Stack
-public sealed interface LList<E> {
+public sealed interface LList<E> extends Iterable<E> {
 
     Stream<E> stream();
 
@@ -17,6 +19,11 @@ public sealed interface LList<E> {
         @Override
         public Stream<E> stream() {
             return Stream.empty();
+        }
+
+        @Override
+        public Iterator<E> iterator() {
+            return Collections.emptyIterator();
         }
     }
 
@@ -30,6 +37,11 @@ public sealed interface LList<E> {
                     return null;
                 })
                 .map(Cons::element);
+        }
+
+        @Override
+        public Iterator<E> iterator() {
+            return stream().iterator();
         }
     }
 

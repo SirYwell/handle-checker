@@ -148,6 +148,8 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private static final DirectLayoutNode DEFAULT_LAYOUT = new DirectLayoutNode(List.of());
         private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
         private static final DirectPathElementNode DEFAULT_PATH_ELEMENT = new DirectPathElementNode(List.of());
+        private static final LongNode DEFAULT_LONG = new LongNode(List.of());
+        private static final StringNode DEFAULT_STRING = new StringNode(List.of());
 
         /**
          * Create a new TreeAnnotator.
@@ -275,48 +277,12 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             };
         }
 
-        private List<PathElementNode> mapPathElements(List<? extends ExpressionTree> arguments) {
-            List<PathElementNode> nodes = new ArrayList<>();
-            for (ExpressionTree argument : arguments) {
-                nodes.add(extractPathElement(argument, DEFAULT_PATH_ELEMENT));
-            }
-            return nodes;
-        }
-
         private List<LayoutNode> mapLayouts(List<? extends ExpressionTree> arguments) {
             List<LayoutNode> nodes = new ArrayList<>();
             for (ExpressionTree argument : arguments) {
                 nodes.add(extractLayout(argument, DEFAULT_LAYOUT));
             }
             return nodes;
-        }
-
-        private @PolyNull LayoutNode extractLayout(final ExpressionTree node,
-                                                   @PolyNull LayoutNode defaultValue) {
-            final AnnotatedTypeMirror type = getAnnotatedType(node);
-            final AnnotationMirror annotation = type.getAnnotation(Layout.class);
-            if (annotation == null) {
-                return defaultValue;
-            }
-            final List<LayoutType> normalized = AnnotationSupport.extractLayout(
-                annotation,
-                new ParseContext(LayoutAnnotatedTypeFactory.this, node)
-            ).toList();
-            return new DirectLayoutNode(normalized);
-        }
-
-        private @PolyNull PathElementNode extractPathElement(final ExpressionTree node,
-                                                   @PolyNull PathElementNode defaultValue) {
-            final AnnotatedTypeMirror type = getAnnotatedType(node);
-            final AnnotationMirror annotation = type.getAnnotation(PathElement.class);
-            if (annotation == null) {
-                return defaultValue;
-            }
-            final List<PathElementType> normalized = AnnotationSupport.extractPathElement(
-                annotation,
-                new ParseContext(LayoutAnnotatedTypeFactory.this, node)
-            ).toList();
-            return new DirectPathElementNode(normalized);
         }
 
         private @PolyNull DescriptorNode extractDescriptor(final ExpressionTree node,
@@ -336,7 +302,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private StringNode extractStringArgument(final ExpressionTree argument) {
             final AnnotationMirror annotation = valueAnnotation(argument, StringVal.class);
             if (annotation == null) {
-                return null;
+                return DEFAULT_STRING;
             }
             final List<String> stringValues =
                 getElementValueArray(annotation, factory().stringValValueMethod, String.class);
@@ -350,7 +316,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private LongNode extractLongArgument(final ExpressionTree argument) {
             final AnnotationMirror annotation = valueAnnotation(argument, IntVal.class);
             if (annotation == null) {
-                return null;
+                return DEFAULT_LONG;
             }
             final List<Long> longValues =
                 getElementValueArray(annotation, factory().intValValueMethod, Long.class);
@@ -480,5 +446,41 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             }
             throw new UnsupportedOperationException("not implemented");
         }
+    }
+
+    private @PolyNull PathElementNode extractPathElement(final ExpressionTree node,
+                                                         @PolyNull PathElementNode defaultValue) {
+        final AnnotatedTypeMirror type = getAnnotatedType(node);
+        final AnnotationMirror annotation = type.getAnnotation(PathElement.class);
+        if (annotation == null) {
+            return defaultValue;
+        }
+        final List<PathElementType> normalized = AnnotationSupport.extractPathElement(
+            annotation,
+            new ParseContext(LayoutAnnotatedTypeFactory.this, node)
+        ).toList();
+        return new DirectPathElementNode(normalized);
+    }
+
+    public List<PathElementNode> mapPathElements(List<? extends ExpressionTree> arguments) {
+        List<PathElementNode> nodes = new ArrayList<>();
+        for (ExpressionTree argument : arguments) {
+            nodes.add(extractPathElement(argument, LayoutTreeAnnotator.DEFAULT_PATH_ELEMENT));
+        }
+        return nodes;
+    }
+
+    public @PolyNull LayoutNode extractLayout(final ExpressionTree node,
+                                               @PolyNull LayoutNode defaultValue) {
+        final AnnotatedTypeMirror type = getAnnotatedType(node);
+        final AnnotationMirror annotation = type.getAnnotation(Layout.class);
+        if (annotation == null) {
+            return defaultValue;
+        }
+        final List<LayoutType> normalized = AnnotationSupport.extractLayout(
+            annotation,
+            new ParseContext(LayoutAnnotatedTypeFactory.this, node)
+        ).toList();
+        return new DirectLayoutNode(normalized);
     }
 }

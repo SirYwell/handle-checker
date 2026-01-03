@@ -3,8 +3,11 @@ package org.checkerframework.checker.handles;
 import java.lang.invoke.VarHandle;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ExecutableElement;
 import javax.lang.model.type.TypeKind;
 
 import com.sun.source.tree.ExpressionTree;
@@ -43,6 +46,7 @@ import org.checkerframework.checker.handles.behavior.CountedLoopNode;
 import org.checkerframework.checker.handles.behavior.DescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
 import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
+import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DowncallHandleNode;
@@ -79,6 +83,7 @@ import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.InvokeNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
+import org.checkerframework.checker.handles.behavior.PathElementNode;
 import org.checkerframework.checker.handles.behavior.PermuteArgumentsNode;
 import org.checkerframework.checker.handles.behavior.SignatureNode;
 import org.checkerframework.checker.handles.behavior.StringNode;
@@ -89,6 +94,7 @@ import org.checkerframework.checker.handles.behavior.ToMethodTypeNode;
 import org.checkerframework.checker.handles.behavior.TryFinallyNode;
 import org.checkerframework.checker.handles.behavior.TypeNode;
 import org.checkerframework.checker.handles.behavior.UnwrapNode;
+import org.checkerframework.checker.handles.behavior.VarHandleNode;
 import org.checkerframework.checker.handles.behavior.WhileLoopNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeBehaviorNode;
 import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode;
@@ -119,8 +125,8 @@ import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
-import org.checkerframework.framework.type.GenericAnnotatedTypeFactory;
 import org.checkerframework.framework.type.treeannotator.TreeAnnotator;
+import org.checkerframework.javacutil.ElementUtils;
 import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
@@ -144,7 +150,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     public Void visitMethodInvocation(final MethodInvocationTree node,
                                       final AnnotatedTypeMirror annotatedTypeMirror) {
         final BehaviorNode<?> b =
-            handleMethodCall(TreeUtils.elementFromUse(node).getEnclosingElement().toString(), node);
+            handleMethodCall(getSuperTypeContainingMethod(node).toString(), node);
         if (b == null) {
             return null;
         }
@@ -164,9 +170,38 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "java.lang.invoke.VarHandle" -> handleVarHandleMethod(identifier, node);
             case "java.lang.invoke.MethodHandles.Lookup" -> handleLookupMethod(identifier, node);
             case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptorMethod(identifier, node);
+            case "java.lang.foreign.MemoryLayout", "java.lang.foreign.ValueLayout" -> handleMemoryLayoutMethod(identifier, node);
             case "java.lang.foreign.Linker" -> handleLinkerMethod(identifier, node);
             default -> null;
         };
+    }
+
+    private Element getSuperTypeContainingMethod(MethodInvocationTree node) {
+        ExecutableElement direct = TreeUtils.elementFromUse(node);
+        Set<? extends ExecutableElement> overriddenMethods = ElementUtils.getOverriddenMethods(direct, factory().types);
+        return overriddenMethods.stream()
+            .map(ExecutableElement::getEnclosingElement)
+            .reduce(direct.getEnclosingElement(), (a, b) -> factory().types.isSubtype(a.asType(), b.asType()) ? b : a);
+    }
+
+    private BehaviorNode<?> handleMemoryLayoutMethod(String identifier, MethodInvocationTree node) {
+        return switch (identifier) {
+            case "varHandle" -> new VarHandleNode(
+                extractLayout(receiver(node)),
+                mapPath(node.getArguments())
+            );
+            default -> null;
+        };
+    }
+
+    private LayoutNode extractLayout(ExpressionTree expr) {
+        LayoutAnnotatedTypeFactory layoutFactory = factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
+        return layoutFactory.extractLayout(expr, new DirectLayoutNode(List.of()));
+    }
+
+    private List<PathElementNode> mapPath(List<? extends ExpressionTree> arguments) {
+        LayoutAnnotatedTypeFactory layoutFactory = factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
+        return layoutFactory.mapPathElements(arguments);
     }
 
     private BehaviorNode<?> handleLinkerMethod(String identifier, MethodInvocationTree node) {
