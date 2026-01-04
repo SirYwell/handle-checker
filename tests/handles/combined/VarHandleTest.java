@@ -11,6 +11,7 @@ import java.lang.invoke.VarHandle;
 class VarHandleTest {
 
     void test(
+        MemorySegment ms, // we want the import
         @Layout("i") MemoryLayout ml00,
         @Layout("i") ValueLayout vl00,
         @Layout("{i}") MemoryLayout ml01,

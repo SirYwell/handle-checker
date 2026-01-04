@@ -22,6 +22,7 @@ import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementSetterNode;
+import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleFromMemoryLayoutNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ArrayLengthNode;
 import org.checkerframework.checker.handles.behavior.AsCollectorNode;
@@ -186,6 +187,10 @@ class HandlesTreeAnnotator extends TreeAnnotator {
 
     private BehaviorNode<?> handleMemoryLayoutMethod(String identifier, MethodInvocationTree node) {
         return switch (identifier) {
+            case "arrayElementVarHandle" -> new ArrayElementVarHandleFromMemoryLayoutNode(
+                extractLayout(receiver(node)),
+                mapPath(node.getArguments())
+            );
             case "varHandle" -> new VarHandleNode(
                 extractLayout(receiver(node)),
                 mapPath(node.getArguments())
