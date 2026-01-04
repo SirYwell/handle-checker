@@ -1,0 +1,25 @@
+package org.checkerframework.checker.handles.behavior;
+
+import org.checkerframework.checker.handles.context.EvaluationContext;
+import org.checkerframework.checker.handles.type.LayoutType;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+public record TargetLayout(LayoutNode receiver) implements LayoutNode {
+    @Override
+    public Stream<LayoutType> evaluate(EvaluationContext context) {
+        List<LayoutType> receiver = receiver().evaluate(context).toList();
+        Stream.Builder<LayoutType> result = Stream.builder();
+        for (LayoutType layoutType : receiver) {
+            if (!(layoutType instanceof LayoutType.AddressLayoutType alt)) {
+                context.error("layout.targetlayout.not.address");
+                return Stream.empty();
+            }
+            if (alt.targetLayout() != null) {
+                result.add(alt.targetLayout());
+            }
+        }
+        return result.build();
+    }
+}
