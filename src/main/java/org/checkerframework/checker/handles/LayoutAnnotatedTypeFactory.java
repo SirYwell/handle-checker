@@ -5,6 +5,7 @@ import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.Tree;
+import org.checkerframework.checker.handles.behavior.AppendArgumentLayoutsNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.DescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
@@ -252,6 +253,10 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleFunctionDescriptor(String identifier, MethodInvocationTree node) {
             return switch (identifier) {
+                case "appendArgumentLayouts" -> new AppendArgumentLayoutsNode(
+                    extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR),
+                    mapLayouts(node.getArguments())
+                );
                 case "of" -> new FunctionDescriptorOfNode(
                     extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT),
                     mapLayouts(node.getArguments().stream().skip(1).toList())

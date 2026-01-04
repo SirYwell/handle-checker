@@ -17,5 +17,10 @@ class FunctionDescriptorOfTest {
             MemoryLayout.unionLayout(),
             ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE, MemoryLayout.structLayout()
         );
+
+        // :: error: (functiondescriptor.argument.padding)
+        FunctionDescriptor.of(ValueLayout.JAVA_INT, MemoryLayout.paddingLayout(1));
+        // :: error: (functiondescriptor.return.padding)
+        FunctionDescriptor.of(MemoryLayout.paddingLayout(1));
     }
 }

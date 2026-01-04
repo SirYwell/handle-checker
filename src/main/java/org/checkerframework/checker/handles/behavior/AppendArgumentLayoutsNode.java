@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.stream.Stream;
 
+import static org.checkerframework.checker.handles.behavior.NodeSupport.anyPadding;
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
 
 public record AppendArgumentLayoutsNode(DescriptorNode descriptorNode, List<LayoutNode> argumentLayouts)
@@ -15,6 +16,10 @@ public record AppendArgumentLayoutsNode(DescriptorNode descriptorNode, List<Layo
 
     @Override
     public Stream<DescriptorType> evaluate(final EvaluationContext context) {
+        if (anyPadding(argumentLayouts(), context)) {
+            context.error("functiondescriptor.argument.padding");
+            return Stream.empty();
+        }
         Stream<DescriptorType> stream = descriptorNode().evaluate(context);
         return new AppendArgumentLayoutEvaluator<>(argumentLayouts(), DescriptorType::appendArgumentLayout)
             .evaluate(stream, context);

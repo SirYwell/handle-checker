@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.LayoutType;
 
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
@@ -24,6 +25,15 @@ enum NodeSupport {
         final TypeMirror voidType = context.voidType();
         for (final ClassType type : types) {
             if (type.type().equals(voidType)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    static boolean anyPadding(List<LayoutNode> layoutNodes, EvaluationContext context) {
+        for (LayoutNode layoutNode : layoutNodes) {
+            if (layoutNode.evaluate(context).anyMatch(t -> t instanceof LayoutType.PaddingLayoutType)) {
                 return true;
             }
         }

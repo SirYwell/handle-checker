@@ -18,6 +18,10 @@ public record FunctionDescriptorOfNode(LayoutNode resLayout, List<LayoutNode> ar
             : resLayout().evaluate(context).toList();
         Stream<DescriptorType> result = Stream.empty();
         for (LayoutType res : resLayout) {
+            if (res instanceof LayoutType.PaddingLayoutType) {
+                context.error("functiondescriptor.return.padding");
+                return Stream.empty();
+            }
             DirectDescriptorNode tmpNode = new DirectDescriptorNode(List.of(new DescriptorType(res, List.of())));
             result = Stream.concat(result, new AppendArgumentLayoutsNode(tmpNode, argLayouts()).evaluate(context));
         }
