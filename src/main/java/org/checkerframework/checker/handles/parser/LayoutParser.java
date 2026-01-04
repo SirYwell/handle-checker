@@ -45,6 +45,10 @@ public enum LayoutParser implements Parser<LayoutType> {
             lt = lt.withName(new StringType(parseName(reader)));
             reader.consume();
         }
+        if (reader.hasMore() && reader.peek() == ':' && lt instanceof LayoutType.AddressLayoutType alt) {
+            reader.consume();
+            lt = alt.withTargetLayout(parseLayout(reader));
+        }
         return lt;
     }
 
@@ -141,13 +145,5 @@ public enum LayoutParser implements Parser<LayoutType> {
 
     private boolean isDigit(char c) {
         return '0' <= c && c <= '9';
-    }
-
-    private LayoutType parseComplex(StringReader stringReader) {
-        stringReader.consume();
-        if (isDigit(stringReader.peek())) {
-            // return parseSequenceLayout();
-        }
-        return null;
     }
 }

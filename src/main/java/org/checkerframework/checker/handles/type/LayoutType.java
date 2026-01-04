@@ -236,15 +236,30 @@ public sealed interface LayoutType extends Type {
             if (!(other instanceof AddressLayoutType(var ot, var _, var os, var oa))) {
                 return false;
             }
-            // TODO target layout
             return size().isSameType(os, types)
                 && alignment().isSameType(oa, types)
-                && hasSameName((LayoutType) other, types);
+                && hasSameName((LayoutType) other, types)
+                && hasTargetEqualTo(ot, types);
+        }
+
+        private boolean hasTargetEqualTo(LayoutType otherTargetLayout, Types types) {
+            if (targetLayout() == null) {
+                return otherTargetLayout == null;
+            }
+            return targetLayout().isSameType(otherTargetLayout, types);
         }
 
         @Override
         public String toString() {
-            return "a%" + alignment().value() + formattedName();
+            String suffix = "";
+            if (targetLayout() != null) {
+                suffix = ":" + targetLayout();
+            }
+            return "a%" + alignment().value() + formattedName() + suffix;
+        }
+
+        public LayoutType withTargetLayout(LayoutType layoutType) {
+            return new AddressLayoutType(layoutType, name, size, alignment);
         }
     }
 

@@ -28,6 +28,7 @@ import org.checkerframework.checker.handles.behavior.StructLayoutNode;
 import org.checkerframework.checker.handles.behavior.UnionLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithByteAlignmentNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
+import org.checkerframework.checker.handles.behavior.WithTargetLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithoutNameNode;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
@@ -195,9 +196,20 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
         private BehaviorNode<?> handleInvocation(String className, String identifier, MethodInvocationTree node) {
             return switch (className) {
+                case "java.lang.foreign.AddressLayout" -> handleAddressLayout(identifier, node);
                 case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptor(identifier, node);
                 case "java.lang.foreign.MemoryLayout" -> handleMemoryLayout(identifier, node);
                 case "java.lang.foreign.MemoryLayout.PathElement" -> handlePathElement(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode<?> handleAddressLayout(String identifier, MethodInvocationTree node) {
+            return switch (identifier) {
+                case "withTargetLayout" -> new WithTargetLayoutNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT),
+                    extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT)
+                );
                 default -> null;
             };
         }
