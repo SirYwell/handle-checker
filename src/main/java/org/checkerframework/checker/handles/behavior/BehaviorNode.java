@@ -12,7 +12,7 @@ import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.PathElementType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
-import org.checkerframework.checker.handles.util.AnnotationSupport;
+import org.checkerframework.checker.handles.util.DebugSupport;
 import org.checkerframework.javacutil.AnnotationBuilder;
 
 import javax.lang.model.element.AnnotationMirror;
@@ -21,7 +21,7 @@ import java.util.stream.Stream;
 public interface BehaviorNode<T extends Type> {
 
     default void replaceSignature(EvaluationContext context, String[] types) {
-        if (types.length == 0) {
+        if (isEmpty(context, types)) {
             return;
         }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Signature.class)
@@ -30,8 +30,16 @@ public interface BehaviorNode<T extends Type> {
         context.annotations().replaceAnnotation(type);
     }
 
+    private static boolean isEmpty(EvaluationContext context, String[] types) {
+        boolean isEmpty = types.length == 0;
+        if (DebugSupport.WARN_ON_EMPTY && isEmpty) {
+            context.checker().reportWarning(context.tree(), "node.evaluated.empty");
+        }
+        return isEmpty;
+    }
+
     default void replaceAccessor(EvaluationContext context, String[] types) {
-        if (types.length == 0) {
+        if (isEmpty(context, types)) {
             return;
         }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Accessor.class)
@@ -41,7 +49,7 @@ public interface BehaviorNode<T extends Type> {
     }
 
     default void replaceLayout(EvaluationContext context, String[] types) {
-        if (types.length == 0) {
+        if (isEmpty(context, types)) {
             return;
         }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Layout.class)
@@ -51,7 +59,7 @@ public interface BehaviorNode<T extends Type> {
     }
 
     default void replaceDescriptor(EvaluationContext context, String[] types) {
-        if (types.length == 0) {
+        if (isEmpty(context, types)) {
             return;
         }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), Descriptor.class)
@@ -61,7 +69,7 @@ public interface BehaviorNode<T extends Type> {
     }
 
     default void replacePathElement(EvaluationContext context, String[] types) {
-        if (types.length == 0) {
+        if (isEmpty(context, types)) {
             return;
         }
         final AnnotationMirror type = new AnnotationBuilder(context.processingEnv(), PathElement.class)
