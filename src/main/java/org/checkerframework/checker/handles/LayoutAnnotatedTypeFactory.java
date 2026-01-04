@@ -30,6 +30,7 @@ import org.checkerframework.checker.handles.behavior.WithByteAlignmentNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
 import org.checkerframework.checker.handles.behavior.WithTargetLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithoutNameNode;
+import org.checkerframework.checker.handles.behavior.WithoutTargetLayoutNode;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
@@ -209,6 +210,9 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "withTargetLayout" -> new WithTargetLayoutNode(
                     extractLayout(receiver(node), DEFAULT_LAYOUT),
                     extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT)
+                );
+                case "withoutTargetLayout" -> new WithoutTargetLayoutNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT)
                 );
                 default -> null;
             };
