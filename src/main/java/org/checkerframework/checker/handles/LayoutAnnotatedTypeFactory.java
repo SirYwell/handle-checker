@@ -262,6 +262,10 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR),
                     extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT)
                 );
+                case "dropReturnLayout" -> new ChangeReturnLayoutNode(
+                    extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR),
+                    null // indicate dropReturnLayout
+                );
                 case "of" -> new FunctionDescriptorOfNode(
                     extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT),
                     mapLayouts(node.getArguments().stream().skip(1).toList())
