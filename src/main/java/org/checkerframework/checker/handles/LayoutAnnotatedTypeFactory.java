@@ -15,6 +15,8 @@ import org.checkerframework.checker.handles.behavior.DirectPathElementNode;
 import org.checkerframework.checker.handles.behavior.FunctionDescriptorOfNode;
 import org.checkerframework.checker.handles.behavior.GroupElementByIndexNode;
 import org.checkerframework.checker.handles.behavior.GroupElementByNameNode;
+import org.checkerframework.checker.handles.behavior.InsertArgumentLayoutsNode;
+import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.LongNode;
 import org.checkerframework.checker.handles.behavior.OptionalNode;
@@ -46,6 +48,7 @@ import org.checkerframework.checker.handles.qual.LayoutBottom;
 import org.checkerframework.checker.handles.qual.PathElement;
 import org.checkerframework.checker.handles.qual.UnknownLayout;
 import org.checkerframework.checker.handles.type.DescriptorType;
+import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
 import org.checkerframework.checker.handles.type.PathElementType;
@@ -154,6 +157,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
         private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
         private static final DirectPathElementNode DEFAULT_PATH_ELEMENT = new DirectPathElementNode(List.of());
         private static final LongNode DEFAULT_LONG = new LongNode(List.of());
+        private static final IntNode DEFAULT_INT = new IntNode(List.of());
         private static final StringNode DEFAULT_STRING = new StringNode(List.of());
 
         /**
@@ -266,6 +270,11 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                     extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR),
                     null // indicate dropReturnLayout
                 );
+                case "insertArgumentLayouts" -> new InsertArgumentLayoutsNode(
+                    extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR),
+                    extractIntArgument(node.getArguments().getFirst()),
+                    mapLayouts(node.getArguments().stream().skip(1).toList())
+                );
                 case "of" -> new FunctionDescriptorOfNode(
                     extractLayout(node.getArguments().getFirst(), DEFAULT_LAYOUT),
                     mapLayouts(node.getArguments().stream().skip(1).toList())
@@ -359,6 +368,20 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 list.add(new LongType(longValue));
             }
             return new LongNode(list);
+        }
+
+        private IntNode extractIntArgument(final ExpressionTree argument) {
+            final AnnotationMirror annotation = valueAnnotation(argument, IntVal.class);
+            if (annotation == null) {
+                return DEFAULT_INT;
+            }
+            final List<Long> longValues =
+                getElementValueArray(annotation, factory().intValValueMethod, Long.class);
+            final List<IntType> list = new ArrayList<>();
+            for (long intValues : longValues) {
+                list.add(new IntType((int) intValues));
+            }
+            return new IntNode(list);
         }
 
         private AnnotationMirror valueAnnotation(ExpressionTree argument, Class<? extends Annotation> annoClass) {
