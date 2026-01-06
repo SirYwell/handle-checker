@@ -12,6 +12,7 @@ import org.checkerframework.checker.handles.behavior.DescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
 import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
 import org.checkerframework.checker.handles.behavior.DirectPathElementNode;
+import org.checkerframework.checker.handles.behavior.ElementLayoutNode;
 import org.checkerframework.checker.handles.behavior.FunctionDescriptorOfNode;
 import org.checkerframework.checker.handles.behavior.GroupElementByIndexNode;
 import org.checkerframework.checker.handles.behavior.GroupElementByNameNode;
@@ -208,6 +209,16 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptor(identifier, node);
                 case "java.lang.foreign.MemoryLayout" -> handleMemoryLayout(identifier, node);
                 case "java.lang.foreign.MemoryLayout.PathElement" -> handlePathElement(identifier, node);
+                case "java.lang.foreign.SequenceLayout" -> handleSequenceLayout(identifier, node);
+                default -> null;
+            };
+        }
+
+        private BehaviorNode<?> handleSequenceLayout(String identifier, MethodInvocationTree node) {
+            return switch (identifier) {
+                case "elementLayout" -> new ElementLayoutNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT)
+                );
                 default -> null;
             };
         }
