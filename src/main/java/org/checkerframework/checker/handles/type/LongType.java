@@ -19,4 +19,8 @@ public record LongType(long value) implements Type {
         }
         return other;
     }
+
+    public LongType mul(LongType longType) {
+        return new LongType(value() * longType.value());
+    }
 }
