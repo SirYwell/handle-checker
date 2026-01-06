@@ -34,6 +34,7 @@ import org.checkerframework.checker.handles.behavior.StructLayoutNode;
 import org.checkerframework.checker.handles.behavior.TargetLayout;
 import org.checkerframework.checker.handles.behavior.UnionLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithByteAlignmentNode;
+import org.checkerframework.checker.handles.behavior.WithElementCountNode;
 import org.checkerframework.checker.handles.behavior.WithNameNode;
 import org.checkerframework.checker.handles.behavior.WithTargetLayoutNode;
 import org.checkerframework.checker.handles.behavior.WithoutNameNode;
@@ -222,6 +223,10 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                 );
                 case "flatten" -> new FlattenNode(
                     extractLayout(receiver(node), DEFAULT_LAYOUT)
+                );
+                case "withElementCount" -> new WithElementCountNode(
+                    extractLayout(receiver(node), DEFAULT_LAYOUT),
+                    extractLongArgument(node.getArguments().getFirst())
                 );
                 default -> null;
             };

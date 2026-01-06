@@ -151,6 +151,10 @@ public sealed interface LayoutType extends Type {
             return new SequenceType(elementType, name, alignment, elementCount);
         }
 
+        public SequenceType withElementCount(LongType elementCount) {
+            return new SequenceType(elementType, name, alignment, elementCount);
+        }
+
         @Override
         public boolean isSameType(Type other, Types types) {
             if (!(other instanceof SequenceType(var om, var _, var oa, var oc))) {
