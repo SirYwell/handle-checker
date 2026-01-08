@@ -1,6 +1,7 @@
 package org.checkerframework.checker.handles.type;
 
 import javax.annotation.Nullable;
+import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.DeclaredType;
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
@@ -36,7 +37,9 @@ public record ClassType(TypeMirror type, @Nullable Type addition) implements Typ
     @Override
     public String toString() {
         String str;
-        if (type().getKind() != TypeKind.DECLARED) {
+        if (type().getKind() == TypeKind.ARRAY) {
+            str = new ClassType(TypesUtils.getInnermostComponentType((ArrayType) type())) + "[]".repeat(TypesUtils.getArrayDepth(type()));
+        } else if (type().getKind() != TypeKind.DECLARED) {
             str = type().toString();
         } else {
             str = TypesUtils.getQualifiedName((DeclaredType) type());
