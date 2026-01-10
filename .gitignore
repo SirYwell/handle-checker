@@ -14,3 +14,6 @@ handles-checker-qual/src
 
 # used for debugging, don't commit
 tests/handles/isolated
+
+# direnv
+.direnv
