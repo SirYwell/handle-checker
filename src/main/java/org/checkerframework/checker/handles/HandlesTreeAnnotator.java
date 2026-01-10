@@ -583,7 +583,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "permuteArguments" -> new PermuteArgumentsNode(
                 extractSignature(node.getArguments().get(0)),
                 extractSignature(node.getArguments().get(1)),
-                List.of() // TODO
+                mapToInts(node.getArguments().stream().skip(2))
             );
             case "tableSwitch" -> new TableSwitchNode(
                 extractSignature(node.getArguments().getFirst()),
@@ -605,6 +605,10 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "zero" -> new ZeroNode(extractClassArgument(node, node.getArguments().getFirst()));
             default -> null;
         };
+    }
+
+    private List<IntNode> mapToInts(Stream<? extends ExpressionTree> expressions) {
+        return expressions.map(this::extractIntArgument).toList();
     }
 
     private ClassType extractStaticType(final List<? extends ExpressionTree> arguments, int index) {
