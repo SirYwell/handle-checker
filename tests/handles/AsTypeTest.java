@@ -49,5 +49,7 @@ class AsTypeTest {
         MethodHandle mh61 = mh04.withVarargs(false).asType(MethodType.methodType(void.class, int.class));
         // :: error: (methodhandle.astype)
         MethodHandle mh62 = mh04.asType(MethodType.methodType(void.class, String.class));
+        // :: error: (methodhandle.astype)
+        MethodHandle mh70 = mh01.asType(MethodType.methodType(void.class));
     }
 }

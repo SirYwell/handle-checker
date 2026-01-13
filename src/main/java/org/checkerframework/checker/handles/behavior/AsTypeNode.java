@@ -45,6 +45,9 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
         } else {
             toCompare = oldParams.size();
         }
+        if (newParams.size() < toCompare) {
+            return false;
+        }
         final Types types = context.processingEnv().getTypeUtils();
         if (asType(receiver.returnType(), newType.returnType(), types) == null) {
             return false;
