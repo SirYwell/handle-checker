@@ -436,12 +436,13 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             List<? extends Type> sub = AnnotationSupport.extractType(subQualifier, context).toList();
             List<? extends Type> sup = AnnotationSupport.extractType(superQualifier, context).toList();
 
-            for (Type subT : sub) {
+            outer: for (Type subT : sub) {
                 for (Type supT : sup) {
-                    if (!subT.isSubtype(supT, types)) {
-                        return false;
+                    if (subT.isSubtype(supT, types)) {
+                        continue outer;
                     }
                 }
+                return false;
             }
             return true;
         }
