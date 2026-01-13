@@ -40,6 +40,7 @@ class AccessModeInvokeTest {
         vh01.set("x", 'a');
 
         // :: error: (methodhandle.astype)
+        // :: error: (methodhandles.invokeexact.unknown.target)
         vh03.getAndBitwiseOr(123, 321);
         vh03.getAndBitwiseOr(123, (char) 321);
         // :: error: (methodhandles.invokeexact.return.type)
