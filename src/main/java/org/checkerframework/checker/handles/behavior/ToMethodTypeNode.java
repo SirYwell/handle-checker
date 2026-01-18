@@ -18,7 +18,7 @@ public record ToMethodTypeNode(DescriptorNode receiver) implements SignatureNode
             .map(dt -> toMethodType(dt, context));
     }
 
-    private static SignatureType toMethodType(DescriptorType descriptor, EvaluationContext context) {
+    static SignatureType toMethodType(DescriptorType descriptor, EvaluationContext context) {
         ClassType ret = carrier(descriptor.resultLayout(), context);
         List<ClassType> params = descriptor.argumentLayouts().stream().map(l -> carrier(l, context)).toList();
         return new SignatureType(params, ret);
