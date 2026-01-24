@@ -26,6 +26,8 @@ import org.checkerframework.javacutil.AnnotationBuilder;
 import javax.lang.model.element.AnnotationMirror;
 import java.lang.annotation.Annotation;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
@@ -112,6 +114,41 @@ public enum AnnotationSupport {
                                                  final Class<? extends Annotation> anno) {
         return new AnnotationBuilder(context.processingEnv(), anno)
             .setValue("value", accessors.map(Type::toString).toList())
+            .build();
+    }
+
+    public static AnnotationMirror intersection(
+        AnnotationMirror a,
+        AnnotationMirror b,
+        Class<? extends Annotation> bottom,
+        Context context
+    ) {
+        Stream<String> s1 = AnnotationSupport.extractType(a, context)
+            .map(Object::toString);
+        Set<String> s2 = AnnotationSupport.extractType(b, context)
+            .map(Object::toString)
+            .collect(Collectors.toSet());
+        List<String> list = s1.filter(s2::contains).toList();
+        if (list.isEmpty()) {
+            return new AnnotationBuilder(context.processingEnv(), bottom).build();
+        }
+        return new AnnotationBuilder(context.processingEnv(), a)
+            .setValue("value", list)
+            .build();
+    }
+
+    public static AnnotationMirror union(
+        AnnotationMirror a,
+        AnnotationMirror b,
+        Context context
+    ) {
+        Stream<String> s1 = AnnotationSupport.extractType(a, context)
+            .map(Object::toString);
+        Stream<String> s2 = AnnotationSupport.extractType(b, context)
+            .map(Object::toString);
+        List<String> list = Stream.concat(s1, s2).distinct().toList();
+        return new AnnotationBuilder(context.processingEnv(), a)
+            .setValue("value", list)
             .build();
     }
 }

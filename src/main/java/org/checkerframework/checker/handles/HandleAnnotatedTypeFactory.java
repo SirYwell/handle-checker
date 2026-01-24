@@ -1,10 +1,7 @@
 package org.checkerframework.checker.handles;
 
 import com.sun.source.tree.Tree;
-import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
-import org.checkerframework.checker.handles.parser.AccessorParser;
-import org.checkerframework.checker.handles.parser.SignatureParser;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.HandleBottom;
 import org.checkerframework.checker.handles.qual.Signature;
@@ -43,8 +40,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
-
-import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
 @SuppressWarnings("this-escape")
 public class HandleAnnotatedTypeFactory
@@ -213,41 +208,10 @@ public class HandleAnnotatedTypeFactory
             final String n1 = AnnotationUtils.annotationName(qualifier1);
             final String n2 = AnnotationUtils.annotationName(qualifier2);
             if (n1.equals(n2)) {
-                return switch (n1) {
-                    case "org.checkerframework.checker.handles.qual.Signature" -> {
-                        final List<String> s1 = getElementValueArray(qualifier1, signatureValueMethod, String.class);
-                        final List<String> s2 = getElementValueArray(qualifier2, signatureValueMethod, String.class);
-                        final var context =
-                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null,
-                                getVisitorTreePath().getLeaf());
-                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
-                            .map(s -> SignatureParser.INSTANCE.parse(s, context))
-                            .map(SignatureType::toString)
-                            .distinct()
-                            .toList();
-                        yield new AnnotationBuilder(getProcessingEnv(), Signature.class)
-                            .setValue(signatureValueMethod, combined)
-                            .build();
-                    }
-                    case "org.checkerframework.checker.handles.qual.Accessor" -> {
-                        final List<String> s1 = getElementValueArray(qualifier1, accessorValueMethod, String.class);
-                        final List<String> s2 = getElementValueArray(qualifier2, accessorValueMethod, String.class);
-                        final var context =
-                            new EvaluationContext(HandleAnnotatedTypeFactory.this, null,
-                                getVisitorTreePath().getLeaf());
-                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
-                            .map(s -> AccessorParser.INSTANCE.parse(s, context))
-                            .map(AccessorType::toString)
-                            .distinct()
-                            .toList();
-                        yield new AnnotationBuilder(getProcessingEnv(), Accessor.class)
-                            .setValue(signatureValueMethod, combined)
-                            .build();
-                    }
-                    default -> null;
-                };
+                var context = new ParseContext(HandleAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
+                return AnnotationSupport.union(qualifier1, qualifier2, context);
             }
-            throw new UnsupportedOperationException("not implemented");
+            return null;
         }
 
         @Override
@@ -260,7 +224,13 @@ public class HandleAnnotatedTypeFactory
             } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
                 return qualifier1;
             }
-            throw new UnsupportedOperationException("not implemented");
+            final String n1 = AnnotationUtils.annotationName(qualifier1);
+            final String n2 = AnnotationUtils.annotationName(qualifier2);
+            if (n1.equals(n2)) {
+                var context = new ParseContext(HandleAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
+                return AnnotationSupport.intersection(qualifier1, qualifier2, HandleBottom.class, context);
+            }
+            return null;
         }
     }
 }

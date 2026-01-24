@@ -42,10 +42,8 @@ import org.checkerframework.checker.handles.behavior.WithoutTargetLayoutNode;
 import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
-import org.checkerframework.checker.handles.parser.DescriptorParser;
-import org.checkerframework.checker.handles.parser.LayoutParser;
-import org.checkerframework.checker.handles.parser.PathElementParser;
 import org.checkerframework.checker.handles.qual.Descriptor;
+import org.checkerframework.checker.handles.qual.HandleBottom;
 import org.checkerframework.checker.handles.qual.Layout;
 import org.checkerframework.checker.handles.qual.LayoutBottom;
 import org.checkerframework.checker.handles.qual.PathElement;
@@ -70,7 +68,6 @@ import org.checkerframework.framework.type.ElementQualifierHierarchy;
 import org.checkerframework.framework.type.QualifierHierarchy;
 import org.checkerframework.framework.type.treeannotator.ListTreeAnnotator;
 import org.checkerframework.framework.type.treeannotator.TreeAnnotator;
-import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.ElementUtils;
 import org.checkerframework.javacutil.TreeUtils;
@@ -460,56 +457,10 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final String n1 = AnnotationUtils.annotationName(qualifier1);
             final String n2 = AnnotationUtils.annotationName(qualifier2);
             if (n1.equals(n2)) {
-                return switch (n1) {
-                    case "org.checkerframework.checker.handles.qual.Layout" -> {
-                        final List<String> s1 = getElementValueArray(qualifier1, layoutValueMethod, String.class);
-                        final List<String> s2 = getElementValueArray(qualifier2, layoutValueMethod, String.class);
-                        final var context =
-                            new EvaluationContext(LayoutAnnotatedTypeFactory.this, null,
-                                getVisitorTreePath().getLeaf());
-                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
-                            .map(s -> LayoutParser.INSTANCE.parse(s, context))
-                            .map(LayoutType::toString)
-                            .distinct()
-                            .toList();
-                        yield new AnnotationBuilder(getProcessingEnv(), Layout.class)
-                            .setValue(layoutValueMethod, combined)
-                            .build();
-                    }
-                    case "org.checkerframework.checker.handles.qual.Descriptor" -> {
-                        final List<String> s1 = getElementValueArray(qualifier1, descriptorValueMethod, String.class);
-                        final List<String> s2 = getElementValueArray(qualifier2, descriptorValueMethod, String.class);
-                        final var context =
-                            new EvaluationContext(LayoutAnnotatedTypeFactory.this, null,
-                                getVisitorTreePath().getLeaf());
-                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
-                            .map(s -> DescriptorParser.INSTANCE.parse(s, context))
-                            .map(DescriptorType::toString)
-                            .distinct()
-                            .toList();
-                        yield new AnnotationBuilder(getProcessingEnv(), Descriptor.class)
-                            .setValue(descriptorValueMethod, combined)
-                            .build();
-                    }
-                    case "org.checkerframework.checker.handles.qual.PathElement" -> {
-                        final List<String> s1 = getElementValueArray(qualifier1, pathElementValueMethod, String.class);
-                        final List<String> s2 = getElementValueArray(qualifier2, pathElementValueMethod, String.class);
-                        final var context =
-                            new EvaluationContext(LayoutAnnotatedTypeFactory.this, null,
-                                getVisitorTreePath().getLeaf());
-                        final List<String> combined = Stream.concat(s1.stream(), s2.stream())
-                            .map(s -> PathElementParser.INSTANCE.parse(s, context))
-                            .map(PathElementType::toString)
-                            .distinct()
-                            .toList();
-                        yield new AnnotationBuilder(getProcessingEnv(), PathElement.class)
-                            .setValue(pathElementValueMethod, combined)
-                            .build();
-                    }
-                    default -> null;
-                };
+                var context = new ParseContext(LayoutAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
+                return AnnotationSupport.union(qualifier1, qualifier2, context);
             }
-            throw new UnsupportedOperationException("not implemented");
+            return null;
         }
 
         @Override
@@ -522,7 +473,13 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             } else if (isSubtypeQualifiers(qualifier2, qualifier1)) {
                 return qualifier1;
             }
-            throw new UnsupportedOperationException("not implemented");
+            final String n1 = AnnotationUtils.annotationName(qualifier1);
+            final String n2 = AnnotationUtils.annotationName(qualifier2);
+            if (n1.equals(n2)) {
+                var context = new ParseContext(LayoutAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
+                return AnnotationSupport.intersection(qualifier1, qualifier2, HandleBottom.class, context);
+            }
+            return null;
         }
     }
 
