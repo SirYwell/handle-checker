@@ -138,6 +138,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
     private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
     private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
+    private static final IntNode DEFAULT_INT = new IntNode(List.of());
 
     protected HandlesTreeAnnotator(final HandleAnnotatedTypeFactory handleAnnotatedTypeFactory) {
         super(handleAnnotatedTypeFactory);
@@ -402,14 +403,14 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(IntVal.class);
         if (annotation == null) {
-            return null;
+            return DEFAULT_INT;
         }
         final List<Long> intValues =
             getElementValueArray(annotation, factory().intValValueMethod, Long.class);
         final List<IntType> list = new ArrayList<>();
         for (final Long intValue : intValues) {
             if (intValue < Integer.MIN_VALUE || intValue > Integer.MAX_VALUE) {
-                return null;
+                return DEFAULT_INT;
             }
             list.add(new IntType(intValue.intValue()));
         }
