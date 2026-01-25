@@ -3,7 +3,7 @@ package org.checkerframework.checker.handles;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.HandleBottom;
+import org.checkerframework.checker.handles.qual.BottomHandle;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.AccessorType;
@@ -61,7 +61,7 @@ public class HandleAnnotatedTypeFactory
         AnnotationBuilder.fromClass(elements, UnknownHandle.class);
 
     protected final AnnotationMirror handleBottom =
-        AnnotationBuilder.fromClass(elements, HandleBottom.class);
+        AnnotationBuilder.fromClass(elements, BottomHandle.class);
 
     private final Deque<HandleAnalysis> additionalAnalysisStack = new ArrayDeque<>();
     private final Set<ExecutableElement> cycleDetection = new HashSet<>();
@@ -92,7 +92,7 @@ public class HandleAnnotatedTypeFactory
 
     @Override
     protected Set<Class<? extends Annotation>> createSupportedTypeQualifiers() {
-        return Set.of(UnknownHandle.class, Signature.class, Accessor.class, HandleBottom.class);
+        return Set.of(UnknownHandle.class, Signature.class, Accessor.class, BottomHandle.class);
     }
 
     @Override
@@ -172,11 +172,11 @@ public class HandleAnnotatedTypeFactory
                                               final AnnotationMirror superQualifier) {
             if (AnnotationUtils.areSame(subQualifier, superQualifier)
                 || areSameByClass(superQualifier, UnknownHandle.class)
-                || areSameByClass(subQualifier, HandleBottom.class)) {
+                || areSameByClass(subQualifier, BottomHandle.class)) {
                 return true;
             }
             if (areSameByClass(subQualifier, UnknownHandle.class)
-                || areSameByClass(superQualifier, HandleBottom.class)) {
+                || areSameByClass(superQualifier, BottomHandle.class)) {
                 return false;
             }
 
@@ -228,7 +228,7 @@ public class HandleAnnotatedTypeFactory
             final String n2 = AnnotationUtils.annotationName(qualifier2);
             if (n1.equals(n2)) {
                 var context = new ParseContext(HandleAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
-                return AnnotationSupport.intersection(qualifier1, qualifier2, HandleBottom.class, context);
+                return AnnotationSupport.intersection(qualifier1, qualifier2, BottomHandle.class, context);
             }
             return null;
         }

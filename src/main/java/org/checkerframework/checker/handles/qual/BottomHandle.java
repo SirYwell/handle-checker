@@ -12,5 +12,5 @@ import org.checkerframework.framework.qual.SubtypeOf;
 @Target({ElementType.TYPE_USE, ElementType.TYPE_PARAMETER})
 @InvisibleQualifier
 @SubtypeOf({Signature.class, Accessor.class})
-public @interface HandleBottom {
+public @interface BottomHandle {
 }

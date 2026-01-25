@@ -12,5 +12,5 @@ import java.lang.annotation.Target;
 @Target({ElementType.TYPE_USE, ElementType.TYPE_PARAMETER})
 @InvisibleQualifier
 @SubtypeOf({Layout.class, Descriptor.class, PathElement.class})
-public @interface LayoutBottom {
+public @interface BottomLayout {
 }

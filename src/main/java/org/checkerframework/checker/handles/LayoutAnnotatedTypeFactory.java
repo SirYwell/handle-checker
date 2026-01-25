@@ -43,9 +43,9 @@ import org.checkerframework.checker.handles.context.Context;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.qual.Descriptor;
-import org.checkerframework.checker.handles.qual.HandleBottom;
+import org.checkerframework.checker.handles.qual.BottomHandle;
 import org.checkerframework.checker.handles.qual.Layout;
-import org.checkerframework.checker.handles.qual.LayoutBottom;
+import org.checkerframework.checker.handles.qual.BottomLayout;
 import org.checkerframework.checker.handles.qual.PathElement;
 import org.checkerframework.checker.handles.qual.UnknownLayout;
 import org.checkerframework.checker.handles.type.DescriptorType;
@@ -112,7 +112,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
 
     @Override
     protected Set<Class<? extends Annotation>> createSupportedTypeQualifiers() {
-        return Set.of(UnknownLayout.class, Layout.class, Descriptor.class, PathElement.class, LayoutBottom.class);
+        return Set.of(UnknownLayout.class, Layout.class, Descriptor.class, PathElement.class, BottomLayout.class);
     }
 
     @Override
@@ -421,11 +421,11 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
                                               final AnnotationMirror superQualifier) {
             if (AnnotationUtils.areSame(subQualifier, superQualifier)
                 || areSameByClass(superQualifier, UnknownLayout.class)
-                || areSameByClass(subQualifier, LayoutBottom.class)) {
+                || areSameByClass(subQualifier, BottomLayout.class)) {
                 return true;
             }
             if (areSameByClass(subQualifier, UnknownLayout.class)
-                || areSameByClass(superQualifier, LayoutBottom.class)) {
+                || areSameByClass(superQualifier, BottomLayout.class)) {
                 return false;
             }
 
@@ -477,7 +477,7 @@ public class LayoutAnnotatedTypeFactory extends BaseAnnotatedTypeFactory {
             final String n2 = AnnotationUtils.annotationName(qualifier2);
             if (n1.equals(n2)) {
                 var context = new ParseContext(LayoutAnnotatedTypeFactory.this, getVisitorTreePath().getLeaf());
-                return AnnotationSupport.intersection(qualifier1, qualifier2, HandleBottom.class, context);
+                return AnnotationSupport.intersection(qualifier1, qualifier2, BottomHandle.class, context);
             }
             return null;
         }
