@@ -29,8 +29,11 @@ public record PermuteArgumentsNode(SignatureNode target, SignatureNode newType, 
         Stream<T> evaluate(final EvaluationContext context) {
             List<T> target = target().evaluate(context).toList();
             List<T> newType = newType().evaluate(context).toList();
-            Types types = context.typeFactory().types;
             List<List<IntType>> reorder = permutation().stream().map(n -> n.evaluate(context).toList()).toList();
+            if (context.failIfAnyEmpty(target, newType) || context.failIfAnyEmpty(reorder.toArray(List[]::new))) {
+                return Stream.empty();
+            }
+            Types types = context.typeFactory().types;
             for (T t : target) {
                 List<ClassType> outgoingParams = adapter().typeList(t);
                 if (reorder.size() != outgoingParams.size()) {

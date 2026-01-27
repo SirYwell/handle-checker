@@ -15,35 +15,38 @@ public record FoldArgumentsNode(SignatureNode target, IntNode pos, SignatureNode
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
-        final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] combiner = combiner().evaluate(context).toArray(SignatureType[]::new);
-        final int[] pos = pos().evaluate(context).mapToInt(IntType::value).toArray();
-        final Stream.Builder<SignatureType> result = Stream.builder();
-        for (final int p : pos) {
-            if (p < 0) {
+        List<SignatureType> target = target().evaluate(context).toList();
+        List<SignatureType> combiner = combiner().evaluate(context).toList();
+        List<IntType> pos = pos().evaluate(context).toList();
+        if (context.failIfAnyEmpty(target, pos, combiner)) {
+            return Stream.empty();
+        }
+        Types types = context.processingEnv().getTypeUtils();
+        Stream.Builder<SignatureType> result = Stream.builder();
+        for (IntType p : pos) {
+            if (p.value() < 0) {
                 context.error("methodhandles.foldarguments.pos.negative");
                 return Stream.empty();
             }
             for (final SignatureType t : target) {
                 for (final SignatureType c : combiner) {
                     final boolean isVoid = c.returnType().type().getKind() == TypeKind.VOID;
-                    int l = p + c.parameterTypes().size();
+                    int l = p.value() + c.parameterTypes().size();
                     if (l > t.parameterTypes().size() || (!isVoid && l >= t.parameterTypes().size())) {
                         context.error("methodhandles.foldarguments.pos.range");
                         return Stream.empty();
                     }
                     List<ClassType> newTypes = new ArrayList<>(t.parameterTypes());
                     if (!isVoid) {
-                        final ClassType expectedReturnType = newTypes.get(p);
+                        final ClassType expectedReturnType = newTypes.get(p.value());
                         if (!expectedReturnType.isSameType(c.returnType(), types)) {
                             context.error("methodhandles.foldarguments.type.return");
                             return Stream.empty();
                         }
-                        newTypes.remove(p);
+                        newTypes.remove(p.value());
                     }
                     int i = 0;
-                    for (final ClassType classType : newTypes.subList(p, p + c.parameterTypes().size())) {
+                    for (final ClassType classType : newTypes.subList(p.value(), p.value() + c.parameterTypes().size())) {
                         if (!classType.isSameType(c.parameterTypes().get(i), types)) {
                             context.error("methodhandles.foldarguments.type.parameter");
                             return Stream.empty();

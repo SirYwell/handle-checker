@@ -12,6 +12,9 @@ public record SequenceElementByRangeNode(LongNode start, LongNode step) implemen
     public Stream<PathElementType> evaluate(EvaluationContext context) {
         List<LongType> start = start().evaluate(context).toList();
         List<LongType> step = step().evaluate(context).toList();
+        if (context.failIfAnyEmpty(start, step)) {
+            return Stream.empty();
+        }
         Stream.Builder<PathElementType> result = Stream.builder();
         for (LongType sta : start) {
             for (LongType ste : step) {

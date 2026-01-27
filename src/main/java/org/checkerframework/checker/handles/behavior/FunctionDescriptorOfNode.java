@@ -3,12 +3,13 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record FunctionDescriptorOfNode(LayoutNode resLayout, List<LayoutNode> argLayouts) implements DescriptorNode {
+public record FunctionDescriptorOfNode(@Nullable LayoutNode resLayout, List<LayoutNode> argLayouts) implements DescriptorNode {
 
     @Override
     public Stream<DescriptorType> evaluate(EvaluationContext context) {
@@ -16,6 +17,9 @@ public record FunctionDescriptorOfNode(LayoutNode resLayout, List<LayoutNode> ar
         List<LayoutType> resLayout = resLayout() == null
             ? Collections.singletonList(null)
             : resLayout().evaluate(context).toList();
+        if (context.failIfAnyEmpty(resLayout)) {
+            return Stream.empty();
+        }
         Stream<DescriptorType> result = Stream.empty();
         for (LayoutType res : resLayout) {
             if (res instanceof LayoutType.PaddingLayoutType) {

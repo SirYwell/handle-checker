@@ -1,10 +1,12 @@
 package org.checkerframework.checker.handles.util;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.SequencedCollection;
+import java.util.function.BiFunction;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -68,12 +70,43 @@ public enum CollectionSupport {
         return result.build();
     }
 
-    public static <T> Optional<T> findFirst(SequencedCollection<T> coll, Predicate<T> predicate) {
+    public static <T, R> Stream<R> mapToStream(Collection<T> coll, Function<? super T, ? extends R> map) {
+        Stream.Builder<R> result = Stream.builder();
+        for (T t : coll) {
+            result.add(map.apply(t));
+        }
+        return result.build();
+    }
+
+    public static <T, U, R> Stream<R> crossProduct(
+        Collection<T> ts,
+        Collection<U> us,
+        BiFunction<? super T, ? super U, ? extends R> fun
+    ) {
+        Stream.Builder<R> result = Stream.builder();
+        for (T t : ts) {
+            for (U u : us) {
+                result.add(fun.apply(t, u));
+            }
+        }
+        return result.build();
+    }
+
+    public static <T> Optional<T> findFirst(SequencedCollection<T> coll, Predicate<? super T> predicate) {
         for (T t : coll) {
             if (predicate.test(t)) {
                 return Optional.of(t);
             }
         }
         return Optional.empty();
+    }
+
+    public static <T> boolean any(Collection<T> coll, Predicate<? super T> predicate) {
+        for (T t : coll) {
+            if (predicate.test(t)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

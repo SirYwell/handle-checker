@@ -9,14 +9,16 @@ import javax.lang.model.util.Types;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record TryFinallyNode(SignatureNode target, SignatureNode cleanup)
-    implements SignatureNode {
+public record TryFinallyNode(SignatureNode target, SignatureNode cleanup) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        final List<SignatureType> target = target().evaluate(context).toList();
+        final List<SignatureType> cleanup = cleanup().evaluate(context).toList();
+        if (context.failIfAnyEmpty(target, cleanup)) {
+            return Stream.empty();
+        }
         final Types types = context.processingEnv().getTypeUtils();
-        final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] cleanup = cleanup().evaluate(context).toArray(SignatureType[]::new);
         final ClassType throwable = context.getTypeByName("java.lang.Throwable");
         for (final SignatureType targetType : target) {
             final boolean isVoid = targetType.returnType().type().getKind() == TypeKind.VOID;
@@ -43,6 +45,6 @@ public record TryFinallyNode(SignatureNode target, SignatureNode cleanup)
                 }
             }
         }
-        return Stream.of(target);
+        return target.stream();
     }
 }

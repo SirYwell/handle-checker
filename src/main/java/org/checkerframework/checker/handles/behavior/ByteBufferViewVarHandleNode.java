@@ -12,8 +12,7 @@ public record ByteBufferViewVarHandleNode(ClassNode classNode) implements Access
 
     @Override
     public Stream<AccessorType> evaluate(EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
         ClassType byteBufferType = context.getTypeByName(ByteBuffer.class.getCanonicalName());
-        return ByteArrayViewVarHandleNode.byteStorageView(context, types, classNode(), byteBufferType);
+        return ByteArrayViewVarHandleNode.byteStorageView(context, classNode(), byteBufferType);
     }
 }

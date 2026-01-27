@@ -9,6 +9,7 @@ public record TypeNode(SignatureNode receiver) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        // make sure no varargs signature escapes!
         return new AsFixedArityNode(receiver()).evaluate(context);
     }
 }

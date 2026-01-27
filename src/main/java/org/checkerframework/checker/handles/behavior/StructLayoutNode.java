@@ -28,6 +28,9 @@ public record StructLayoutNode(List<LayoutNode> members) implements LayoutNode {
         }
         List<LayoutType.StructType> result = new ArrayList<>();
         List<LayoutType> head = toAppend.remove().evaluate(context).toList();
+        if (context.failIfAnyEmpty(head)) {
+            return List.of();
+        }
         for (LayoutType.StructType structType : current) {
             for (LayoutType h : head) {
                 long size = structType.size().value();

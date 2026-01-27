@@ -9,6 +9,9 @@ import java.util.stream.Stream;
 public record SequenceElementByIndexNode(LongNode index) implements PathElementNode {
     @Override
     public Stream<PathElementType> evaluate(EvaluationContext context) {
+        if (context.failIfAnyEmpty(index().longs())) {
+            return Stream.empty();
+        }
         return CollectionSupport.mapOrEmpty(
             index().evaluate(context),
             l -> {

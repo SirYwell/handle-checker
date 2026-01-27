@@ -3,27 +3,30 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
-import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.TypeKind;
 import java.util.List;
 import java.util.stream.Stream;
+
+import static org.checkerframework.checker.handles.behavior.ArrayConstructorNode.hasNonArrayType;
+import static org.checkerframework.checker.handles.behavior.ArrayElementGetterNode.componentType;
 
 public record ArrayElementVarHandleNode(ClassNode classNode) implements AccessorNode {
 
     @Override
     public Stream<AccessorType> evaluate(EvaluationContext context) {
-        if (classNode().evaluate(context)
-            .anyMatch(ct -> ct.type().getKind() != TypeKind.ARRAY)) {
-            context.checker().reportError(context.tree(), "methodhandles.arraytype");
+        List<ClassType> classType = classNode().evaluate(context).toList();
+        if (context.failIfAnyEmpty(classType)) {
+            return Stream.empty();
+        }
+        if (hasNonArrayType(context, classType)) {
             return Stream.empty();
         }
         ClassType intType = new ClassType(context.processingEnv().getTypeUtils().getPrimitiveType(TypeKind.INT));
-        return classNode().evaluate(context)
-            .map(ct -> new AccessorType(List.of(ct, intType), componentType(ct), false));
-    }
-
-    private ClassType componentType(final ClassType clazz) {
-        return new ClassType(((ArrayType) clazz.type()).getComponentType());
+        return CollectionSupport.mapToStream(
+            classType,
+            ct -> new AccessorType(List.of(ct, intType), componentType(ct), false)
+        );
     }
 }

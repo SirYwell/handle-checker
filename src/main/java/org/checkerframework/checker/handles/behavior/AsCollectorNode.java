@@ -22,7 +22,13 @@ public record AsCollectorNode(SignatureNode receiver, @Nullable IntNode pos,
         List<SignatureType> receiver = receiver().evaluate(context).toList();
         List<ClassType> arrayType = arrayType().evaluate(context).toList();
         List<IntType> arrayLength = arrayLength().evaluate(context).toList();
+        if (context.failIfAnyEmpty(receiver, arrayType, arrayLength)) {
+            return Stream.empty();
+        }
         List<IntType> pos = pos() == null ? null : pos().evaluate(context).toList();
+        if (pos != null && context.failIfAnyEmpty(pos)) {
+            return Stream.empty();
+        }
         Stream.Builder<SignatureType> result = Stream.builder();
         for (SignatureType rec : receiver) {
             List<IntType> ps;

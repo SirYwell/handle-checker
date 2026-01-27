@@ -11,8 +11,6 @@ import java.util.stream.Stream;
 
 public record DropParameterTypesNode(SignatureNode receiver, IntNode start, IntNode end) implements SignatureNode {
 
-    private static final int INVALID = -1;
-
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final OptionalInt minEnd = end().ints().stream().mapToInt(IntType::value).min();

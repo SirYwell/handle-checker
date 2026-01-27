@@ -25,7 +25,8 @@ public record InsertArgumentsNode(SignatureNode target, IntNode pos, List<ClassT
         final IntNode posNode,
         final List<ClassType> staticArgumentTypes,
         final EvaluationContext context,
-        final Adapter<T> adapter) {
+        final Adapter<T> adapter
+    ) {
         final T[] target = targetNode.evaluate(context).toArray(adapter::array);
         final int[] pos = posNode.evaluate(context).mapToInt(IntType::value).toArray();
         final Types types = context.processingEnv().getTypeUtils();

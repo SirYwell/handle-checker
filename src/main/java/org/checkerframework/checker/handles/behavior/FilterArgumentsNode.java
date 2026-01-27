@@ -38,7 +38,10 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
                     filterTypes.add(null);
                     continue;
                 }
-                final var signature = filter.evaluate(context).toArray(SignatureType[]::new);
+                var signature = filter.evaluate(context).toList();
+                if (context.failIfAnyEmpty(signature)) {
+                    return Stream.empty();
+                }
                 List<SignatureType> types = new ArrayList<>();
                 for (final SignatureType signatureType : signature) {
                     if (signatureType.parameterTypes().size() != 1) {

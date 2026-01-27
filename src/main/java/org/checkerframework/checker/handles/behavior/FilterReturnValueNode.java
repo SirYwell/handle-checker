@@ -13,8 +13,11 @@ public record FilterReturnValueNode(SignatureNode target, SignatureNode filter) 
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final var filter = filter().evaluate(context).toArray(SignatureType[]::new);
-        final var target = target().evaluate(context).toArray(SignatureType[]::new);
+        final var filter = filter().evaluate(context).toList();
+        final var target = target().evaluate(context).toList();
+        if (context.failIfAnyEmpty(target, filter)) {
+            return Stream.empty();
+        }
         final Types types = context.processingEnv().getTypeUtils();
         final List<SignatureType> result = new ArrayList<>();
         for (final SignatureType f : filter) {

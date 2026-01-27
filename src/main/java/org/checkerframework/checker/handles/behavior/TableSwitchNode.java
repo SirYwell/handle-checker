@@ -13,21 +13,24 @@ public record TableSwitchNode(SignatureNode fallback, List<SignatureNode> target
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
-        final SignatureType[] fallback = fallback().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[][] target = targets().stream().
-            map(t -> t.evaluate(context).toArray(SignatureType[]::new))
-            .toArray(SignatureType[][]::new);
-        if (target.length == 0) {
+        List<SignatureType> fallback = fallback().evaluate(context).toList();
+        List<List<SignatureType>> target = targets().stream().
+            map(t -> t.evaluate(context).toList())
+            .toList();
+        if (target.isEmpty()) {
             context.error("methodhandles.tableswitch.no.targets");
             return Stream.empty();
         }
+        if (context.failIfAnyEmpty(fallback) || context.failIfAnyEmpty(target.toArray(List[]::new))) {
+            return Stream.empty();
+        }
+        Types types = context.processingEnv().getTypeUtils();
         for (final SignatureType f : fallback) {
             if (f.parameterTypes().isEmpty() || f.parameterTypes().getFirst().type().getKind() != TypeKind.INT) {
                 context.error("methodhandles.tableswitch.leading.int.parameter");
                 return Stream.empty();
             }
-            for (final SignatureType[] ts : target) {
+            for (final List<SignatureType> ts : target) {
                 for (final SignatureType t : ts) {
                     if (!NodeSupport.identical(t.parameterTypes(), f.parameterTypes(), types)) {
                         context.error("methodhandles.tableswitch.parameters.mismatch");
@@ -40,6 +43,6 @@ public record TableSwitchNode(SignatureNode fallback, List<SignatureNode> target
             }
         }
         // we can reuse this directly
-        return Stream.of(fallback);
+        return fallback.stream();
     }
 }

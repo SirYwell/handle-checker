@@ -11,6 +11,9 @@ public record PaddingLayoutNode(LongNode size) implements LayoutNode {
     @Override
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LongType> size = size().evaluate(context).toList();
+        if (context.failIfAnyEmpty(size)) {
+            return Stream.empty();
+        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LongType s : size) {
             if (s.value() <= 0) {

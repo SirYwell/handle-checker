@@ -1,6 +1,5 @@
 package org.checkerframework.checker.handles.behavior;
 
-import org.checkerframework.checker.handles.HandleAnnotatedTypeFactory;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;

@@ -5,6 +5,7 @@ import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import javax.lang.model.type.TypeKind;
 import java.util.List;
@@ -14,8 +15,11 @@ public record ToMethodTypeNode(DescriptorNode receiver) implements SignatureNode
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        return receiver().evaluate(context)
-            .map(dt -> toMethodType(dt, context));
+        List<DescriptorType> receiver = receiver().evaluate(context).toList();
+        if (context.failIfAnyEmpty(receiver)) {
+            return Stream.empty();
+        }
+        return CollectionSupport.mapToStream(receiver, dt -> toMethodType(dt, context));
     }
 
     static SignatureType toMethodType(DescriptorType descriptor, EvaluationContext context) {

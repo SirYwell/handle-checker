@@ -15,6 +15,9 @@ public record SequenceLayoutNode(LongNode elementCount, LayoutNode elementType) 
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LongType> elementCount = elementCount().evaluate(context).toList();
         List<LayoutType> elementType = elementType().evaluate(context).toList();
+        if (context.failIfAnyEmpty(elementCount, elementType)) {
+            return Stream.empty();
+        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LongType count : elementCount) {
             if (count.value() < 0) {

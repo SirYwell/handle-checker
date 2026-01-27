@@ -7,6 +7,7 @@ import org.checkerframework.checker.handles.util.LList;
 import org.checkerframework.checker.handles.util.Path;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -15,9 +16,13 @@ public record SelectNode(LayoutNode receiver, List<PathElementNode> elements) im
     @Override
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
-        LList<List<PathElementType>> elements = LList.of(elements().stream()
+        List<List<PathElementType>> list = elements().stream()
             .map(pen -> pen.evaluate(context).toList())
-            .toList());
+            .toList();
+        if (context.failIfAnyEmpty(receiver) || context.failIfAnyEmpty(list.toArray(Collection[]::new))) {
+            return Stream.empty();
+        }
+        LList<List<PathElementType>> elements = LList.of(list);
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType r : receiver) {
             List<Path> paths = new ArrayList<>();

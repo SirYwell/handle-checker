@@ -26,6 +26,9 @@ public record UnionLayoutNode(List<LayoutNode> members) implements LayoutNode {
         }
         List<LayoutType.UnionType> result = new ArrayList<>();
         List<LayoutType> head = toAppend.remove().evaluate(context).toList();
+        if (context.failIfAnyEmpty(head)) {
+            return List.of();
+        }
         for (LayoutType.UnionType structType : current) {
             for (LayoutType h : head) {
                 LongType alignment = h.alignment().max(structType.alignment());

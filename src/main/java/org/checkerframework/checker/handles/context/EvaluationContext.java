@@ -43,6 +43,10 @@ public record EvaluationContext(
         return processingEnv().getTypeUtils().getPrimitiveType(typeKind);
     }
 
+    public TypeMirror arrayType(TypeMirror component) {
+        return typeFactory().types.getArrayType(component);
+    }
+
     public ClassType getTypeByName(final @FullyQualifiedName String fqName) {
         return byNameCache().computeIfAbsent(
             fqName,

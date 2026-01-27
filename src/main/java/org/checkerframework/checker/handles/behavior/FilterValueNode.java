@@ -14,10 +14,13 @@ public record FilterValueNode(AccessorNode target, SignatureNode toTarget, Signa
     implements AccessorNode {
     @Override
     public Stream<AccessorType> evaluate(final EvaluationContext context) {
-        final SignatureType[] toTarget = toTarget().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] fromTarget = fromTarget().evaluate(context).toArray(SignatureType[]::new);
-        final AccessorType[] target = target().evaluate(context).toArray(AccessorType[]::new);
-        final Types types = context.checker().getTypeUtils();
+        List<SignatureType> toTarget = toTarget().evaluate(context).toList();
+        List<SignatureType> fromTarget = fromTarget().evaluate(context).toList();
+        List<AccessorType> target = target().evaluate(context).toList();
+        if (context.failIfAnyEmpty(target, toTarget, fromTarget)) {
+            return Stream.empty();
+        }
+        Types types = context.checker().getTypeUtils();
         Stream.Builder<AccessorType> result = Stream.builder();
         for (final AccessorType t : target) {
             final ClassType variableType = t.variableType();

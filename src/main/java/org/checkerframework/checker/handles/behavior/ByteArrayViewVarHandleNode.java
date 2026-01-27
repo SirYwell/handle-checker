@@ -3,32 +3,37 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
-import javax.lang.model.type.ArrayType;
 import javax.lang.model.type.TypeKind;
-import javax.lang.model.util.Types;
 import java.util.List;
 import java.util.stream.Stream;
+
+import static org.checkerframework.checker.handles.behavior.ArrayElementGetterNode.componentType;
 
 public record ByteArrayViewVarHandleNode(ClassNode classNode) implements AccessorNode {
 
     @Override
     public Stream<AccessorType> evaluate(EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
-        ClassType byteArrayType = new ClassType(types.getArrayType(types.getPrimitiveType(TypeKind.BYTE)));
-        return byteStorageView(context, types, classNode(), byteArrayType);
+        ClassType byteArrayType = new ClassType(context.arrayType(context.primitiveType(TypeKind.BYTE)));
+        return byteStorageView(context, classNode(), byteArrayType);
     }
 
-    static Stream<AccessorType> byteStorageView(final EvaluationContext context, final Types types,
+    static Stream<AccessorType> byteStorageView(final EvaluationContext context,
                                                 final ClassNode classNode, final ClassType byteArrayType) {
-        if (classNode.evaluate(context)
-            .anyMatch(ct -> ct.type().getKind() != TypeKind.ARRAY || invalidArrayType(ct))) {
+        List<ClassType> classType = classNode.evaluate(context).toList();
+        if (context.failIfAnyEmpty(classType)) {
+            return Stream.empty();
+        }
+        if (CollectionSupport.any(classType, ct -> ct.type().getKind() != TypeKind.ARRAY || invalidArrayType(ct))) {
             context.checker().reportError(context.tree(), "methodhandles.numeric.arraytype");
             return Stream.empty();
         }
-        ClassType intType = new ClassType(types.getPrimitiveType(TypeKind.INT));
-        return classNode.evaluate(context)
-            .map(ct -> new AccessorType(List.of(byteArrayType, intType), componentType(ct), false));
+        ClassType intType = new ClassType(context.primitiveType(TypeKind.INT));
+        return CollectionSupport.mapToStream(
+            classType,
+            ct -> new AccessorType(List.of(byteArrayType, intType), componentType(ct), false)
+        );
     }
 
     private static boolean invalidArrayType(final ClassType ct) {
@@ -37,9 +42,5 @@ public record ByteArrayViewVarHandleNode(ClassNode classNode) implements Accesso
             case SHORT, CHAR, INT, LONG, FLOAT, DOUBLE -> false;
             default -> true;
         };
-    }
-
-    private static ClassType componentType(final ClassType clazz) {
-        return new ClassType(((ArrayType) clazz.type()).getComponentType());
     }
 }

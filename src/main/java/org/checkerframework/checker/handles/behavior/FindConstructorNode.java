@@ -14,6 +14,9 @@ public record FindConstructorNode(ClassNode owner, SignatureNode methodType) imp
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final List<ClassType> owners = owner().evaluate(context).toList();
         final List<SignatureType> methodTypes = methodType().evaluate(context).toList();
+        if (context.failIfAnyEmpty(methodTypes)) {
+            return Stream.empty();
+        }
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final SignatureType type : methodTypes) {
             if (type.returnType().type().getKind() != TypeKind.VOID) {

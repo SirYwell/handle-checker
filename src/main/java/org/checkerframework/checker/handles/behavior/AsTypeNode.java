@@ -18,8 +18,11 @@ import java.util.stream.Stream;
 public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implements SignatureNode {
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final SignatureType[] receiver = receiver().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] newType = newType().evaluate(context).toArray(SignatureType[]::new);
+        List<SignatureType> receiver = receiver().evaluate(context).toList();
+        List<SignatureType> newType = newType().evaluate(context).toList();
+        if (context.failIfAnyEmpty(receiver, newType)) {
+            return Stream.empty();
+        }
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final SignatureType r : receiver) {
             for (final SignatureType n : newType) {

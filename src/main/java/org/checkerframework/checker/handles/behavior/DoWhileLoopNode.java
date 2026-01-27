@@ -15,11 +15,14 @@ public record DoWhileLoopNode(SignatureNode init, SignatureNode body, SignatureN
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
-        final SignatureType[] body = body().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] pred = pred().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] init = init().evaluate(context).toArray(SignatureType[]::new);
+        List<SignatureType> body = body().evaluate(context).toList();
+        List<SignatureType> pred = pred().evaluate(context).toList();
+        List<SignatureType> init = init().evaluate(context).toList();
+        if (context.failIfAnyEmpty(init, body, pred)) {
+            return Stream.empty();
+        }
         List<SignatureType> result = new ArrayList<>();
+        final Types types = context.processingEnv().getTypeUtils();
         for (final SignatureType bs : body) {
             final ClassType ret = bs.returnType();
             boolean isVoid = ret.type().getKind() == TypeKind.VOID;

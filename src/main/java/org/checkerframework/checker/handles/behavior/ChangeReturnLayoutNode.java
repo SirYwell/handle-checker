@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.Collections;
@@ -15,11 +16,15 @@ public record ChangeReturnLayoutNode(DescriptorNode receiver,
 
     @Override
     public Stream<DescriptorType> evaluate(final EvaluationContext context) {
+        List<DescriptorType> receiver = receiver().evaluate(context).toList();
         List<LayoutType> newReturnLayout;
         if (newReturnLayout() != null) {
             newReturnLayout = newReturnLayout().evaluate(context).toList();
         } else {
             newReturnLayout = Collections.singletonList(null);
+        }
+        if (context.failIfAnyEmpty(receiver, newReturnLayout)) {
+            return Stream.empty();
         }
         for (LayoutType layoutType : newReturnLayout) {
             if (layoutType instanceof LayoutType.PaddingLayoutType) {
@@ -27,14 +32,10 @@ public record ChangeReturnLayoutNode(DescriptorNode receiver,
                 return Stream.empty();
             }
         }
-        return receiver().evaluate(context)
-            .flatMap(descriptor -> changeReturnLayout(descriptor, newReturnLayout));
-    }
-
-    private Stream<DescriptorType> changeReturnLayout(
-        DescriptorType descriptor,
-        List<@Nullable LayoutType> newReturnLayout
-    ) {
-        return newReturnLayout.stream().map(type -> new DescriptorType(type, descriptor.argumentLayouts()));
+        return CollectionSupport.crossProduct(
+            receiver,
+            newReturnLayout,
+            (desc, nrl) -> new DescriptorType(nrl, desc.argumentLayouts())
+        );
     }
 }

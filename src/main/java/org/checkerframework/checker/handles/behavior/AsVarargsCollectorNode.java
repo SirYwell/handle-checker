@@ -15,6 +15,9 @@ public record AsVarargsCollectorNode(SignatureNode signatureNode, ClassNode arra
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> signature = signatureNode().evaluate(context).toList();
         List<ClassType> arrayType = arrayType().evaluate(context).toList();
+        if (context.failIfAnyEmpty(signature, arrayType)) {
+            return Stream.empty();
+        }
         Stream.Builder<SignatureType> result = Stream.builder();
         for (SignatureType sig : signature) {
             for (ClassType at : arrayType) {

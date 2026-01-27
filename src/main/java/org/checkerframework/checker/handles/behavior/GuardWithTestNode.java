@@ -5,6 +5,7 @@ import org.checkerframework.checker.handles.type.SignatureType;
 
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Types;
+import java.util.List;
 import java.util.stream.Stream;
 
 public record GuardWithTestNode(SignatureNode test, SignatureNode target, SignatureNode fallback)
@@ -12,10 +13,13 @@ public record GuardWithTestNode(SignatureNode test, SignatureNode target, Signat
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
-        final SignatureType[] test = test().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] target = target().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] fallback = fallback().evaluate(context).toArray(SignatureType[]::new);
+        List<SignatureType> test = test().evaluate(context).toList();
+        List<SignatureType> target = target().evaluate(context).toList();
+        List<SignatureType> fallback = fallback().evaluate(context).toList();
+        if (context.failIfAnyEmpty(test, target, fallback)) {
+            return Stream.empty();
+        }
+        Types types = context.processingEnv().getTypeUtils();
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final SignatureType t : test) {
             if (t.returnType().type().getKind() != TypeKind.BOOLEAN) {

@@ -11,18 +11,6 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType) implements SignatureNode {
-    @Override
-    public void apply(final EvaluationContext context) {
-        final String[] list = evaluate(context)
-            .map(SignatureType::toString)
-            .toArray(String[]::new);
-        if (list.length != signatureNode().evaluate(context).count()) {
-            context.annotations().replaceAnnotation(AnnotationBuilder.fromClass(context.processingEnv()
-                .getElementUtils(), UnknownHandle.class));
-        } else {
-            replaceSignature(context, list);
-        }
-    }
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {

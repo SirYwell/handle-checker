@@ -15,12 +15,15 @@ public record CountedLoopNode(SignatureNode start, SignatureNode end, SignatureN
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final Types types = context.processingEnv().getTypeUtils();
-        final SignatureType[] body = body().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] start = start().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] end = end().evaluate(context).toArray(SignatureType[]::new);
-        final SignatureType[] init = init().evaluate(context).toArray(SignatureType[]::new);
+        List<SignatureType> body = body().evaluate(context).toList();
+        List<SignatureType> start = start().evaluate(context).toList();
+        List<SignatureType> end = end().evaluate(context).toList();
+        List<SignatureType> init = init().evaluate(context).toList();
+        if (context.failIfAnyEmpty(start, end, init, body)) {
+            return Stream.empty();
+        }
         List<SignatureType> result = new ArrayList<>();
+        Types types = context.processingEnv().getTypeUtils();
         for (final SignatureType bs : body) {
             final ClassType ret = bs.returnType();
             boolean isVoid = ret.type().getKind() == TypeKind.VOID;
