@@ -1,9 +1,14 @@
 package org.checkerframework.checker.handles;
 
+import com.sun.source.tree.AnnotationTree;
+import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.LambdaExpressionTree;
+import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.context.ParseContext;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.BottomHandle;
+import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.AccessorType;
@@ -16,6 +21,7 @@ import org.checkerframework.common.reflection.qual.ClassVal;
 import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
+import org.checkerframework.dataflow.cfg.UnderlyingAST;
 import org.checkerframework.framework.flow.CFAbstractAnalysis;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.ElementQualifierHierarchy;
@@ -28,6 +34,7 @@ import org.checkerframework.framework.type.typeannotator.TypeAnnotator;
 import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.AnnotationUtils;
 import org.checkerframework.javacutil.TreeUtils;
+import org.checkerframework.org.plumelib.util.IPair;
 
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.element.ExecutableElement;
@@ -38,6 +45,7 @@ import java.util.Collection;
 import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Stream;
 
@@ -65,6 +73,7 @@ public class HandleAnnotatedTypeFactory
 
     private final Deque<HandleAnalysis> additionalAnalysisStack = new ArrayDeque<>();
     private final Set<ExecutableElement> cycleDetection = new HashSet<>();
+    private boolean active = true;
 
     boolean addAnalysis(HandleAnalysis analysis, ExecutableElement method) {
         if (this.cycleDetection.contains(method)) {
@@ -96,7 +105,51 @@ public class HandleAnnotatedTypeFactory
     }
 
     @Override
+    protected void analyze(
+        Queue<IPair<ClassTree, HandleStore>> classQueue,
+        Queue<IPair<LambdaExpressionTree, HandleStore>> lambdaQueue,
+        UnderlyingAST ast,
+        List<CFAbstractAnalysis.FieldInitialValue<HandleValue>> fieldValues,
+        ClassTree currentClass,
+        boolean isInitializationCode,
+        boolean updateInitializationStore,
+        boolean isStatic,
+        @Nullable HandleStore capturedStore
+    ) {
+        boolean oldActive = this.active;
+        boolean setInactive = false;
+        if (ast.getKind() == UnderlyingAST.Kind.METHOD) {
+            MethodTree method = ((UnderlyingAST.CFGMethod) ast).getMethod();
+            for (AnnotationTree annotation : method.getModifiers().getAnnotations()) {
+                AnnotationMirror am = TreeUtils.annotationFromAnnotationTree(annotation);
+                if (AnnotationUtils.areSameByName(am, Interpretable.class.getName())) {
+                    setInactive = true;
+                    break;
+                }
+            }
+        }
+        if (setInactive) {
+            this.active = false;
+        }
+        super.analyze(
+            classQueue,
+            lambdaQueue,
+            ast,
+            fieldValues,
+            currentClass,
+            isInitializationCode,
+            updateInitializationStore,
+            isStatic,
+            capturedStore
+        );
+        this.active = oldActive;
+    }
+
+    @Override
     protected void addComputedTypeAnnotations(final Tree tree, final AnnotatedTypeMirror type) {
+        if (!this.active) {
+            return;
+        }
         boolean shouldCacheOld = this.shouldCache;
         if (!this.additionalAnalysisStack.isEmpty()) {
             this.shouldCache = false;
