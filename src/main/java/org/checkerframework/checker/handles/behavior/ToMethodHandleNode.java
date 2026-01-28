@@ -11,6 +11,6 @@ public record ToMethodHandleNode(AccessorNode receiver, List<VarHandle.AccessMod
     implements SignatureNode {
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        return new AccessModeTypeNode(receiver(), accessModes()).evaluate(context);
+        return new AccessModeTypeNode(receiver(), accessModes(), false).evaluate(context);
     }
 }

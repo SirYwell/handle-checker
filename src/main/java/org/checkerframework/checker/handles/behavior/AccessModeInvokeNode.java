@@ -53,8 +53,11 @@ public record AccessModeInvokeNode(AccessorNode receiver, VarHandle.AccessMode a
 
     private @NonNull List<SignatureType> toSignatures(final EvaluationContext context,
                                                       final List<AccessorType> accessors) {
-        return new AccessModeTypeNode(new DirectAccessorNode(accessors),
-            List.of(accessMode()))
+        return new AccessModeTypeNode(
+            new DirectAccessorNode(accessors),
+            List.of(accessMode()),
+            true
+        )
             .evaluate(context)
             .toList();
     }

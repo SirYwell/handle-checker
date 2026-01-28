@@ -11,6 +11,7 @@ class AccessModeInvokeTest {
         @Accessor("(int;char)") VarHandle vh01,
         @Accessor("(;int)") VarHandle vh02,
         @Accessor("~(int;char)") VarHandle vh03,
+        VarHandle vhUnknown,
         @Signature("()void") MethodHandle mh00,
         @Signature("(int)void") MethodHandle mh01,
         @Signature("()int") MethodHandle mh02
@@ -45,5 +46,8 @@ class AccessModeInvokeTest {
         vh03.getAndBitwiseOr(123, (char) 321);
         // :: error: (methodhandles.invokeexact.return.type)
         vh01.getAndBitwiseOr(123, (char) 321);
+
+        // :: error: (methodhandles.invokeexact.unknown.target)
+        vhUnknown.get();
     }
 }

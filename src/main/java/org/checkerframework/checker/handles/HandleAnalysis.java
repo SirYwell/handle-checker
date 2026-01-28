@@ -1,8 +1,5 @@
 package org.checkerframework.checker.handles;
 
-import java.util.List;
-import javax.lang.model.type.TypeMirror;
-
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.dataflow.analysis.TransferResult;
@@ -11,6 +8,9 @@ import org.checkerframework.dataflow.cfg.node.ReturnNode;
 import org.checkerframework.framework.flow.CFAbstractAnalysis;
 import org.checkerframework.framework.flow.CFAbstractValue;
 import org.checkerframework.javacutil.AnnotationMirrorSet;
+
+import javax.lang.model.type.TypeMirror;
+import java.util.List;
 
 public class HandleAnalysis extends CFAbstractAnalysis<HandleValue, HandleStore, HandleTransfer> {
     public HandleAnalysis(final BaseTypeChecker checker,

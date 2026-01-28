@@ -14,6 +14,7 @@ import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
+import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import org.checkerframework.checker.handles.behavior.AccessModeInvokeNode;
 import org.checkerframework.checker.handles.behavior.AccessModeTypeNode;
@@ -298,7 +299,8 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         return switch (identifier) {
             case "accessModeType" -> new AccessModeTypeNode(
                 extractAccessor(receiver(node)),
-                extractAccessMode(node.getArguments().getFirst())
+                extractAccessMode(node.getArguments().getFirst()),
+                false
             );
             case "toMethodHandle" -> new ToMethodHandleNode(
                 extractAccessor(receiver(node)),
@@ -500,17 +502,23 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractStaticType(node.getArguments(), 1)
             );
             case "countedLoop" -> {
-                final SignatureNode s0 = extractSignature(node.getArguments().get(0));
-                final SignatureNode s1 = extractSignature(node.getArguments().get(1));
-                final SignatureNode s2 = extractSignature(node.getArguments().get(2));
+                SignatureNode s0 = extractSignature(node.getArguments().get(0));
+                SignatureNode s1 = extractSignature(node.getArguments().get(1), null);
+                SignatureNode s2 = extractSignature(node.getArguments().get(2), null);
                 if (node.getArguments().size() == 3) {
+                    if (s2 == null) {
+                        s2 = DEFAULT_SIGNATURE;
+                    }
                     yield new CountedLoopNode(new EmptyNode(new TypeNode(s0)), s0, s1, s2);
                 }
                 assert node.getArguments().size() == 4;
+                if (s1 == null) {
+                    s1 = DEFAULT_SIGNATURE;
+                }
                 yield new CountedLoopNode(s0, s1, s2, extractSignature(node.getArguments().getLast()));
             }
             case "doWhileLoop" -> new DoWhileLoopNode(
-                extractSignature(node.getArguments().get(0)),
+                extractSignature(node.getArguments().get(0), null),
                 extractSignature(node.getArguments().get(1)),
                 extractSignature(node.getArguments().get(2))
             );
@@ -599,7 +607,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractSignature(node.getArguments().getLast())
             );
             case "whileLoop" -> new WhileLoopNode(
-                extractSignature(node.getArguments().get(0)),
+                extractSignature(node.getArguments().get(0), null),
                 extractSignature(node.getArguments().get(1)),
                 extractSignature(node.getArguments().get(2))
             );

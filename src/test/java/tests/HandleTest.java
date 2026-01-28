@@ -17,16 +17,18 @@ public class HandleTest extends CheckerFrameworkPerDirectoryTest {
 
     public HandleTest(List<File> testFiles) {
         super(
-                testFiles,
-                HandleChecker.class,
-                "handles",
-                "-Anomsgtext",
-                "-Astubs=stubs/",
-                "-nowarn");
+            testFiles,
+            HandleChecker.class,
+            "handles",
+            "-Anomsgtext",
+            "-Astubs=stubs/",
+            "-nowarn",
+            "-AfailOnEmptyInput=true"
+        );
     }
 
     @Parameters
     public static String[] getTestDirs() {
-        return new String[] {"handles"};
+        return new String[]{"handles"};
     }
 }

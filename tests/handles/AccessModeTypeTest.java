@@ -7,7 +7,8 @@ import org.checkerframework.checker.handles.qual.Signature;
 class AccessModeTypeTest {
     void testAccessModeTypeSimple(
         @Accessor("(;String)") VarHandle vh00,
-        @Accessor("(float,int,double;float)") VarHandle vh01
+        @Accessor("(float,int,double;float)") VarHandle vh01,
+        VarHandle vhUnknown
     ) throws Throwable {
         @Signature("()String") MethodType mt00 = vh00.accessModeType(VarHandle.AccessMode.GET);
         @Signature("(String)void") MethodType mt01 = vh00.accessModeType(VarHandle.AccessMode.SET);
@@ -26,5 +27,8 @@ class AccessModeTypeTest {
             vh01.accessModeType(VarHandle.AccessMode.WEAK_COMPARE_AND_SET_PLAIN);
         @Signature("(float,int,double,float,float)float") MethodType mt14 =
             vh01.accessModeType(VarHandle.AccessMode.COMPARE_AND_EXCHANGE_RELEASE);
+
+        // :: error: (unknown.input)
+        vhUnknown.accessModeType(VarHandle.AccessMode.COMPARE_AND_EXCHANGE);
     }
 }

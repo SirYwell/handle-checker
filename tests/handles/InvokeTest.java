@@ -27,6 +27,7 @@ class InvokeTest {
         mh04.invoke(1, 2, 3);
         mh04.invoke(1, 2, 3, "x", 9d);
         // :: error: (methodhandles.invokeexact.unknown.target)
+        // :: error: (unknown.input)
         mh05.invoke();
     }
 }

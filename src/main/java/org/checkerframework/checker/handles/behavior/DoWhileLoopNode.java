@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.nullness.qual.Nullable;
 
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Types;
@@ -10,15 +11,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record DoWhileLoopNode(SignatureNode init, SignatureNode body, SignatureNode pred)
+public record DoWhileLoopNode(@Nullable SignatureNode init, SignatureNode body, SignatureNode pred)
     implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> body = body().evaluate(context).toList();
         List<SignatureType> pred = pred().evaluate(context).toList();
-        List<SignatureType> init = init().evaluate(context).toList();
-        if (context.failIfAnyEmpty(init, body, pred)) {
+        if (context.failIfAnyEmpty(body, pred)) {
+            return Stream.empty();
+        }
+        List<SignatureType> init = init() == null ? null : init().evaluate(context).toList();
+        if (init != null && context.failIfAnyEmpty(init)) {
             return Stream.empty();
         }
         List<SignatureType> result = new ArrayList<>();
@@ -38,7 +42,7 @@ public record DoWhileLoopNode(SignatureNode init, SignatureNode body, SignatureN
             }
             List<ClassType> internal = bs.parameterTypes();
             List<ClassType> external = bs.parameterTypes().subList(trailing, bSize);
-            for (final SignatureType is : init) {
+            for (SignatureType is : init == null ? List.<SignatureType>of() : init) {
                 if (!NodeSupport.effectivelyIdentical(is.parameterTypes(), external, types)) {
                     context.error("methodhandles.countedloop.parameters.effid", "init");
                     return Stream.empty();

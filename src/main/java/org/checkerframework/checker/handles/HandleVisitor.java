@@ -3,8 +3,11 @@ package org.checkerframework.checker.handles;
 import javax.lang.model.element.AnnotationMirror;
 import javax.lang.model.type.TypeMirror;
 
+import com.sun.source.tree.AnnotationTree;
+import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.Tree;
 import org.checkerframework.checker.handles.context.ParseContext;
+import org.checkerframework.checker.handles.qual.Interpretable;
 import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.util.AnnotationSupport;
@@ -12,6 +15,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.common.basetype.BaseTypeChecker;
 import org.checkerframework.common.basetype.BaseTypeVisitor;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
+import org.checkerframework.javacutil.AnnotationUtils;
+import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
 public class HandleVisitor extends BaseTypeVisitor<HandleAnnotatedTypeFactory> {
@@ -50,5 +55,16 @@ public class HandleVisitor extends BaseTypeVisitor<HandleAnnotatedTypeFactory> {
             };
         }
         return true;
+    }
+
+    @Override
+    public void processMethodTree(String className, MethodTree tree) {
+        for (AnnotationTree annotation : tree.getModifiers().getAnnotations()) {
+            AnnotationMirror am = TreeUtils.annotationFromAnnotationTree(annotation);
+            if (AnnotationUtils.areSameByName(am, Interpretable.class.getName())) {
+                return;
+            }
+        }
+        super.processMethodTree(className, tree);
     }
 }

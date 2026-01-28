@@ -10,12 +10,15 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMode> accessModes)
+public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMode> accessModes, boolean ignoreEmpty)
     implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final AccessorType[] receiver = receiver().evaluate(context).toArray(AccessorType[]::new);
+        final List<AccessorType> receiver = receiver().evaluate(context).toList();
+        if (!ignoreEmpty() && context.failIfAnyEmpty(receiver)) {
+            return Stream.empty();
+        }
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final VarHandle.AccessMode accessMode : accessModes()) {
             final AccessType accessType = AccessType.fromVarHandleAccessMode(accessMode);
