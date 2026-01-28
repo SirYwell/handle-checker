@@ -49,4 +49,17 @@ public interface Context {
         }
         return false;
     }
+
+    default boolean failIfAnyEmpty(Collection<? extends Collection<?>> collections) {
+        if (!checker().getBooleanOption(HandleChecker.FAIL_ON_EMPTY_INPUT)) {
+            return false;
+        }
+        for (Collection<?> collection : collections) {
+            if (collection.isEmpty()) {
+                error("unknown.input");
+                return true;
+            }
+        }
+        return false;
+    }
 }

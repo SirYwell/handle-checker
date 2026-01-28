@@ -8,7 +8,8 @@ class AccessModeTypeTest {
     void testAccessModeTypeSimple(
         @Accessor("(;String)") VarHandle vh00,
         @Accessor("(float,int,double;float)") VarHandle vh01,
-        VarHandle vhUnknown
+        VarHandle vhUnknown,
+        VarHandle.AccessMode amUnknown
     ) throws Throwable {
         @Signature("()String") MethodType mt00 = vh00.accessModeType(VarHandle.AccessMode.GET);
         @Signature("(String)void") MethodType mt01 = vh00.accessModeType(VarHandle.AccessMode.SET);
@@ -30,5 +31,7 @@ class AccessModeTypeTest {
 
         // :: error: (unknown.input)
         vhUnknown.accessModeType(VarHandle.AccessMode.COMPARE_AND_EXCHANGE);
+        // :: error: (unknown.input)
+        vh00.accessModeType(amUnknown);
     }
 }

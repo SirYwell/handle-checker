@@ -377,7 +377,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(StringVal.class);
         if (annotation == null) {
-            return null;
+            return List.of();
         }
         final List<String> values =
             getElementValueArray(annotation, factory().stringValValueMethod, String.class);

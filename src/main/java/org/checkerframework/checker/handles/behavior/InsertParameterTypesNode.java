@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.util.CollectionSupport;
@@ -18,9 +19,15 @@ public record InsertParameterTypesNode(SignatureNode receiver, IntNode index, Li
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        List<SignatureType> receiver = receiver().evaluate(context).toList();
+        List<IntType> index = index().evaluate(context).toList();
+        List<List<ClassType>> insertedTypes = insertedTypes().stream().map(ClassNode::types).toList();
+        if (context.failIfAnyEmpty(receiver, index) || context.failIfAnyEmpty(insertedTypes.toArray(List[]::new))) {
+            return Stream.empty();
+        }
         return new InsertClassTypesEvaluator<>(SignatureType::parameterTypes,
             (nl, o) -> new SignatureType(nl, o.returnType()))
-            .evaluate(receiver(), index(), insertedTypes(), context);
+            .evaluate(receiver, index, insertedTypes, context);
     }
 
     record InsertClassTypesEvaluator<T extends Type, N extends BehaviorNode<T>>(
@@ -28,9 +35,9 @@ public record InsertParameterTypesNode(SignatureNode receiver, IntNode index, Li
         BiFunction<List<ClassType>, T, T> changer
     ) {
 
-        public Stream<T> evaluate(final N target, final IntNode pos, final List<ClassNode> valueTypes,
+        public Stream<T> evaluate(final List<T> target, final List<IntType> pos, final List<List<ClassType>> valueTypes,
                                   final EvaluationContext context) {
-            if (anyVoid(valueTypes, context)) {
+            if (CollectionSupport.any(valueTypes, vt -> anyVoid(vt, context))) {
                 context.checker().reportError(context.tree(), "disallowed.void");
                 return Stream.empty();
             }
@@ -38,32 +45,36 @@ public record InsertParameterTypesNode(SignatureNode receiver, IntNode index, Li
                 final List<ClassType> classTypes = getClassTypes().apply(sigLike);
                 return changer.apply(CollectionSupport.append(classTypes, classType), sigLike);
             };
-            return target.evaluate(context)
-                .flatMap(sigLike -> insert(sigLike, pos, valueTypes, appender, context));
+            Stream<T> result = Stream.empty();
+            for (T t : target) {
+                result = Stream.concat(result, insert(t, pos, valueTypes, appender, context));
+            }
+            return result;
         }
 
-        private Stream<T> insert(final T sigType, final IntNode pos, List<ClassNode> toAdd,
+        private Stream<T> insert(final T sigType, final List<IntType> pos, List<List<ClassType>> toAdd,
                                  final BiFunction<T, ClassType, T> appender, final EvaluationContext context) {
-            return pos.evaluate(context)
-                .flatMap(index -> {
-                    final List<ClassType> classTypes = getClassTypes().apply(sigType);
-                    if (classTypes.size() < index.value() || index.value() < 0) {
-                        context.checker().reportError(context.tree(), "methodtype.parameter.index", index.value());
-                        return Stream.empty();
-                    }
-                    final T leading = changer().apply(classTypes.subList(0, index.value()), sigType);
-                    List<ClassType> trailing =
-                        classTypes.subList(index.value(), classTypes.size());
-                    return new AppendParameterTypesNode.AppendClassTypeEvaluator<>(toAdd, appender)
-                        .evaluate(Stream.of(leading))
-                        .map(appended -> {
-                            for (final ClassType classType : trailing) {
-                                appended = appender.apply(appended, classType);
-                            }
-                            return appended;
-                        });
-                });
+            Stream<T> result = Stream.empty();
+            for (IntType p : pos) {
+                final List<ClassType> classTypes = getClassTypes().apply(sigType);
+                if (classTypes.size() < p.value() || p.value() < 0) {
+                    context.checker().reportError(context.tree(), "methodtype.parameter.index", p.value());
+                    return Stream.empty();
+                }
+                final T leading = changer().apply(classTypes.subList(0, p.value()), sigType);
+                List<ClassType> trailing =
+                    classTypes.subList(p.value(), classTypes.size());
+                result = Stream.concat(result, new AppendParameterTypesNode.AppendClassTypeEvaluator<>(toAdd, appender)
+                    .evaluate(List.of(leading))
+                    .stream()
+                    .map(appended -> {
+                        for (final ClassType classType : trailing) {
+                            appended = appender.apply(appended, classType);
+                        }
+                        return appended;
+                    }));
+            }
+            return result;
         }
-
     }
 }

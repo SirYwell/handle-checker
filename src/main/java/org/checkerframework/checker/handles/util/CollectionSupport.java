@@ -78,6 +78,14 @@ public enum CollectionSupport {
         return result.build();
     }
 
+    public static <T, R> List<R> map(List<T> list, Function<? super T, ? extends R> map) {
+        List<R> result = new ArrayList<>(list.size());
+        for (T t : list) {
+            result.add(map.apply(t));
+        }
+        return result;
+    }
+
     public static <T, U, R> Stream<R> crossProduct(
         Collection<T> ts,
         Collection<U> us,

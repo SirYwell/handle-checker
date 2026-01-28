@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import java.util.List;
 import java.util.function.BiFunction;
@@ -10,7 +11,7 @@ import java.util.stream.Stream;
 
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyVoid;
 
-public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNode> parameterTypes)
+public record AppendParameterTypesNode(SignatureNode receiver, List<ClassNode> parameterTypes)
     implements SignatureNode {
 
     @Override
@@ -19,22 +20,28 @@ public record AppendParameterTypesNode(SignatureNode signatureNode, List<ClassNo
             context.checker().reportError(context.tree(), "methodtype.parameter.void");
             return Stream.empty();
         }
-        Stream<SignatureType> stream = signatureNode().evaluate(context);
-        return new AppendClassTypeEvaluator<>(parameterTypes(), SignatureType::appendParameterType).evaluate(stream);
+        List<SignatureType> receiver = receiver().evaluate(context).toList();
+        List<List<ClassType>> parameterTypes = CollectionSupport.map(parameterTypes(), ClassNode::types);
+        if (context.failIfAnyEmpty(receiver) || context.failIfAnyEmpty(parameterTypes)) {
+            return Stream.empty();
+        }
+        return new AppendClassTypeEvaluator<>(parameterTypes, SignatureType::appendParameterType)
+            .evaluate(receiver)
+            .stream();
     }
 
 
-    record AppendClassTypeEvaluator<T>(List<ClassNode> classNodes, BiFunction<T, ClassType, T> appender) {
+    record AppendClassTypeEvaluator<T>(List<List<ClassType>> parameterTypes, BiFunction<T, ClassType, T> appender) {
 
-        Stream<T> evaluate(Stream<T> stream) {
-            for (final ClassNode parameterType : classNodes()) {
-                stream = stream.flatMap(signature -> appendParameterType(signature, parameterType));
+        List<T> evaluate(List<T> partial) {
+            for (List<ClassType> parameterType : parameterTypes()) {
+                partial = CollectionSupport.crossProduct(
+                    partial,
+                    parameterType,
+                    (signature, paramT) -> appender().apply(signature, paramT)
+                ).toList();
             }
-            return stream;
-        }
-
-        Stream<T> appendParameterType(final T signature, final ClassNode parameterType) {
-            return parameterType.types().stream().map(sigLike -> appender().apply(signature, sigLike));
+            return partial;
         }
     }
 }

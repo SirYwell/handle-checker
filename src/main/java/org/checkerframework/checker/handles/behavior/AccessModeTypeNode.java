@@ -10,13 +10,14 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.stream.Stream;
 
+/// Empty accessModes list means unknown
 public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMode> accessModes, boolean ignoreEmpty)
     implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final List<AccessorType> receiver = receiver().evaluate(context).toList();
-        if (!ignoreEmpty() && context.failIfAnyEmpty(receiver)) {
+        if (!ignoreEmpty() && context.failIfAnyEmpty(receiver, accessModes())) {
             return Stream.empty();
         }
         Stream.Builder<SignatureType> result = Stream.builder();
