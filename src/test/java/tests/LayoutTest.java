@@ -20,16 +20,18 @@ public class LayoutTest extends CheckerFrameworkPerDirectoryTest {
 
     public LayoutTest(List<File> testFiles) {
         super(
-                testFiles,
-                LayoutChecker.class,
-                "layouts",
-                "-Anomsgtext",
-                "-Astubs=stubs/",
-                "-nowarn");
+            testFiles,
+            LayoutChecker.class,
+            "layouts",
+            "-Anomsgtext",
+            "-Astubs=stubs/",
+            "-nowarn",
+            "-AfailOnEmptyInput=true"
+        );
     }
 
     @Parameters
     public static String[] getTestDirs() {
-        return new String[] {"layouts"};
+        return new String[]{"layouts"};
     }
 }

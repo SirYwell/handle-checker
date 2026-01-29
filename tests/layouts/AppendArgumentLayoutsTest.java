@@ -8,7 +8,9 @@ class AppendArgumentLayoutsTest {
     void test(
         @Descriptor("()") FunctionDescriptor fd00,
         @Descriptor("()s") FunctionDescriptor fd01,
-        @Descriptor("(i,d)") FunctionDescriptor fd02
+        @Descriptor("(i,d)") FunctionDescriptor fd02,
+        FunctionDescriptor fdUnknown,
+        MemoryLayout mlUnknown
     ) {
         @Descriptor("(i)") FunctionDescriptor fd10 = fd00.appendArgumentLayouts(ValueLayout.JAVA_INT);
         @Descriptor("(i,{})") FunctionDescriptor fd11 = fd00.appendArgumentLayouts(ValueLayout.JAVA_INT, MemoryLayout.structLayout());
@@ -22,5 +24,10 @@ class AppendArgumentLayoutsTest {
 
         // :: error: (functiondescriptor.argument.padding)
         fd00.appendArgumentLayouts(MemoryLayout.paddingLayout(1));
+
+        // :: error: (unknown.input)
+        fdUnknown.appendArgumentLayouts(ValueLayout.JAVA_INT);
+        // :: error: (unknown.input)
+        fd00.appendArgumentLayouts(mlUnknown);
     }
 }

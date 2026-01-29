@@ -7,7 +7,6 @@ import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import java.util.List;
 import java.util.function.BiFunction;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 import static org.checkerframework.checker.handles.behavior.NodeSupport.anyPadding;
@@ -18,7 +17,10 @@ public record InsertArgumentLayoutsNode(DescriptorNode receiver, IntNode index, 
 
     @Override
     public Stream<DescriptorType> evaluate(final EvaluationContext context) {
-        final List<LayoutNode> newLayoutTypes = insertedTypes();
+        List<List<LayoutType>> newLayoutTypes = CollectionSupport.map(
+            insertedTypes(),
+            ln -> ln.evaluate(context).toList()
+        );
         if (anyPadding(newLayoutTypes, context)) {
             context.checker().reportError(context.tree(), "functiondescriptor.argument.padding");
             return Stream.empty();
@@ -41,7 +43,8 @@ public record InsertArgumentLayoutsNode(DescriptorNode receiver, IntNode index, 
                     List<LayoutType> trailing =
                         layoutTypes.subList(idx.value(), layoutTypes.size());
                     return new AppendArgumentLayoutsNode.AppendArgumentLayoutEvaluator<>(newLayoutTypes, appender)
-                        .evaluate(Stream.of(leading), context)
+                        .evaluate(List.of(leading))
+                        .stream()
                         .map(appended -> {
                             for (final LayoutType classType : trailing) {
                                 appended = appender.apply(appended, classType);

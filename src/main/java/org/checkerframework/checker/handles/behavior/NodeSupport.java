@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.type.TypeMirror;
@@ -31,9 +32,9 @@ enum NodeSupport {
         return false;
     }
 
-    static boolean anyPadding(List<LayoutNode> layoutNodes, EvaluationContext context) {
-        for (LayoutNode layoutNode : layoutNodes) {
-            if (layoutNode.evaluate(context).anyMatch(t -> t instanceof LayoutType.PaddingLayoutType)) {
+    static boolean anyPadding(List<List<LayoutType>> layoutTypeListList, EvaluationContext context) {
+        for (List<LayoutType> ltl : layoutTypeListList) {
+            if (CollectionSupport.any(ltl, t -> t instanceof LayoutType.PaddingLayoutType)) {
                 return true;
             }
         }

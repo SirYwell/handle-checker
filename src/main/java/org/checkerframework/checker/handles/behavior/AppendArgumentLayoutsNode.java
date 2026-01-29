@@ -3,6 +3,7 @@ package org.checkerframework.checker.handles.behavior;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import java.util.List;
 import java.util.function.BiFunction;
@@ -16,27 +17,39 @@ public record AppendArgumentLayoutsNode(DescriptorNode descriptorNode, List<Layo
 
     @Override
     public Stream<DescriptorType> evaluate(final EvaluationContext context) {
-        if (anyPadding(argumentLayouts(), context)) {
+        List<List<LayoutType>> argumentLayouts = CollectionSupport.map(
+            argumentLayouts(),
+            ln -> ln.evaluate(context).toList()
+        );
+        if (anyPadding(argumentLayouts, context)) {
             context.error("functiondescriptor.argument.padding");
             return Stream.empty();
         }
-        Stream<DescriptorType> stream = descriptorNode().evaluate(context);
-        return new AppendArgumentLayoutEvaluator<>(argumentLayouts(), DescriptorType::appendArgumentLayout)
-            .evaluate(stream, context);
+        List<DescriptorType> descriptorType = descriptorNode().evaluate(context).toList();
+        if (context.failIfAnyEmpty(descriptorType) || context.failIfAnyEmpty(argumentLayouts)) {
+            return Stream.empty();
+        }
+        return new AppendArgumentLayoutEvaluator<>(argumentLayouts, DescriptorType::appendArgumentLayout)
+            .evaluate(descriptorType)
+            .stream();
     }
 
 
-    record AppendArgumentLayoutEvaluator<T>(List<LayoutNode> layoutNodes, BiFunction<T, LayoutType, T> appender) {
+    record AppendArgumentLayoutEvaluator<T>(List<List<LayoutType>> layoutNodes, BiFunction<T, LayoutType, T> appender) {
 
-        Stream<T> evaluate(Stream<T> stream, EvaluationContext context) {
-            for (final LayoutNode argumentLayout : layoutNodes()) {
-                stream = stream.flatMap(signature -> appendArgumentLayout(signature, argumentLayout, context));
+        List<T> evaluate(List<T> stream) {
+            for (List<LayoutType> argumentLayout : layoutNodes()) {
+                stream = CollectionSupport.crossProduct(
+                    stream,
+                    argumentLayout,
+                    (a, b) -> appender().apply(a, b)
+                ).toList();
             }
             return stream;
         }
 
-        Stream<T> appendArgumentLayout(final T signature, final LayoutNode layout, EvaluationContext context) {
-            return layout.evaluate(context).map(sigLike -> appender().apply(signature, sigLike));
+        List<T> appendArgumentLayout(final T signature, final List<LayoutType> layout) {
+            return CollectionSupport.map(layout, sigLike -> appender().apply(signature, sigLike));
         }
     }
 }

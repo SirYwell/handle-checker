@@ -21,16 +21,18 @@ public class IsolatedHandleTest extends CheckerFrameworkPerDirectoryTest {
 
     public IsolatedHandleTest(List<File> testFiles) {
         super(
-                testFiles,
-                HandleChecker.class,
-                "handles/isolated",
-                "-Anomsgtext",
-                "-Astubs=stubs/",
-                "-nowarn");
+            testFiles,
+            HandleChecker.class,
+            "handles/isolated",
+            "-Anomsgtext",
+            "-Astubs=stubs/",
+            "-nowarn",
+            "-AfailOnEmptyInput=true"
+        );
     }
 
     @Parameters
     public static String[] getTestDirs() {
-        return new String[] {"handles/isolated"};
+        return new String[]{"handles/isolated"};
     }
 }
