@@ -1,10 +1,8 @@
 package org.checkerframework.checker.handles.behavior;
 
 import org.checkerframework.checker.handles.context.EvaluationContext;
-import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
-import org.checkerframework.javacutil.AnnotationBuilder;
 import org.checkerframework.javacutil.TypesUtils;
 
 import java.util.List;
@@ -14,26 +12,39 @@ public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        return signatureNode().evaluate(context)
-            .flatMap(signature -> bindTo(signature, context));
-    }
-
-    private Stream<SignatureType> bindTo(final SignatureType signature, final EvaluationContext context) {
-        final List<ClassType> parameterTypes = signature.parameterTypes();
-        final int size = parameterTypes.size();
-        if (size == 0) {
+        List<SignatureType> receiver = signatureNode().evaluate(context).toList();
+        if (context.failIfAnyEmpty(receiver)) {
             return Stream.empty();
         }
-        final ClassType first = parameterTypes.getFirst();
+        Stream.Builder<SignatureType> result = Stream.builder();
+        for (SignatureType signatureType : receiver) {
+            if (!bindTo(signatureType, context, result)) {
+                return Stream.empty();
+            }
+        }
+        return result.build();
+    }
+
+    private boolean bindTo(SignatureType signature, EvaluationContext context, Stream.Builder<SignatureType> result) {
+        List<ClassType> parameterTypes = signature.parameterTypes();
+        int size = parameterTypes.size();
+        if (size == 0) {
+            context.error("methodhandles.bindto.parameter.none");
+            return false;
+        }
+        ClassType first = parameterTypes.getFirst();
         if (TypesUtils.isPrimitive(first.type())) {
-            return Stream.empty();
+            context.error("methodhandles.bindto.parameter.primitive");
+            return false;
         }
         // This is stricter, e.g. "(Integer)void".bindTo((Object) 1) will not type check!
         // But if we pass this check, it is guaranteed to succeed at runtime.
         // Use isAssignable rather than isSubtype to properly deal with boxing.
         if (context.processingEnv().getTypeUtils().isAssignable(staticBindToType().type(), first.type())) {
-            return Stream.of(new SignatureType(parameterTypes.subList(1, size), signature.returnType()));
+            result.add(new SignatureType(parameterTypes.subList(1, size), signature.returnType()));
+            return true;
         }
-        return Stream.empty();
+        context.error("methodhandles.bindto.incompatible");
+        return false;
     }
 }

@@ -5,7 +5,9 @@ import java.nio.ByteOrder;
 import org.checkerframework.checker.handles.qual.Accessor;
 
 class ByteArrayViewVarHandleTest {
-    void testArrayElementGetterSimple() {
+    void testArrayElementGetterSimple(
+        Class<?> cUnknown
+    ) {
         @Accessor("(byte[],int;int)") VarHandle vh00 =
             MethodHandles.byteArrayViewVarHandle(int[].class, ByteOrder.nativeOrder());
         @Accessor("(byte[],int;long)") VarHandle vh01 =
@@ -21,5 +23,8 @@ class ByteArrayViewVarHandleTest {
         VarHandle mh12 = MethodHandles.byteArrayViewVarHandle(int[][].class, ByteOrder.nativeOrder());
         // :: error: (methodhandles.numeric.arraytype)
         VarHandle mh13 = MethodHandles.byteArrayViewVarHandle(byte[].class, ByteOrder.nativeOrder());
+
+        // :: error: (unknown.input)
+        MethodHandles.byteArrayViewVarHandle(cUnknown, ByteOrder.nativeOrder());
     }
 }

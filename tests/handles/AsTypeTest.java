@@ -10,7 +10,9 @@ class AsTypeTest {
         @Signature("(String)void") MethodHandle mh01,
         @Signature("(Object...)void") MethodHandle mh02,
         @Signature("(String...)void") MethodHandle mh03,
-        @Signature("(int...)void") MethodHandle mh04
+        @Signature("(int...)void") MethodHandle mh04,
+        MethodHandle mhUnknown,
+        MethodType mtUnknown
     ) {
         @Signature("(short)int") MethodHandle mh10 = mh00.asType(MethodType.methodType(int.class, short.class));
         @Signature("(int)Short") MethodHandle mh11 = mh00.asType(MethodType.methodType(Short.class, int.class));
@@ -51,5 +53,10 @@ class AsTypeTest {
         MethodHandle mh62 = mh04.asType(MethodType.methodType(void.class, String.class));
         // :: error: (methodhandle.astype)
         MethodHandle mh70 = mh01.asType(MethodType.methodType(void.class));
+
+        // :: error: (unknown.input)
+        mhUnknown.asType(MethodType.methodType(void.class));
+        // :: error: (unknown.input)
+        mh00.asType(mtUnknown);
     }
 }

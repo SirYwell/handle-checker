@@ -8,7 +8,9 @@ class AsVarargsCollectorTest {
        @Signature("(int[])void") MethodHandle mh00,
        @Signature("(CharSequence[])void") MethodHandle mh01,
        @Signature("(String)void") MethodHandle mh02,
-       @Signature("()void") MethodHandle mh03
+       @Signature("()void") MethodHandle mh03,
+       MethodHandle mhUnknown,
+       Class<?> cUnknown
     ) {
         @Signature("(int...)void") MethodHandle mh10 = mh00.asVarargsCollector(int[].class);
         @Signature("(CharSequence...)void") MethodHandle mh11 = mh01.asVarargsCollector(CharSequence[].class);
@@ -29,5 +31,10 @@ class AsVarargsCollectorTest {
 
         // :: error: (methodhandles.asvarargscollector.parameter.count)
         MethodHandle mh30 = mh03.asVarargsCollector(Object[].class);
+
+        // :: error: (unknown.input)
+        mhUnknown.asVarargsCollector(Object[].class);
+        // :: error: (unknown.input)
+        mh00.asVarargsCollector(cUnknown);
     }
 }

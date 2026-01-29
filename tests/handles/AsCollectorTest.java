@@ -8,7 +8,10 @@ class AsCollectorTest {
        @Signature("(Object[])void") MethodHandle mh00,
        @Signature("(int[])void") MethodHandle mh01,
        @Signature("(float[],int[],String[])void") MethodHandle mh02,
-       @Signature("(Object)void") MethodHandle mh03
+       @Signature("(Object)void") MethodHandle mh03,
+       MethodHandle mhUnknown,
+       int iUnknown,
+       Class<?> cUnknown
     ) {
         @Signature("()void") MethodHandle mh10 = mh01.asCollector(int[].class, 0);
         @Signature("(int)void") MethodHandle mh11 = mh01.asCollector(int[].class, 1);
@@ -35,6 +38,15 @@ class AsCollectorTest {
         MethodHandle mh53 = mh00.asCollector(-1, Object[].class, 0);
         // :: error: (methodhandles.ascollector.pos.range)
         MethodHandle mh54 = mh02.asCollector(3, String[].class, 0);
+
+        // :: error: (unknown.input)
+        mhUnknown.asCollector(0, int[].class, 0);
+        // :: error: (unknown.input)
+        mh00.asCollector(iUnknown, Object[].class, 0);
+        // :: error: (unknown.input)
+        mh00.asCollector(0, Object[].class, iUnknown);
+        // :: error: (unknown.input)
+        mh00.asCollector(0, cUnknown, 0);
 
         // TODO more depends on actual specification/implementation mismatch
     }

@@ -8,7 +8,10 @@ class AsSpreaderTest {
        @Signature("(String)void") MethodHandle mh00,
        @Signature("(String,String)void") MethodHandle mh01,
        @Signature("(String,int,int,Float)void") MethodHandle mh02,
-       @Signature("()void") MethodHandle mh03
+       @Signature("()void") MethodHandle mh03,
+       MethodHandle mhUnknown,
+       int iUnknown,
+       Class<?> cUnknown
     ) {
         @Signature("(String,String[])void") MethodHandle mh10 = mh00.asSpreader(String[].class, 0);
         @Signature("(String[])void") MethodHandle mh11 = mh00.asSpreader(String[].class, 1);
@@ -33,5 +36,12 @@ class AsSpreaderTest {
         MethodHandle mh53 = mh00.asSpreader(-1, Object[].class, 0);
         // :: error: (methodhandles.asspreader.pos.range)
         MethodHandle mh54 = mh03.asSpreader(int[].class, 1);
+
+        // :: error: (unknown.input)
+        mhUnknown.asSpreader(int[].class, 2);
+        // :: error: (unknown.input)
+        mh03.asSpreader(cUnknown, 0);
+        // :: error: (unknown.input)
+        mh03.asSpreader(int[].class, iUnknown);
     }
 }

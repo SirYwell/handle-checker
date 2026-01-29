@@ -6,7 +6,9 @@ import java.nio.ByteBuffer;
 import org.checkerframework.checker.handles.qual.Accessor;
 
 class ByteBufferViewVarHandleTest {
-    void testArrayElementGetterSimple() {
+    void testArrayElementGetterSimple(
+        Class<?> cUnknown
+    ) {
         ByteBuffer bb; // avoid accidental import removal, needed for accessor parsing
         @Accessor("(ByteBuffer,int;int)") VarHandle vh00 =
             MethodHandles.byteBufferViewVarHandle(int[].class, ByteOrder.nativeOrder());
@@ -23,5 +25,8 @@ class ByteBufferViewVarHandleTest {
         VarHandle mh12 = MethodHandles.byteBufferViewVarHandle(int[][].class, ByteOrder.nativeOrder());
         // :: error: (methodhandles.numeric.arraytype)
         VarHandle mh13 = MethodHandles.byteBufferViewVarHandle(byte[].class, ByteOrder.nativeOrder());
+
+        // :: error: (unknown.input)
+        MethodHandles.byteBufferViewVarHandle(cUnknown, ByteOrder.nativeOrder());
     }
 }
