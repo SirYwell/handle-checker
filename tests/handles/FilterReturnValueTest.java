@@ -9,7 +9,8 @@ class FilterReturnValueTest {
         @Signature("(int)int") MethodHandle mh01,
         @Signature("(float,int,double)float") MethodHandle mh02,
         @Signature("(String)void") MethodHandle mh03,
-        @Signature("(float)void") MethodHandle mh04
+        @Signature("(float)void") MethodHandle mh04,
+        MethodHandle mhUnknown
     ) throws Throwable {
         @Signature("()void") MethodHandle mh10 = MethodHandles.filterReturnValue(mh00, mh03);
         @Signature("(float)String") MethodHandle mh11 = MethodHandles.filterReturnValue(mh04, mh00);
@@ -23,5 +24,10 @@ class FilterReturnValueTest {
         MethodHandle mh22 = MethodHandles.filterReturnValue(mh04, mh01);
         // :: error: (methodhandles.filterreturnvalue.parameter.count)
         MethodHandle mh23 = MethodHandles.filterReturnValue(mh00, mh02);
+
+        // :: error: (unknown.input)
+        MethodHandles.filterReturnValue(mhUnknown, mh01);
+        // :: error: (unknown.input)
+        MethodHandles.filterReturnValue(mh00, mhUnknown);
     }
 }

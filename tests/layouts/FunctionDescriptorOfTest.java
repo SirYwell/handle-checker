@@ -6,7 +6,9 @@ import java.lang.foreign.ValueLayout;
 
 class FunctionDescriptorOfTest {
 
-    void test() {
+    void test(
+        MemoryLayout mlUnknown
+    ) {
         @Descriptor("(i)i") FunctionDescriptor fd00 = FunctionDescriptor.of(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
         @Descriptor("(i,b,{})|{}") FunctionDescriptor fd01 = FunctionDescriptor.of(
             MemoryLayout.unionLayout(),
@@ -22,5 +24,8 @@ class FunctionDescriptorOfTest {
         FunctionDescriptor.of(ValueLayout.JAVA_INT, MemoryLayout.paddingLayout(1));
         // :: error: (functiondescriptor.return.padding)
         FunctionDescriptor.of(MemoryLayout.paddingLayout(1));
+
+        // :: error: (unknown.input)
+        FunctionDescriptor.of(mlUnknown);
     }
 }

@@ -9,6 +9,7 @@ public record EmptyNode(SignatureNode methodType) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        // no need to check for TOP methodType - each has an empty MethodHandle
         return methodType().evaluate(context);
     }
 }

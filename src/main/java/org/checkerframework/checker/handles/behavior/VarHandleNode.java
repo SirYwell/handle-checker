@@ -9,7 +9,6 @@ import org.checkerframework.checker.handles.util.LList;
 import org.checkerframework.checker.handles.util.Path;
 
 import javax.lang.model.type.TypeKind;
-import javax.sound.sampled.EnumControl;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -42,7 +41,8 @@ public record VarHandleNode(LayoutNode receiver, List<PathElementNode> elements)
                     switch (pathElementType) {
                         case PathElementType.OpenSequenceElementType.INSTANCE -> coords.add(longType);
                         case PathElementType.RangeSequenceElementType _ -> coords.add(longType);
-                        default -> { } //
+                        default -> {
+                        } //
                     }
                 }
                 coords.add(longType);

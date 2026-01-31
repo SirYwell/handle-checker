@@ -5,7 +5,8 @@ import java.lang.invoke.*;
 class DropParameterTypesTest {
   void testDropParameterTypesSimple(
       @Signature("(int)void") MethodType mt00,
-      @Signature("(int,double,float,char,byte,long)void") MethodType mt10
+      @Signature("(int,double,float,char,byte,long)void") MethodType mt10,
+      int iUnknown
   ) {
     @Signature("(int)void") MethodType mt01 = mt00.dropParameterTypes(0, 0);
     @Signature("()void") MethodType mt02 = mt00.dropParameterTypes(0, 1);
@@ -20,5 +21,10 @@ class DropParameterTypesTest {
     @Signature("(int)void") MethodType mt11 = mt10.dropParameterTypes(1, 6);
     @Signature("(int,double,long)void") MethodType mt12 = mt10.dropParameterTypes(2, 5);
     @Signature("(int,double,byte,long)void") MethodType mt13 = mt10.dropParameterTypes(2, 4);
+
+    // :: error: (methodhandles.unknown.argument)
+    mt00.dropParameterTypes(iUnknown, 0);
+    // :: error: (methodhandles.unknown.argument)
+    mt00.dropParameterTypes(0, iUnknown);
   }
 }

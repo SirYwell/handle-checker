@@ -13,7 +13,8 @@ class DoWhileLoopTest {
         @Signature("(int)float") MethodHandle mh05,
         @Signature("(float,int,double)float") MethodHandle mh06,
         @Signature("(float,int,double)boolean") MethodHandle mh07,
-        @Signature("(float,int,double,char)boolean") MethodHandle mh08
+        @Signature("(float,int,double,char)boolean") MethodHandle mh08,
+        MethodHandle mhUnknown
     ) throws Throwable {
         @Signature("()void") MethodHandle mh10 = MethodHandles.doWhileLoop(mh00, mh00, mh01);
         @Signature("()int") MethodHandle mh11 = MethodHandles.doWhileLoop(mh02, mh03, mh01);
@@ -30,5 +31,12 @@ class DoWhileLoopTest {
         MethodHandle mh40 = MethodHandles.doWhileLoop(mh05, mh01, mh01);
         // :: error: (methodhandles.countedloop.pred.type)
         MethodHandle mh50 = MethodHandles.doWhileLoop(mh00, mh00, mh02);
+
+        // :: error: (unknown.input)
+        MethodHandles.doWhileLoop(mhUnknown, mh00, mh01);
+        // :: error: (unknown.input)
+        MethodHandles.doWhileLoop(mh00, mhUnknown, mh01);
+        // :: error: (unknown.input)
+        MethodHandles.doWhileLoop(mh00, mh00, mhUnknown);
     }
 }

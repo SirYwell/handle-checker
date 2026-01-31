@@ -7,9 +7,12 @@ class ElementLayoutTest {
 
     void test(
         @Layout("[0;b]") SequenceLayout sl00,
-        @Layout("[10;{i(a)}(b)]") SequenceLayout sl01
+        @Layout("[10;{i(a)}(b)]") SequenceLayout sl01,
+        SequenceLayout slUnknown
     ) {
         @Layout("b") MemoryLayout ml10 = sl00.elementLayout();
         @Layout("{i(a)}(b)") MemoryLayout ml11 = sl01.elementLayout();
+
+        slUnknown.elementLayout();
     }
 }

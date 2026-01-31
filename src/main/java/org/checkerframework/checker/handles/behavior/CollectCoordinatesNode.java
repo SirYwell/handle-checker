@@ -4,7 +4,9 @@ import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
+import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import javax.lang.model.type.TypeKind;
 import java.util.ArrayList;
@@ -31,17 +33,21 @@ public record CollectCoordinatesNode(AccessorNode target, IntNode pos, Signature
     static <T extends Type, N extends BehaviorNode<T>> Stream<T> collect(
         final Function<T, List<ClassType>> getClassTypes,
         final BiFunction<T, List<ClassType>, T> ctor, final N target, final IntNode pos,
-        final SignatureNode filter, final EvaluationContext context) {
+        final SignatureNode filter, final EvaluationContext context
+    ) {
         final OptionalInt minParameterCount =
             target.evaluate(context).mapToInt(s -> getClassTypes.apply(s).size()).min();
         final OptionalInt maxPos = pos.evaluate(context).mapToInt(IntType::value).max();
-        if (minParameterCount.isEmpty() || maxPos.isEmpty()) {
-            context.error("methodhandles.unknown.argument");
+        List<SignatureType> f = filter.evaluate(context).toList();
+        if (f.isEmpty() || minParameterCount.isEmpty() || maxPos.isEmpty()) {
+            context.error("unknown.input");
             return Stream.empty();
         }
         final boolean anyPosBelowZero = pos.evaluate(context).anyMatch(p -> p.value() < 0);
-        boolean anyNonVoid = filter.evaluate(context)
-            .anyMatch(signatureType -> signatureType.returnType().type().getKind() != TypeKind.VOID);
+        boolean anyNonVoid = CollectionSupport.any(
+            f,
+            signatureType -> signatureType.returnType().type().getKind() != TypeKind.VOID
+        );
         if (anyPosBelowZero
             || maxPos.orElseThrow() > minParameterCount.orElseThrow()
             || (anyNonVoid && maxPos.orElseThrow() >= minParameterCount.orElseThrow())) {

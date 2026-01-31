@@ -14,9 +14,7 @@ public record ChangeReturnTypeNode(SignatureNode signatureNode, ClassNode newRet
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> receiver = signatureNode().evaluate(context).toList();
         List<ClassType> newReturnType = newReturnType().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, newReturnType)) {
-            return Stream.empty();
-        }
+        // there is no error case, so ignore empty (TOP) inputs
         return CollectionSupport.crossProduct(
             receiver,
             newReturnType,

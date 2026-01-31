@@ -13,7 +13,10 @@ class FilterCoordinatesTest {
         @Accessor("(float,int,double;float)") VarHandle vh02,
         @Signature("(float,int,double)float") MethodHandle mh02,
         @Signature("(float)int") MethodHandle mh03,
-        @Signature("(float)void") MethodHandle mh04
+        @Signature("(float)void") MethodHandle mh04,
+        MethodHandle mhUnknown,
+        VarHandle vhUnknown,
+        int iUnknown
     ) throws Throwable {
         @Accessor("(;String)") VarHandle mh10 = MethodHandles.filterCoordinates(vh00, 0);
         @Accessor("(int;int)") VarHandle mh11 = MethodHandles.filterCoordinates(vh01, 0, mh01);
@@ -31,5 +34,12 @@ class FilterCoordinatesTest {
         VarHandle mh52 = MethodHandles.filterCoordinates(vh02, 1, mh01, null);
         // :: error: (methodhandles.filter.null)
         VarHandle mh53 = MethodHandles.filterCoordinates(vh02, 1, null, mh01);
+
+        // :: error: (unknown.input)
+        MethodHandles.filterCoordinates(vhUnknown, 0);
+        // :: error: (unknown.input)
+        MethodHandles.filterCoordinates(vh00, iUnknown);
+        // :: error: (unknown.input)
+        MethodHandles.filterCoordinates(vh00, 0, mhUnknown);
     }
 }

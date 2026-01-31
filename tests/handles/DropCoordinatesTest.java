@@ -7,7 +7,10 @@ class DropCoordinatesTest {
     void testDropCoordinatesSimple(
         @Accessor("(;String)") VarHandle vh00,
         @Accessor("(int;int)") VarHandle vh01,
-        @Accessor("(float,int,double;float)") VarHandle vh02
+        @Accessor("(float,int,double;float)") VarHandle vh02,
+        VarHandle vhUnknown,
+        Class<?> cUnknown,
+        int iUnknown
     ) throws Throwable {
         @Accessor("(;String)") VarHandle vh10 = MethodHandles.dropCoordinates(vh00, 0);
         @Accessor("(int;String)") VarHandle vh11 = MethodHandles.dropCoordinates(vh00, 0, int.class);
@@ -30,5 +33,12 @@ class DropCoordinatesTest {
         VarHandle vh42 = MethodHandles.dropCoordinates(vh02, 4);
         // :: error: (disallowed.void)
         VarHandle vh43 = MethodHandles.dropCoordinates(vh00, 0, void.class);
+
+        // :: error: (unknown.input)
+        MethodHandles.dropCoordinates(vhUnknown, 0, int.class);
+        // :: error: (unknown.input)
+        MethodHandles.dropCoordinates(vh00, iUnknown, int.class);
+        // :: error: (unknown.input)
+        MethodHandles.dropCoordinates(vh00, 0, cUnknown);
     }
 }

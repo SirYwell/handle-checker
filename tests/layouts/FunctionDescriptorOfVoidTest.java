@@ -6,7 +6,9 @@ import java.lang.foreign.ValueLayout;
 
 class FunctionDescriptorOfVoidTest {
 
-    void test() {
+    void test(
+        MemoryLayout mlUnknown
+    ) {
         @Descriptor("(i,i)") FunctionDescriptor fd00 = FunctionDescriptor.ofVoid(ValueLayout.JAVA_INT, ValueLayout.JAVA_INT);
         @Descriptor("(|{},i,b,{})") FunctionDescriptor fd01 = FunctionDescriptor.ofVoid(
             MemoryLayout.unionLayout(),
@@ -17,5 +19,8 @@ class FunctionDescriptorOfVoidTest {
             MemoryLayout.unionLayout(),
             ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE, MemoryLayout.structLayout()
         );
+
+        // :: error: (unknown.input)
+        FunctionDescriptor.of(mlUnknown);
     }
 }

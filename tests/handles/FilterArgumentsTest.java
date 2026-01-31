@@ -9,7 +9,9 @@ class FilterArgumentsTest {
         @Signature("(int)int") MethodHandle mh01,
         @Signature("(float,int,double)float") MethodHandle mh02,
         @Signature("(float)int") MethodHandle mh03,
-        @Signature("(float)void") MethodHandle mh04
+        @Signature("(float)void") MethodHandle mh04,
+        MethodHandle mhUnknown,
+        int iUnknown
     ) throws Throwable {
         @Signature("()String") MethodHandle mh10 = MethodHandles.filterArguments(mh00, 0);
         @Signature("(int)int") MethodHandle mh11 = MethodHandles.filterArguments(mh01, 0, (MethodHandle) null);
@@ -29,5 +31,13 @@ class FilterArgumentsTest {
         @Signature("(float,int,double)float") MethodHandle mh52 = MethodHandles.filterArguments(mh02, 0, null, mh01, null);
         // :: error: (methodhandles.filterarguments.type.mismatch)
         MethodHandle mh53 = MethodHandles.filterArguments(mh02, 1, null, mh01);
+
+        // :: error: (unknown.input)
+        MethodHandles.filterArguments(mhUnknown, 0);
+        // :: error: (unknown.input)
+        MethodHandles.filterArguments(mh00, iUnknown);
+        // :: error: (unknown.input)
+        MethodHandles.filterArguments(mh01, 0, mhUnknown);
+
     }
 }

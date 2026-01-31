@@ -3,7 +3,9 @@ import org.checkerframework.checker.handles.qual.*;
 import java.lang.invoke.*;
 
 class ConstantTest {
-  void testConstantSimple() {
+  void testConstantSimple(
+      Class<?> cUnknown
+  ) {
     @Signature("()int") MethodHandle mh00 = MethodHandles.constant(int.class, 1);
     @Signature("()Object") MethodHandle mh01 = MethodHandles.constant(Object.class, "Hello, World!");
     @Signature("()Object") MethodHandle mh02 = MethodHandles.constant(Object.class, 1);
@@ -20,5 +22,8 @@ class ConstantTest {
     MethodHandle mh14 = MethodHandles.constant(void.class, null);
     // :: error: (methodhandles.constant.incompatible)
     MethodHandle mh15 = MethodHandles.constant(String.class, new Object());
+
+    // :: error: (unknown.input)
+    MethodHandles.constant(cUnknown, new Object());
   }
 }

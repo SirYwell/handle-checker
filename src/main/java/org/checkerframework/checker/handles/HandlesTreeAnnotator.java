@@ -111,6 +111,7 @@ import org.checkerframework.checker.handles.parser.TypeParser;
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Descriptor;
 import org.checkerframework.checker.handles.qual.Signature;
+import org.checkerframework.checker.handles.qual.UnknownHandle;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -631,6 +632,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final AnnotatedTypeMirror type = factory().getAnnotatedType(node);
         final AnnotationMirror annotation = type.getAnnotation(Signature.class);
         if (annotation == null) {
+            if (type.hasAnnotation(UnknownHandle.class)) {
+                return DEFAULT_SIGNATURE;
+            }
             return defaultValue;
         }
         final List<SignatureType> normalized = AnnotationSupport.extractSignature(
@@ -645,6 +649,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final AnnotatedTypeMirror type = factory().getAnnotatedType(node);
         final AnnotationMirror annotation = type.getAnnotation(Accessor.class);
         if (annotation == null) {
+            if (type.hasAnnotation(UnknownHandle.class)) {
+                return DEFAULT_ACCESSOR;
+            }
             return defaultValue;
         }
         final var context = new EvaluationContext(factory(), type, node);

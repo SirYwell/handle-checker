@@ -14,9 +14,7 @@ public record DropReturnNode(SignatureNode target) implements SignatureNode {
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final ClassType voidType = new ClassType(context.voidType());
         List<SignatureType> target = target().evaluate(context).toList();
-        if (context.failIfAnyEmpty(target)) {
-            return Stream.empty();
-        }
+        // dropReturn is valid for all MHs -> no error on TOP target
         return CollectionSupport.mapToStream(target, sig -> sig.withReturnType(voidType));
     }
 }

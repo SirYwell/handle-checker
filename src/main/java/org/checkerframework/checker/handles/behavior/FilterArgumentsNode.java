@@ -58,6 +58,10 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
             }
             final T[] array = target().evaluate(context).toArray(adapter()::array);
             final int[] pos = pos().evaluate(context).mapToInt(IntType::value).toArray();
+            if (pos.length == 0 || array.length == 0) {
+                context.error("unknown.input");
+                return Stream.empty();
+            }
             List<T> result = new ArrayList<>();
             final Types types = context.processingEnv().getTypeUtils();
             for (final T sigLike : array) {

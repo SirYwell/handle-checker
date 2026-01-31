@@ -15,7 +15,9 @@ class VarHandleTest {
         @Layout("i") MemoryLayout ml00,
         @Layout("i") ValueLayout vl00,
         @Layout("{i}") MemoryLayout ml01,
-        @Layout("[2;|{[3;i]}]") MemoryLayout ml02
+        @Layout("[2;|{[3;i]}]") MemoryLayout ml02,
+        MemoryLayout mlUnknown,
+        MemoryLayout.PathElement peUnknown
     ) {
         @Accessor("(MemorySegment,long;int)") VarHandle vh00 = ml00.varHandle();
         @Accessor("(MemorySegment,long;int)") VarHandle vh01 = vl00.varHandle();
@@ -25,5 +27,10 @@ class VarHandleTest {
             MemoryLayout.PathElement.groupElement(0),
             MemoryLayout.PathElement.sequenceElement(0, 1)
         );
+
+        // :: error: (unknown.input)
+        mlUnknown.varHandle();
+        // :: error: (unknown.input)
+        ml01.varHandle(peUnknown);
     }
 }

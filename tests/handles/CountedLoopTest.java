@@ -14,7 +14,8 @@ class CountedLoopTest {
         @Signature("(int,int,char)int") MethodHandle mh06,
         @Signature("(char)int") MethodHandle mh07,
         @Signature("(long)void") MethodHandle mh08,
-        @Signature("(long,int)double") MethodHandle mh09
+        @Signature("(long,int)double") MethodHandle mh09,
+        MethodHandle mhUnknown
     ) throws Throwable {
         @Signature("()void") MethodHandle mh10 = MethodHandles.countedLoop(mh02, mh00, mh01);
         @Signature("()void") MethodHandle mh11 = MethodHandles.countedLoop(mh02, mh02, mh00, mh01);
@@ -44,5 +45,14 @@ class CountedLoopTest {
 
         // :: error: (methodhandles.countedloop.return.parameter)
         MethodHandle mh60 = MethodHandles.countedLoop(mh02, mh02, null, mh09);
+
+        // :: error: (unknown.input)
+        MethodHandles.countedLoop(mhUnknown, mh03, mh02, mh04);
+        // :: error: (unknown.input)
+        MethodHandles.countedLoop(mh02, mhUnknown, mh02, mh04);
+        // :: error: (unknown.input)
+        MethodHandles.countedLoop(mh02, mh03, mhUnknown, mh04);
+        // :: error: (unknown.input)
+        MethodHandles.countedLoop(mh02, mh03, mh02, mhUnknown);
     }
 }

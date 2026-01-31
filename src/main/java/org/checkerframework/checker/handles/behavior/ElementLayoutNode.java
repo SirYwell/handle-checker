@@ -9,10 +9,8 @@ import java.util.stream.Stream;
 public record ElementLayoutNode(LayoutNode receiver) implements LayoutNode {
     @Override
     public Stream<LayoutType> evaluate(EvaluationContext context) {
+        // as this method can only be called on sequence layouts, no call causes an error state -> TOP is fine
         List<LayoutType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType layoutType : receiver) {
             if (!(layoutType instanceof LayoutType.SequenceType sl)) {

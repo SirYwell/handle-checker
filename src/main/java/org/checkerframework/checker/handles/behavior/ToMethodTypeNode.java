@@ -16,9 +16,7 @@ public record ToMethodTypeNode(DescriptorNode receiver) implements SignatureNode
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<DescriptorType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
+        // each descriptor produces a method type, so we are fine with a TOP receiver
         return CollectionSupport.mapToStream(receiver, dt -> toMethodType(dt, context));
     }
 

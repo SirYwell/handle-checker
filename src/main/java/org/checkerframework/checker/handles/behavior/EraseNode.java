@@ -15,9 +15,7 @@ public record EraseNode(SignatureNode receiver) implements SignatureNode {
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
+        // each signature has an erased version, so we are fine with TOP inputs
         return CollectionSupport.mapToStream(receiver, sig -> erase(sig, context));
     }
 

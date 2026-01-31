@@ -10,10 +10,8 @@ import java.util.stream.Stream;
 public record FlattenNode(LayoutNode receiver) implements LayoutNode {
     @Override
     public Stream<LayoutType> evaluate(EvaluationContext context) {
+        // flatten has no error state, TOP is fine
         List<LayoutType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType layoutType : receiver) {
             if (!(layoutType instanceof LayoutType.SequenceType sl)) {

@@ -13,6 +13,7 @@ public record DowncallHandleNode(DescriptorNode descriptor, boolean bound) imple
 
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
+        // a TOP descriptor is okay, all are valid
         Stream<SignatureType> signatures = descriptor().evaluate(context)
             .map(dt -> dt.resultLayout() instanceof LayoutType.GroupLayoutType
                 ? prependSegmentAllocator(ToMethodTypeNode.toMethodType(dt, context), context)

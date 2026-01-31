@@ -13,7 +13,9 @@ class FilterValueTest {
         @Signature("(float)int") MethodHandle mh01,
         @Signature("(String,int)float") MethodHandle mh02,
         @Signature("(String,float)int") MethodHandle mh03,
-        @Signature("(char,float)int") MethodHandle mh04
+        @Signature("(char,float)int") MethodHandle mh04,
+        MethodHandle mhUnknown,
+        VarHandle vhUnknown
     ) throws Throwable {
         @Accessor("(;float)") VarHandle vh10 = MethodHandles.filterValue(vh00, mh01, mh00);
         @Accessor("(byte[];float)") VarHandle vh11 = MethodHandles.filterValue(vh01, mh01, mh00);
@@ -30,5 +32,12 @@ class FilterValueTest {
         VarHandle vh23 = MethodHandles.filterValue(vh00, mh00, mh01);
         // :: error: (methodhandles.filtervalue.parameter.type.mismatch)
         VarHandle vh24 = MethodHandles.filterValue(vh00, mh04, mh02);
+
+        // :: error: (unknown.input)
+        MethodHandles.filterValue(vhUnknown, mh01, mh00);
+        // :: error: (unknown.input)
+        MethodHandles.filterValue(vh00, mhUnknown, mh00);
+        // :: error: (unknown.input)
+        MethodHandles.filterValue(vh00, mh01, mhUnknown);
     }
 }
