@@ -26,6 +26,7 @@ class GenericMethodTypeTest {
 
     // :: error: (unknown.input)
     MethodType.genericMethodType(iUnknown);
+    // :: error: (unknown.input)
     MethodType.genericMethodType(0, bUnknown);
   }
 }

@@ -127,6 +127,7 @@ import org.checkerframework.common.value.ValueChecker;
 import org.checkerframework.common.value.qual.BoolVal;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
+import org.checkerframework.common.value.qual.UnknownVal;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
 import org.checkerframework.framework.type.treeannotator.TreeAnnotator;
 import org.checkerframework.javacutil.ElementUtils;
@@ -141,6 +142,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
     private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
     private static final IntNode DEFAULT_INT = new IntNode(List.of());
+    private static final BooleanNode DEFAULT_BOOLEAN = new BooleanNode(List.of());
 
     protected HandlesTreeAnnotator(final HandleAnnotatedTypeFactory handleAnnotatedTypeFactory) {
         super(handleAnnotatedTypeFactory);
@@ -226,7 +228,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     private BehaviorNode<?> handleFunctionDescriptorMethod(String identifier, MethodInvocationTree node) {
         return switch (identifier) {
             case "toMethodType" -> new ToMethodTypeNode(
-                extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR    )
+                extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR)
             );
             default -> null;
         };
@@ -390,6 +392,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(BoolVal.class);
         if (annotation == null) {
+            if (type.hasAnnotation(UnknownVal.class)) {
+                return DEFAULT_BOOLEAN;
+            }
             return null;
         }
         final List<Boolean> boolValues =
