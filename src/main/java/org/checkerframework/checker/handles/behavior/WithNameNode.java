@@ -13,9 +13,6 @@ public record WithNameNode(LayoutNode receiver, StringNode name) implements Layo
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
         List<StringType> name = name().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, name)) {
-            return Stream.empty();
-        }
         return CollectionSupport.crossProduct(receiver, name, LayoutType::withName);
     }
 }

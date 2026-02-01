@@ -21,7 +21,7 @@ public record GenericMethodTypeNode(IntNode paramCount, BooleanNode finalArray) 
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<IntType> paramCount = paramCount().evaluate(context).toList();
         List<BooleanType> finalArray = finalArray().evaluate(context).toList();
-        if (context.failIfAnyEmpty(paramCount, finalArray)) {
+        if (context.failIfAnyUnknown(paramCount, finalArray)) {
             return Stream.empty();
         }
         final DeclaredType objectTypeMirror = TypesUtils.getObjectTypeMirror(context.processingEnv());

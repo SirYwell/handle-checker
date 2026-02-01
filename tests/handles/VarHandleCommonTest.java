@@ -6,8 +6,10 @@ class VarHandleCommonTest {
 
     void testSimple(
        @Accessor("(int[];int)") VarHandle vh00,
-       @Accessor("(int[],double,int;int)") VarHandle vh01
+       @Accessor("(int[],double,int;int)") VarHandle vh01,
+       VarHandle vhUnknown
     ) {
+        boolean b = vhUnknown.hasInvokeExactBehavior();
     }
 
     void testDataflowHasInvokeExactBehavior(

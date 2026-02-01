@@ -8,7 +8,8 @@ class WithVarargsTest {
         @Signature("(int[])void") MethodHandle mh00,
         @Signature("(CharSequence[])void") MethodHandle mh01,
         @Signature("(String)void") MethodHandle mh02,
-        @Signature("()void") MethodHandle mh03
+        @Signature("()void") MethodHandle mh03,
+        MethodHandle mhUnknown
     ) {
         @Signature("(int...)void") MethodHandle mh10 = mh00.withVarargs(true);
         @Signature("(CharSequence...)void") MethodHandle mh11 = mh01.withVarargs(true);
@@ -24,5 +25,10 @@ class WithVarargsTest {
         MethodHandle mh40 = mh02.withVarargs(true);
         // :: error: (methodhandles.withvarargs.noarg)
         MethodHandle mh41 = mh03.withVarargs(true);
+
+        // :: error: (unknown.input)
+        mhUnknown.withVarargs(true);
+        // :: error: (unknown.input)
+        mhUnknown.withVarargs(false);
     }
 }

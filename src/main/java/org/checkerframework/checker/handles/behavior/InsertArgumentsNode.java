@@ -29,6 +29,10 @@ public record InsertArgumentsNode(SignatureNode target, IntNode pos, List<ClassT
     ) {
         final T[] target = targetNode.evaluate(context).toArray(adapter::array);
         final int[] pos = posNode.evaluate(context).mapToInt(IntType::value).toArray();
+        if (target.length == 0 || pos.length == 0) {
+            context.error("unknown.input");
+            return Stream.empty();
+        }
         final Types types = context.processingEnv().getTypeUtils();
         final Stream.Builder<T> result = Stream.builder();
         for (final T t : target) {

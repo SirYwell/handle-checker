@@ -7,7 +7,8 @@ class UnionLayoutTest {
 
     void test(
         @Layout("i(a)") ValueLayout ml00,
-        @Layout({"i(a)", "i(b)"}) MemoryLayout ml01
+        @Layout({"i(a)", "i(b)"}) MemoryLayout ml01,
+        MemoryLayout mlUnknown
     ) {
         @Layout("|{i(a)}") MemoryLayout ml10 = MemoryLayout.unionLayout(ml00);
         @Layout("|{i(a),i(a)}") MemoryLayout ml11 = MemoryLayout.unionLayout(ml00, ml00);
@@ -38,5 +39,7 @@ class UnionLayoutTest {
             ValueLayout.JAVA_BYTE,
             ValueLayout.JAVA_INT_UNALIGNED
         );
+
+        MemoryLayout.unionLayout(mlUnknown);
     }
 }

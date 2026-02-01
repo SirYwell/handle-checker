@@ -9,7 +9,10 @@ class PermuteArgumentsTest {
         @Signature("()String") MethodHandle mh00,
         @Signature("(int)int") MethodHandle mh01,
         @Signature("(float,int,double)float") MethodHandle mh02,
-        @Signature("(float,int,float)float") MethodHandle mh03
+        @Signature("(float,int,float)float") MethodHandle mh03,
+        MethodHandle mhUnknown,
+        MethodType mtUnknown,
+        int iUnknown
     ) throws Throwable {
         @Signature("()String") MethodHandle mh10 = MethodHandles.permuteArguments(mh00, mh00.type());
         @Signature("(int)int") MethodHandle mh11 = MethodHandles.permuteArguments(mh01, mh01.type(), 0);
@@ -29,5 +32,12 @@ class PermuteArgumentsTest {
         MethodHandle mh54 = MethodHandles.permuteArguments(mh03, MethodType.methodType(float.class, int.class, float.class), 2, 0, 1);
         // :: error: (methodhandles.permute.type.mismatch)
         MethodHandle mh55 = MethodHandles.permuteArguments(mh03, MethodType.methodType(float.class, int.class, float.class), 1, 1, 1);
+
+        // :: error: (unknown.input)
+        MethodHandles.permuteArguments(mhUnknown, MethodType.methodType(void.class, int.class), 0);
+        // :: error: (unknown.input)
+        MethodHandles.permuteArguments(mh00, mtUnknown);
+        // :: error: (unknown.input)
+        MethodHandles.permuteArguments(mh01, mh01.type(), iUnknown);
     }
 }

@@ -15,7 +15,7 @@ public record ConstantNode(ClassNode classNode, ClassType staticObjectType) impl
     public Stream<SignatureType> evaluate(EvaluationContext context) {
         final Types typeUtils = context.processingEnv().getTypeUtils();
         List<ClassType> type = classNode().evaluate(context).toList();
-        if (context.failIfAnyEmpty(type)) {
+        if (context.failIfAnyUnknown(type)) {
             return Stream.empty();
         }
         if (CollectionSupport.any(type,

@@ -14,7 +14,7 @@ public record WithVarargsNode(SignatureNode signatureNode, BooleanNode makeVarar
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> signature = signatureNode().evaluate(context).toList();
         List<BooleanType> makeVarargs = makeVarargs().evaluate(context).toList();
-        if (context.failIfAnyEmpty(signature, makeVarargs)) {
+        if (context.failIfAnyUnknown(signature, makeVarargs)) {
             return Stream.empty();
         }
         Stream.Builder<SignatureType> result = Stream.builder();

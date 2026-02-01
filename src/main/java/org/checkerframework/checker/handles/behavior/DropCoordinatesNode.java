@@ -16,7 +16,7 @@ public record DropCoordinatesNode(AccessorNode target, IntNode pos, List<ClassNo
         List<AccessorType> target = target().evaluate(context).toList();
         List<IntType> pos = pos().evaluate(context).toList();
         List<List<ClassType>> argTypes = CollectionSupport.map(argTypes(), ClassNode::types);
-        if (context.failIfAnyEmpty(target, pos) || context.failIfAnyEmpty(argTypes)) {
+        if (context.failIfAnyUnknown(target, pos) || context.failIfAnyUnknown(argTypes)) {
             return Stream.empty();
         }
         return new InsertParameterTypesNode.InsertClassTypesEvaluator<>(AccessorType::coordinateTypes,

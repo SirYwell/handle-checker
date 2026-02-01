@@ -17,7 +17,7 @@ public record ArrayElementSetterNode(ClassNode classNode) implements SignatureNo
     @Override
     public Stream<SignatureType> evaluate(EvaluationContext context) {
         List<ClassType> classTypes = classNode().evaluate(context).toList();
-        if (context.failIfAnyEmpty(classTypes)) {
+        if (context.failIfAnyUnknown(classTypes)) {
             return Stream.empty();
         }
         if (hasNonArrayType(context, classTypes)) {

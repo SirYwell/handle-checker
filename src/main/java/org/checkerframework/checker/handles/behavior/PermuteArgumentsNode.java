@@ -8,8 +8,6 @@ import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.type.adapter.Adapter;
 
 import javax.lang.model.util.Types;
-import java.lang.invoke.MethodHandles;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -30,7 +28,7 @@ public record PermuteArgumentsNode(SignatureNode target, SignatureNode newType, 
             List<T> target = target().evaluate(context).toList();
             List<T> newType = newType().evaluate(context).toList();
             List<List<IntType>> reorder = permutation().stream().map(n -> n.evaluate(context).toList()).toList();
-            if (context.failIfAnyEmpty(target, newType) || context.failIfAnyEmpty(reorder.toArray(List[]::new))) {
+            if (context.failIfAnyUnknown(target, newType) || context.failIfAnyUnknown(reorder)) {
                 return Stream.empty();
             }
             Types types = context.typeFactory().types;

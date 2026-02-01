@@ -10,7 +10,8 @@ class InvokeExactTest {
         @Signature("()double") MethodHandle mh02,
         @Signature("(Void)void") MethodHandle mh03,
         @Signature("(Subscriber)void") MethodHandle mh04,
-        Subscriber<?> subscriber
+        Subscriber<?> subscriber,
+        MethodHandle mhUnknown
     ) throws Throwable {
         mh00.invokeExact(new Object());
         int i00 = (int) mh01.invokeExact(123, 321d);
@@ -22,5 +23,8 @@ class InvokeExactTest {
         mh03.invokeExact(null);
 
         mh04.invokeExact(subscriber);
+
+        // :: error: (methodhandles.invokeexact.unknown.target)
+        mhUnknown.invokeExact();
     }
 }

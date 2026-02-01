@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgumentTypes, ClassType staticReturnType,
-                              boolean warnIfNoReceiver, boolean nullToVoid)
+                              boolean warnIfUnknownReceiver, boolean nullToVoid)
     implements BehaviorNode<ClassType> {
     @Override
     public void apply(final EvaluationContext context) {
@@ -21,7 +21,7 @@ public record InvokeExactNode(SignatureNode receiver, List<ClassType> staticArgu
     public Stream<ClassType> evaluate(final EvaluationContext context) {
         final List<SignatureType> signatures = receiver().evaluate(context).toList();
         if (signatures.isEmpty()) {
-            if (warnIfNoReceiver()) {
+            if (warnIfUnknownReceiver()) {
                 context.error("methodhandles.invokeexact.unknown.target");
             }
             return Stream.empty();

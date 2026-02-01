@@ -7,7 +7,9 @@ class InsertCoordinatesTest {
   void testInsertCoordinatesSimple(
       @Accessor("(;int)") VarHandle vh00,
       @Accessor("(int;int)") VarHandle vh01,
-      @Accessor("(int,float,String,CharSequence;int)") VarHandle vh02
+      @Accessor("(int,float,String,CharSequence;int)") VarHandle vh02,
+      VarHandle vhUnknown,
+      int iUnknown
   ) {
     @Accessor("(;int)") VarHandle vh10 = MethodHandles.insertCoordinates(vh00, 0);
     @Accessor("(;int)") VarHandle vh11 = MethodHandles.insertCoordinates(vh01, 0, 123);
@@ -20,5 +22,10 @@ class InsertCoordinatesTest {
     VarHandle vh21 = MethodHandles.insertCoordinates(vh00, 0, 321);
     // :: error: (methodhandles.insert.type.mismatch)
     VarHandle vh22 = MethodHandles.insertCoordinates(vh01, 0, 321f);
+
+    // :: error: (unknown.input)
+    MethodHandles.insertCoordinates(vhUnknown, 0, 321d);
+    // :: error: (unknown.input)
+    MethodHandles.insertCoordinates(vh01, iUnknown, 42);
   }
 }

@@ -26,7 +26,7 @@ public record AppendArgumentLayoutsNode(DescriptorNode descriptorNode, List<Layo
             return Stream.empty();
         }
         List<DescriptorType> descriptorType = descriptorNode().evaluate(context).toList();
-        if (context.failIfAnyEmpty(descriptorType) || context.failIfAnyEmpty(argumentLayouts)) {
+        if (context.failIfAnyUnknown(descriptorType) || context.failIfAnyUnknown(argumentLayouts)) {
             return Stream.empty();
         }
         return new AppendArgumentLayoutEvaluator<>(argumentLayouts, DescriptorType::appendArgumentLayout)

@@ -4,12 +4,10 @@ import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
 
-import java.lang.foreign.StructLayout;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
-import java.util.function.Function;
 import java.util.stream.Stream;
 
 public record StructLayoutNode(List<LayoutNode> members) implements LayoutNode {
@@ -28,7 +26,7 @@ public record StructLayoutNode(List<LayoutNode> members) implements LayoutNode {
         }
         List<LayoutType.StructType> result = new ArrayList<>();
         List<LayoutType> head = toAppend.remove().evaluate(context).toList();
-        if (context.failIfAnyEmpty(head)) {
+        if (context.failIfAnyUnknown(head)) {
             return List.of();
         }
         for (LayoutType.StructType structType : current) {

@@ -10,14 +10,10 @@ public record WithoutTargetLayoutNode(LayoutNode receiver) implements LayoutNode
     @Override
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType layoutType : receiver) {
             if (!(layoutType instanceof LayoutType.AddressLayoutType alt)) {
-                context.error("layout.withouttargetlayout.receiver.not.address");
-                return Stream.empty();
+                throw new IllegalStateException("invalid targetLayout() call");
             }
             result.add(alt.withTargetLayout(null));
         }

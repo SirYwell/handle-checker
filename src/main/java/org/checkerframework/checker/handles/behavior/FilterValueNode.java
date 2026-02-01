@@ -17,7 +17,7 @@ public record FilterValueNode(AccessorNode target, SignatureNode toTarget, Signa
         List<SignatureType> toTarget = toTarget().evaluate(context).toList();
         List<SignatureType> fromTarget = fromTarget().evaluate(context).toList();
         List<AccessorType> target = target().evaluate(context).toList();
-        if (context.failIfAnyEmpty(target, toTarget, fromTarget)) {
+        if (context.failIfAnyUnknown(target, toTarget, fromTarget)) {
             return Stream.empty();
         }
         Types types = context.checker().getTypeUtils();

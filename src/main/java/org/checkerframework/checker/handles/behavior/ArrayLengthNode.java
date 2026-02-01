@@ -16,7 +16,7 @@ public record ArrayLengthNode(ClassNode classNode) implements SignatureNode {
     @Override
     public Stream<SignatureType> evaluate(EvaluationContext context) {
         List<ClassType> classType = classNode().evaluate(context).toList();
-        if (context.failIfAnyEmpty(classType)) {
+        if (context.failIfAnyUnknown(classType)) {
             return Stream.empty();
         }
         if (hasNonArrayType(context, classType)) {

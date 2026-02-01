@@ -8,7 +8,9 @@ import org.checkerframework.checker.handles.qual.Signature;
 class ToMethodHandleTest {
     void testToMethodHandleSimple(
         @Accessor("(;String)") VarHandle vh00,
-        @Accessor("(float,int,double;float)") VarHandle vh01
+        @Accessor("(float,int,double;float)") VarHandle vh01,
+        VarHandle vhUnknown,
+        VarHandle.AccessMode amUnknown
     ) throws Throwable {
         @Signature("()String") MethodHandle mt00 = vh00.toMethodHandle(VarHandle.AccessMode.GET);
         @Signature("(String)void") MethodHandle mt01 = vh00.toMethodHandle(VarHandle.AccessMode.SET);
@@ -27,5 +29,10 @@ class ToMethodHandleTest {
             vh01.toMethodHandle(VarHandle.AccessMode.WEAK_COMPARE_AND_SET_PLAIN);
         @Signature("(float,int,double,float,float)float") MethodHandle mt14 =
             vh01.toMethodHandle(VarHandle.AccessMode.COMPARE_AND_EXCHANGE_RELEASE);
+
+        // :: error: (unknown.input)
+        vhUnknown.toMethodHandle(VarHandle.AccessMode.GET);
+
+        vh00.toMethodHandle(amUnknown);
     }
 }

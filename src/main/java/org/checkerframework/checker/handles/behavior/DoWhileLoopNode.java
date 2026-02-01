@@ -18,11 +18,11 @@ public record DoWhileLoopNode(@Nullable SignatureNode init, SignatureNode body, 
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> body = body().evaluate(context).toList();
         List<SignatureType> pred = pred().evaluate(context).toList();
-        if (context.failIfAnyEmpty(body, pred)) {
+        if (context.failIfAnyUnknown(body, pred)) {
             return Stream.empty();
         }
         List<SignatureType> init = init() == null ? null : init().evaluate(context).toList();
-        if (init != null && context.failIfAnyEmpty(init)) {
+        if (init != null && context.failIfAnyUnknown(init)) {
             return Stream.empty();
         }
         List<SignatureType> result = new ArrayList<>();

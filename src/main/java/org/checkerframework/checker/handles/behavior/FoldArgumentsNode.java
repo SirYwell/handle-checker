@@ -18,7 +18,7 @@ public record FoldArgumentsNode(SignatureNode target, IntNode pos, SignatureNode
         List<SignatureType> target = target().evaluate(context).toList();
         List<SignatureType> combiner = combiner().evaluate(context).toList();
         List<IntType> pos = pos().evaluate(context).toList();
-        if (context.failIfAnyEmpty(target, pos, combiner)) {
+        if (context.failIfAnyUnknown(target, pos, combiner)) {
             return Stream.empty();
         }
         Types types = context.processingEnv().getTypeUtils();

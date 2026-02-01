@@ -22,7 +22,7 @@ public record InsertParameterTypesNode(SignatureNode receiver, IntNode index, Li
         List<SignatureType> receiver = receiver().evaluate(context).toList();
         List<IntType> index = index().evaluate(context).toList();
         List<List<ClassType>> insertedTypes = insertedTypes().stream().map(ClassNode::types).toList();
-        if (context.failIfAnyEmpty(receiver, index) || context.failIfAnyEmpty(insertedTypes.toArray(List[]::new))) {
+        if (context.failIfAnyUnknown(receiver, index) || context.failIfAnyUnknown(insertedTypes.toArray(List[]::new))) {
             return Stream.empty();
         }
         return new InsertClassTypesEvaluator<>(SignatureType::parameterTypes,

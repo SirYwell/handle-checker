@@ -14,7 +14,7 @@ public record IdentityNode(ClassNode classNode) implements SignatureNode {
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         SignatureType[] types = new SignatureType[classNode.types().size()];
         List<ClassType> classTypes = classNode.types();
-        if (context.failIfAnyEmpty(classTypes)) {
+        if (context.failIfAnyUnknown(classTypes)) {
             return Stream.empty();
         }
         for (int i = 0; i < classTypes.size(); i++) {

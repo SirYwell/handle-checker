@@ -6,7 +6,9 @@ class InsertArgumentsTest {
   void testInsertArgumentsSimple(
       @Signature("()void") MethodHandle mh00,
       @Signature("(int)int") MethodHandle mh01,
-      @Signature("(int,float,String,CharSequence)int") MethodHandle mh02
+      @Signature("(int,float,String,CharSequence)int") MethodHandle mh02,
+      MethodHandle mhUnknown,
+      int iUnknown
   ) {
     @Signature("()void") MethodHandle mh10 = MethodHandles.insertArguments(mh00, 0);
     @Signature("()int") MethodHandle mh11 = MethodHandles.insertArguments(mh01, 0, 123);
@@ -19,5 +21,10 @@ class InsertArgumentsTest {
     MethodHandle mh21 = MethodHandles.insertArguments(mh00, 0, 321);
     // :: error: (methodhandles.insert.type.mismatch)
     MethodHandle mh22 = MethodHandles.insertArguments(mh01, 0, 321f);
+
+    // :: error: (unknown.input)
+    MethodHandles.insertArguments(mhUnknown, 0, "x");
+    // :: error: (unknown.input)
+    MethodHandles.insertArguments(mh01, iUnknown, 321);
   }
 }

@@ -15,7 +15,7 @@ public record TryFinallyNode(SignatureNode target, SignatureNode cleanup) implem
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final List<SignatureType> target = target().evaluate(context).toList();
         final List<SignatureType> cleanup = cleanup().evaluate(context).toList();
-        if (context.failIfAnyEmpty(target, cleanup)) {
+        if (context.failIfAnyUnknown(target, cleanup)) {
             return Stream.empty();
         }
         final Types types = context.processingEnv().getTypeUtils();

@@ -11,7 +11,8 @@ class TryFinallyTest {
         @Signature("(Throwable,int)int") MethodHandle mh03,
         @Signature("(Throwable)int") MethodHandle mh03x,
         @Signature("(double,float)int") MethodHandle mh04,
-        @Signature("(Throwable,int,double,float)int") MethodHandle mh05
+        @Signature("(Throwable,int,double,float)int") MethodHandle mh05,
+        MethodHandle mhUnknown
     ) throws Throwable {
         @Signature("()void") MethodHandle mh10 = MethodHandles.tryFinally(mh00, mh01);
         @Signature("()int") MethodHandle mh11 = MethodHandles.tryFinally(mh02, mh03);
@@ -28,5 +29,10 @@ class TryFinallyTest {
         MethodHandle mh23 = MethodHandles.tryFinally(mh02, mh02);
         // :: error: (methodhandles.guardwithtest.return.mismatch)
         MethodHandle mh24 = MethodHandles.tryFinally(mh00, mh03);
+
+        // :: error: (unknown.input)
+        MethodHandles.tryFinally(mhUnknown, mh01);
+        // :: error: (unknown.input)
+        MethodHandles.tryFinally(mh00, mhUnknown);
     }
 }

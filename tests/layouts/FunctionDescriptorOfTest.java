@@ -27,5 +27,7 @@ class FunctionDescriptorOfTest {
 
         // :: error: (unknown.input)
         FunctionDescriptor.of(mlUnknown);
+        // :: error: (unknown.input)
+        FunctionDescriptor.of(ValueLayout.JAVA_INT, mlUnknown);
     }
 }

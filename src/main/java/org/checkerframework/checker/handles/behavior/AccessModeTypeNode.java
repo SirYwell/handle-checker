@@ -17,9 +17,10 @@ public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMod
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final List<AccessorType> receiver = receiver().evaluate(context).toList();
-        if (!ignoreEmpty() && context.failIfAnyEmpty(receiver, accessModes())) {
+        if (!ignoreEmpty() && context.failIfAnyUnknown(receiver)) {
             return Stream.empty();
         }
+        // if access mode is unknown, we'll just get all of them
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final VarHandle.AccessMode accessMode : accessModes()) {
             final AccessType accessType = AccessType.fromVarHandleAccessMode(accessMode);

@@ -9,7 +9,7 @@ import java.util.stream.Stream;
 public record GroupElementByIndexNode(LongNode index) implements PathElementNode {
     @Override
     public Stream<PathElementType> evaluate(EvaluationContext context) {
-        if (context.failIfAnyEmpty(index().longs())) {
+        if (context.failIfAnyUnknown(index().longs())) {
             return Stream.empty();
         }
         return CollectionSupport.mapOrEmpty(

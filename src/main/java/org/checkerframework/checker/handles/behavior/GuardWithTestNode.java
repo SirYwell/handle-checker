@@ -16,7 +16,7 @@ public record GuardWithTestNode(SignatureNode test, SignatureNode target, Signat
         List<SignatureType> test = test().evaluate(context).toList();
         List<SignatureType> target = target().evaluate(context).toList();
         List<SignatureType> fallback = fallback().evaluate(context).toList();
-        if (context.failIfAnyEmpty(test, target, fallback)) {
+        if (context.failIfAnyUnknown(test, target, fallback)) {
             return Stream.empty();
         }
         Types types = context.processingEnv().getTypeUtils();

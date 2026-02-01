@@ -22,7 +22,7 @@ public record AppendParameterTypesNode(SignatureNode receiver, List<ClassNode> p
         }
         List<SignatureType> receiver = receiver().evaluate(context).toList();
         List<List<ClassType>> parameterTypes = CollectionSupport.map(parameterTypes(), ClassNode::types);
-        if (context.failIfAnyEmpty(receiver) || context.failIfAnyEmpty(parameterTypes)) {
+        if (context.failIfAnyUnknown(receiver) || context.failIfAnyUnknown(parameterTypes)) {
             return Stream.empty();
         }
         return new AppendClassTypeEvaluator<>(parameterTypes, SignatureType::appendParameterType)

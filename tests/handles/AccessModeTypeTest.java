@@ -31,7 +31,6 @@ class AccessModeTypeTest {
 
         // :: error: (unknown.input)
         vhUnknown.accessModeType(VarHandle.AccessMode.COMPARE_AND_EXCHANGE);
-        // :: error: (unknown.input)
         vh00.accessModeType(amUnknown);
     }
 }

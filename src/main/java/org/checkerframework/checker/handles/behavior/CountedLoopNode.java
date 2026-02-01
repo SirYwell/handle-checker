@@ -19,11 +19,11 @@ public record CountedLoopNode(SignatureNode start, SignatureNode end, @Nullable 
         List<SignatureType> body = body().evaluate(context).toList();
         List<SignatureType> start = start().evaluate(context).toList();
         List<SignatureType> end = end().evaluate(context).toList();
-        if (context.failIfAnyEmpty(start, end, body)) {
+        if (context.failIfAnyUnknown(start, end, body)) {
             return Stream.empty();
         }
         List<SignatureType> init = init() == null ? null : init().evaluate(context).toList();
-        if (init != null && context.failIfAnyEmpty(init)) {
+        if (init != null && context.failIfAnyUnknown(init)) {
             return Stream.empty();
         }
         List<SignatureType> result = new ArrayList<>();

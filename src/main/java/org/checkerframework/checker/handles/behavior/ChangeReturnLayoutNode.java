@@ -24,7 +24,7 @@ public record ChangeReturnLayoutNode(DescriptorNode receiver,
             newReturnLayout = Collections.singletonList(null);
         }
         // receiver does not mapper, changing the return layout is always supported
-        if (context.failIfAnyEmpty(newReturnLayout)) {
+        if (context.failIfAnyUnknown(newReturnLayout)) {
             return Stream.empty();
         }
         for (LayoutType layoutType : newReturnLayout) {

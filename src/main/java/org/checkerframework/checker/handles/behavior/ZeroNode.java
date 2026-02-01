@@ -10,9 +10,6 @@ public record ZeroNode(ClassNode classNode) implements SignatureNode {
 
     @Override
     public Stream<SignatureType> evaluate(EvaluationContext context) {
-        if (context.failIfAnyEmpty(classNode().types())) {
-            return Stream.empty();
-        }
         return classNode().evaluate(context).map(ct -> new SignatureType(List.of(), ct));
     }
 }

@@ -3,7 +3,10 @@ import org.checkerframework.checker.handles.qual.PathElement;
 import java.lang.foreign.MemoryLayout;
 
 class PathElementTest {
-    void test() {
+    void test(
+        long lUnknown,
+        String sUnknown
+    ) {
         MemoryLayout.@PathElement("*") PathElement pe00 = MemoryLayout.PathElement.dereferenceElement();
 
         MemoryLayout.@PathElement("[]") PathElement pe10 = MemoryLayout.PathElement.sequenceElement();
@@ -23,5 +26,17 @@ class PathElementTest {
         MemoryLayout.@PathElement("{xyz}") PathElement pe23 = MemoryLayout.PathElement.groupElement("xyz");
         // :: error: (layout.group.index.negative)
         MemoryLayout.PathElement pe24 = MemoryLayout.PathElement.groupElement(-1);
+
+        // :: error: (unknown.input)
+        MemoryLayout.PathElement.groupElement(lUnknown);
+        // :: error: (unknown.input)
+        MemoryLayout.PathElement.sequenceElement(lUnknown);
+        // :: error: (unknown.input)
+        MemoryLayout.PathElement.sequenceElement(lUnknown, 1);
+        // :: error: (unknown.input)
+        MemoryLayout.PathElement.sequenceElement(0, lUnknown);
+
+
+        MemoryLayout.PathElement.groupElement(sUnknown);
     }
 }

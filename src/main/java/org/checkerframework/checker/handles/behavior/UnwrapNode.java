@@ -16,9 +16,6 @@ public record UnwrapNode(SignatureNode receiver) implements SignatureNode {
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         return CollectionSupport.mapToStream(receiver, sig -> unwrap(sig, context));
     }
 

@@ -22,7 +22,7 @@ public record ByteArrayViewVarHandleNode(ClassNode classNode) implements Accesso
     static Stream<AccessorType> byteStorageView(final EvaluationContext context,
                                                 final ClassNode classNode, final ClassType byteArrayType) {
         List<ClassType> classType = classNode.evaluate(context).toList();
-        if (context.failIfAnyEmpty(classType)) {
+        if (context.failIfAnyUnknown(classType)) {
             return Stream.empty();
         }
         if (CollectionSupport.any(classType, ct -> ct.type().getKind() != TypeKind.ARRAY || invalidArrayType(ct))) {

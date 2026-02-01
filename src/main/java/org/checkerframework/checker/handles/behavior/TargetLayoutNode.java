@@ -6,18 +6,14 @@ import org.checkerframework.checker.handles.type.LayoutType;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record TargetLayout(LayoutNode receiver) implements LayoutNode {
+public record TargetLayoutNode(LayoutNode receiver) implements LayoutNode {
     @Override
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType layoutType : receiver) {
             if (!(layoutType instanceof LayoutType.AddressLayoutType alt)) {
-                context.error("layout.targetlayout.not.address");
-                return Stream.empty();
+                throw new IllegalStateException("invalid targetLayout() call");
             }
             if (alt.targetLayout() != null) {
                 result.add(alt.targetLayout());

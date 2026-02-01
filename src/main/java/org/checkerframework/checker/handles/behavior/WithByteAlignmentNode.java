@@ -12,7 +12,7 @@ public record WithByteAlignmentNode(LayoutNode receiver, LongNode alignment) imp
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
         List<LongType> alignment = alignment().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, alignment)) {
+        if (context.failIfAnyUnknown(receiver, alignment)) {
             return Stream.empty();
         }
         Stream.Builder<LayoutType> result = Stream.builder();

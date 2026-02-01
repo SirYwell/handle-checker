@@ -17,7 +17,7 @@ public record FunctionDescriptorOfNode(@Nullable LayoutNode resLayout, List<Layo
         List<LayoutType> resLayout = resLayout() == null
             ? Collections.singletonList(null)
             : resLayout().evaluate(context).toList();
-        if (context.failIfAnyEmpty(resLayout)) {
+        if (context.failIfAnyUnknown(resLayout)) {
             return Stream.empty();
         }
         Stream<DescriptorType> result = Stream.empty();

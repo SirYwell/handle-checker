@@ -15,7 +15,7 @@ public record FindStaticSetterNode(ClassNode owner, ClassNode fieldType)
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final List<ClassType> owners = owner().evaluate(context).toList();
         final List<ClassType> fieldTypes = fieldType().evaluate(context).toList();
-        if (context.failIfAnyEmpty(fieldTypes)) {
+        if (context.failIfAnyUnknown(fieldTypes)) {
             return Stream.empty();
         }
         if (NodeSupport.anyVoid(owners, context) || NodeSupport.anyVoid(fieldTypes, context)) {

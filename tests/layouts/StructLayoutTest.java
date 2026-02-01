@@ -7,7 +7,8 @@ class StructLayoutTest {
 
     void test(
         @Layout("i(a)") ValueLayout ml00,
-        @Layout({"i(a)", "i(b)"}) MemoryLayout ml01
+        @Layout({"i(a)", "i(b)"}) MemoryLayout ml01,
+        MemoryLayout mlUnknown
     ) {
         @Layout("{i(a)}") MemoryLayout ml10 = MemoryLayout.structLayout(ml00);
         @Layout("{i(a),i(a)}") MemoryLayout ml11 = MemoryLayout.structLayout(ml00, ml00);
@@ -39,5 +40,8 @@ class StructLayoutTest {
             ValueLayout.JAVA_BYTE,
             ValueLayout.JAVA_INT_UNALIGNED
         );
+
+        // :: error: (unknown.input)
+        MemoryLayout.structLayout(mlUnknown, mlUnknown);
     }
 }

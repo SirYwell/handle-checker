@@ -12,9 +12,6 @@ public record AsFixedArityNode(SignatureNode signatureNode) implements Signature
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> receiver = signatureNode().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         return CollectionSupport.mapToStream(
             receiver,
             signature -> {

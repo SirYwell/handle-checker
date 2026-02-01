@@ -11,14 +11,10 @@ public record WithTargetLayoutNode(LayoutNode receiver, LayoutNode targetLayout)
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
         List<LayoutType> targetLayout = targetLayout().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, targetLayout)) {
-            return Stream.empty();
-        }
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType layoutType : receiver) {
             if (!(layoutType instanceof LayoutType.AddressLayoutType alt)) {
-                context.error("layout.withtargetlayout.receiver.not.address");
-                return Stream.empty();
+                throw new IllegalStateException("invalid targetLayout() call");
             }
             for (LayoutType target : targetLayout) {
                 result.add(alt.withTargetLayout(target));

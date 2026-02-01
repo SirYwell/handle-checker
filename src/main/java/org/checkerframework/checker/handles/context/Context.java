@@ -8,7 +8,6 @@ import org.checkerframework.framework.type.AnnotatedTypeFactory;
 
 import javax.annotation.processing.ProcessingEnvironment;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 
 public interface Context {
@@ -37,7 +36,7 @@ public interface Context {
         checker().reportError(tree(), messageKey, args);
     }
 
-    default boolean failIfAnyEmpty(Collection<?>... collections) {
+    default boolean failIfAnyUnknown(Collection<?>... collections) {
         if (!checker().getBooleanOption(HandleChecker.FAIL_ON_EMPTY_INPUT)) {
             return false;
         }
@@ -50,7 +49,7 @@ public interface Context {
         return false;
     }
 
-    default boolean failIfAnyEmpty(Collection<? extends Collection<?>> collections) {
+    default boolean failIfAnyUnknown(Collection<? extends Collection<?>> collections) {
         if (!checker().getBooleanOption(HandleChecker.FAIL_ON_EMPTY_INPUT)) {
             return false;
         }

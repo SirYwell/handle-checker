@@ -61,6 +61,9 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
             }
             final AnnotationMirror annotationByClass =
                 AnnotationUtils.getAnnotationByClass(value.getAnnotations(), Accessor.class);
+            if (annotationByClass == null) {
+                return result;
+            }
             final ParseContext context = new ParseContext(getTypeFactory(), n.getTree());
             final List<AccessorType> accessorTypes = AnnotationSupport.extractAccessor(annotationByClass, context)
                 .toList();

@@ -8,7 +8,10 @@ class InsertArgumentLayoutsTest {
     void test(
         @Descriptor("()") FunctionDescriptor fd00,
         @Descriptor("()s") FunctionDescriptor fd01,
-        @Descriptor("(i,d)") FunctionDescriptor fd02
+        @Descriptor("(i,d)") FunctionDescriptor fd02,
+        FunctionDescriptor fdUnknown,
+        MemoryLayout mlUnknown,
+        int iUnknown
     ) {
         @Descriptor("(i)") FunctionDescriptor fd10 = fd00.insertArgumentLayouts(0, ValueLayout.JAVA_INT);
         @Descriptor("(i,{})") FunctionDescriptor fd11 = fd00.insertArgumentLayouts(0, ValueLayout.JAVA_INT, MemoryLayout.structLayout());
@@ -26,5 +29,12 @@ class InsertArgumentLayoutsTest {
         fd00.insertArgumentLayouts(-1, ValueLayout.JAVA_INT);
         // :: error: (functiondescriptor.argument.index)
         fd00.insertArgumentLayouts(1, ValueLayout.JAVA_INT);
+
+        // :: error: (unknown.input)
+        fdUnknown.insertArgumentLayouts(0, ValueLayout.JAVA_INT);
+        // :: error: (unknown.input)
+        fd00.insertArgumentLayouts(iUnknown, ValueLayout.JAVA_INT);
+        // :: error: (unknown.input)
+        fd00.insertArgumentLayouts(0, mlUnknown);
     }
 }

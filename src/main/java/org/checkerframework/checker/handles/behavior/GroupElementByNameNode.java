@@ -12,9 +12,6 @@ public record GroupElementByNameNode(StringNode name) implements PathElementNode
     @Override
     public Stream<PathElementType> evaluate(EvaluationContext context) {
         List<StringType> name = name().evaluate(context).toList();
-        if (context.failIfAnyEmpty(name)) {
-            return Stream.empty();
-        }
         return CollectionSupport.mapToStream(name, PathElementType.NameGroupElementType::new);
     }
 }

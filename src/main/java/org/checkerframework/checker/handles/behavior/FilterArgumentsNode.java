@@ -39,7 +39,7 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
                     continue;
                 }
                 var signature = filter.evaluate(context).toList();
-                if (context.failIfAnyEmpty(signature)) {
+                if (context.failIfAnyUnknown(signature)) {
                     return Stream.empty();
                 }
                 List<SignatureType> types = new ArrayList<>();

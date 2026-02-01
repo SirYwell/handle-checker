@@ -380,6 +380,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(StringVal.class);
         if (annotation == null) {
+            if (type.hasAnnotation(UnknownVal.class)) {
+                return List.of(VarHandle.AccessMode.values());
+            }
             return List.of();
         }
         final List<String> values =

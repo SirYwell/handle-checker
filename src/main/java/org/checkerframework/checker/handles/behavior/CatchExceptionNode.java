@@ -15,7 +15,7 @@ public record CatchExceptionNode(SignatureNode target, ClassNode exceptionType, 
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         final List<SignatureType> targetSignatures = target().evaluate(context).toList();
         final List<SignatureType> handlerSignatures = handler().evaluate(context).toList();
-        if (context.failIfAnyEmpty(targetSignatures, handlerSignatures, exceptionType().types())) {
+        if (context.failIfAnyUnknown(targetSignatures, handlerSignatures, exceptionType().types())) {
             return Stream.empty();
         }
         if (targetSignatures.size() != 1 || handlerSignatures.size() != 1

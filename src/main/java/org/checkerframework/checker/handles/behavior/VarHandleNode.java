@@ -22,7 +22,7 @@ public record VarHandleNode(LayoutNode receiver, List<PathElementNode> elements)
         List<List<PathElementType>> list = elements().stream()
             .map(pen -> pen.evaluate(context).toList())
             .toList();
-        if (context.failIfAnyEmpty(receiver) || context.failIfAnyEmpty(list.toArray(Collection[]::new))) {
+        if (context.failIfAnyUnknown(receiver) || context.failIfAnyUnknown(list.toArray(Collection[]::new))) {
             return Stream.empty();
         }
         LList<List<PathElementType>> elements = LList.of(list);

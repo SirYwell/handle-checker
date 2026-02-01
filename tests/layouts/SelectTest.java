@@ -11,7 +11,9 @@ class SelectTest {
         @Layout("{i(d),s(e)}") MemoryLayout ml03,
         @Layout("|{i(f),f(g)}") MemoryLayout ml04,
         @Layout("[10;i(h)]") MemoryLayout ml05,
-        @Layout("[10;{i,{b(i)}}]") MemoryLayout ml06
+        @Layout("[10;{i,{b(i)}}]") MemoryLayout ml06,
+        MemoryLayout mlUnknown,
+        MemoryLayout.PathElement peUnknown
     ) {
         @Layout("i(a)") MemoryLayout ml10 = ml00.select();
 
@@ -54,5 +56,10 @@ class SelectTest {
         MemoryLayout ml85 = ml00.select(MemoryLayout.PathElement.groupElement(0));
         // :: error: (layout.path.mismatch.index.group.out.of.bounds)
         MemoryLayout ml86 = ml03.select(MemoryLayout.PathElement.groupElement(2));
+
+        // :: error: (unknown.input)
+        mlUnknown.select(MemoryLayout.PathElement.groupElement(0));
+        // :: error: (unknown.input)
+        ml01.select(peUnknown);
     }
 }

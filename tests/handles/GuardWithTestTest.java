@@ -10,7 +10,8 @@ class GuardWithTestTest {
         @Signature("()int") MethodHandle mh02,
         @Signature("(float,int)int") MethodHandle mh03,
         @Signature("(float)boolean") MethodHandle mh04,
-        @Signature("(float,int,double)boolean") MethodHandle mh05
+        @Signature("(float,int,double)boolean") MethodHandle mh05,
+        MethodHandle mhUnknown
     ) throws Throwable {
         @Signature("()void") MethodHandle mh10 = MethodHandles.guardWithTest(mh01, mh00, mh00);
         @Signature("()int") MethodHandle mh11 = MethodHandles.guardWithTest(mh01, mh02, mh02);
@@ -25,5 +26,12 @@ class GuardWithTestTest {
         MethodHandle mh22 = MethodHandles.guardWithTest(mh01, mh02, mh03);
         // :: error: (methodhandles.guardwithtest.parameters.test.mismtach)
         MethodHandle mh23 = MethodHandles.guardWithTest(mh05, mh03, mh03);
+
+        // :: error: (unknown.input)
+        MethodHandles.guardWithTest(mhUnknown, mh00, mh00);
+        // :: error: (unknown.input)
+        MethodHandles.guardWithTest(mh01, mhUnknown, mh00);
+        // :: error: (unknown.input)
+        MethodHandles.guardWithTest(mh01, mh00, mhUnknown);
     }
 }

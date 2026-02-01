@@ -13,7 +13,7 @@ public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType
     @Override
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> receiver = signatureNode().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
+        if (context.failIfAnyUnknown(receiver)) {
             return Stream.empty();
         }
         Stream.Builder<SignatureType> result = Stream.builder();

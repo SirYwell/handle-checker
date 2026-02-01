@@ -19,7 +19,7 @@ public record ChangeParameterTypeNode(SignatureNode receiver, IntNode index, Cla
         List<SignatureType> receiver = receiver().evaluate(context).toList();
         List<IntType> index = index().evaluate(context).toList();
         List<ClassType> newType = newType().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, index, newType)) {
+        if (context.failIfAnyUnknown(receiver, index, newType)) {
             return Stream.empty();
         }
         if (anyVoid(newType, context)) {

@@ -18,9 +18,6 @@ public record WithInvokeExactBehaviorNode(AccessorNode receiver) implements Acce
     @Override
     public Stream<AccessorType> evaluate(final EvaluationContext context) {
         List<AccessorType> receiver = receiver().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver)) {
-            return Stream.empty();
-        }
         return CollectionSupport.mapToStream(receiver, WithInvokeExactBehaviorNode::makeExact);
     }
 }

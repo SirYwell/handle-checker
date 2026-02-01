@@ -2,6 +2,7 @@ package org.checkerframework.checker.handles.behavior;
 
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.DescriptorType;
+import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.util.CollectionSupport;
 
@@ -23,6 +24,11 @@ public record InsertArgumentLayoutsNode(DescriptorNode receiver, IntNode index, 
         );
         if (anyPadding(newLayoutTypes, context)) {
             context.checker().reportError(context.tree(), "functiondescriptor.argument.padding");
+            return Stream.empty();
+        }
+        List<DescriptorType> receiver = receiver().evaluate(context).toList();
+        List<IntType> index = index().evaluate(context).toList();
+        if (context.failIfAnyUnknown(receiver, index) || context.failIfAnyUnknown(newLayoutTypes)) {
             return Stream.empty();
         }
         BiFunction<DescriptorType, LayoutType, DescriptorType> appender = (descriptor, layoutType) -> {

@@ -8,9 +8,12 @@ import java.util.Optional;
 class ReturnLayoutTest {
 
     void test(
-        @Descriptor("()i") FunctionDescriptor fd00
+        @Descriptor("()i") FunctionDescriptor fd00,
+        FunctionDescriptor fdUnknown
     ) {
         Optional<@Layout("i") MemoryLayout> orl = fd00.returnLayout();
         @Layout("i") MemoryLayout ml00 = orl.orElseThrow();
+
+        Optional<MemoryLayout> orl2 = fdUnknown.returnLayout();
     }
 }

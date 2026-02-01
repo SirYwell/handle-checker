@@ -12,7 +12,7 @@ public record WithElementCountNode(LayoutNode receiver, LongNode count) implemen
     public Stream<LayoutType> evaluate(EvaluationContext context) {
         List<LayoutType> receiver = receiver().evaluate(context).toList();
         List<LongType> count = count().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, count)) {
+        if (context.failIfAnyUnknown(count)) {
             return Stream.empty();
         }
         Stream.Builder<LayoutType> result = Stream.builder();

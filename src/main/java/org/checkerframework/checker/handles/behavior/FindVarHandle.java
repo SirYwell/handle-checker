@@ -14,7 +14,7 @@ public record FindVarHandle(ClassNode receiver, StringNode name,
     public Stream<AccessorType> evaluate(EvaluationContext context) {
         List<ClassType> receiver = receiver().evaluate(context).toList();
         List<ClassType> field = fieldType().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, field)) {
+        if (context.failIfAnyUnknown(receiver, field)) {
             return Stream.empty();
         }
         if (NodeSupport.anyNonDeclared(receiver)) {

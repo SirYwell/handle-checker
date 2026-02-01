@@ -21,7 +21,7 @@ public record TableSwitchNode(SignatureNode fallback, List<SignatureNode> target
             context.error("methodhandles.tableswitch.no.targets");
             return Stream.empty();
         }
-        if (context.failIfAnyEmpty(fallback) || context.failIfAnyEmpty(target.toArray(List[]::new))) {
+        if (context.failIfAnyUnknown(fallback) || context.failIfAnyUnknown(target.toArray(List[]::new))) {
             return Stream.empty();
         }
         Types types = context.processingEnv().getTypeUtils();

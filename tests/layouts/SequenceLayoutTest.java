@@ -9,7 +9,9 @@ class SequenceLayoutTest {
         @Layout("i(a)") ValueLayout ml00,
         @Layout({"i(a)", "i(b)"}) MemoryLayout ml01,
         @Layout({"{i,c,c}"}) MemoryLayout ml02,
-        @Layout({"{i%1,b}%1"}) MemoryLayout ml03
+        @Layout({"{i%1,b}%1"}) MemoryLayout ml03,
+        MemoryLayout mlUnknown,
+        long lUnknown
     ) {
         @Layout("[10;i(a)]") MemoryLayout ml10 = MemoryLayout.sequenceLayout(10, ml00);
         @Layout({"[11;i(a)]", "[11;i(b)]"}) MemoryLayout ml11 = MemoryLayout.sequenceLayout(11, ml01);
@@ -21,5 +23,10 @@ class SequenceLayoutTest {
         MemoryLayout.sequenceLayout(1, MemoryLayout.structLayout(ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE));
         // :: error: (layout.sequence.negative.count)
         MemoryLayout.sequenceLayout(-1, ValueLayout.JAVA_INT);
+
+        // :: error: (unknown.input)
+        MemoryLayout.sequenceLayout(1, mlUnknown);
+        // :: error: (unknown.input)
+        MemoryLayout.sequenceLayout(lUnknown, ValueLayout.JAVA_BYTE);
     }
 }

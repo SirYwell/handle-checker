@@ -5,7 +5,10 @@ import java.lang.foreign.ValueLayout;
 
 class WithByteAlignmentTest {
 
-    void test() {
+    void test(
+        MemoryLayout mlUnknown,
+        long lUnknown
+    ) {
         @Layout("i%1") MemoryLayout ml00 = ValueLayout.JAVA_INT.withByteAlignment(1);
         @Layout("i%2") MemoryLayout ml01 = ValueLayout.JAVA_INT.withByteAlignment(2);
         @Layout("i%16") MemoryLayout ml02 = ValueLayout.JAVA_INT.withByteAlignment(16);
@@ -17,6 +20,10 @@ class WithByteAlignmentTest {
         // :: error: (layout.alignment.not.power.of.2)
         MemoryLayout ml12 = ValueLayout.JAVA_INT.withByteAlignment(3);
 
+        // :: error: (unknown.input)
+        mlUnknown.withByteAlignment(8);
+        // :: error: (unknown.input)
+        ValueLayout.JAVA_BYTE.withByteAlignment(lUnknown);
         // TODO non ValueLayout cases
     }
 }

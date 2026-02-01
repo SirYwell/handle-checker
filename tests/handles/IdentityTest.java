@@ -6,7 +6,9 @@ import org.checkerframework.checker.handles.qual.Signature;
 import static java.lang.invoke.MethodHandles.identity;
 
 class IdentityTest {
-  void testSimple() {
+  void testSimple(
+      Class<?> cUnknown
+  ) {
     @Signature("(int)int") MethodHandle mh00 = MethodHandles.identity(int.class);
     @Signature("(Object)Object") MethodHandle mh01 = MethodHandles.identity(Object.class);
     @Signature("(char[])char[]") MethodHandle mh02 = MethodHandles.identity(char[].class);
@@ -14,5 +16,8 @@ class IdentityTest {
 
     // :: error: (methodhandles.identity.void)
     MethodHandle mh11 = MethodHandles.identity(void.class);
+
+    // :: error: (unknown.input)
+    MethodHandles.identity(cUnknown);
   }
 }

@@ -9,7 +9,8 @@ class TableSwitchTest {
         @Signature("(int,double)boolean") MethodHandle mh01,
         @Signature("(float)int") MethodHandle mh02,
         @Signature("(float)void") MethodHandle mh03,
-        @Signature("(int,short)boolean") MethodHandle mh04
+        @Signature("(int,short)boolean") MethodHandle mh04,
+        MethodHandle mhUnknown
     ) throws Throwable {
         @Signature("(int)void") MethodHandle mh10 = MethodHandles.tableSwitch(mh00, mh00);
         @Signature("(int)void") MethodHandle mh11 = MethodHandles.tableSwitch(mh00, mh00, mh00, mh00);
@@ -25,5 +26,10 @@ class TableSwitchTest {
         MethodHandle mh23 = MethodHandles.tableSwitch(mh01, mh04);
         // :: error: (methodhandles.tableswitch.parameters.mismatch)
         MethodHandle mh24 = MethodHandles.tableSwitch(mh01, mh01, mh04);
+
+        // :: error: (unknown.input)
+        MethodHandles.tableSwitch(mhUnknown, mh00);
+        // :: error: (unknown.input)
+        MethodHandles.tableSwitch(mh00, mhUnknown);
     }
 }

@@ -20,7 +20,7 @@ public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implemen
     public Stream<SignatureType> evaluate(final EvaluationContext context) {
         List<SignatureType> receiver = receiver().evaluate(context).toList();
         List<SignatureType> newType = newType().evaluate(context).toList();
-        if (context.failIfAnyEmpty(receiver, newType)) {
+        if (context.failIfAnyUnknown(receiver, newType)) {
             return Stream.empty();
         }
         Stream.Builder<SignatureType> result = Stream.builder();
