@@ -12,7 +12,7 @@ class CollectCoordinatesTest {
         @Accessor("(;int)") VarHandle vh02,
         @Signature("()void") MethodHandle mh00,
         @Signature("(int)void") MethodHandle mh01,
-        @Signature("()int") MethodHandle mh02,
+        @Signature("()long") MethodHandle mh02,
         MethodHandle mhUnknown,
         VarHandle vhUnknown,
         int iUnknown
@@ -23,12 +23,14 @@ class CollectCoordinatesTest {
         @Accessor("(int,int;char)") VarHandle vh13 = MethodHandles.collectCoordinates(vh01, 0, mh01);
         @Accessor("(int,int;char)") VarHandle vh14 = MethodHandles.collectCoordinates(vh01, 1, mh01);
 
-        // :: error: (methodhandles.collectarguments.pos)
+        // :: error: (methodhandles.collectcoordinates.pos)
         VarHandle vh20 = MethodHandles.collectCoordinates(vh00, 1, mh00);
-        // :: error: (methodhandles.collectarguments.pos)
+        // :: error: (methodhandles.collectcoordinates.pos)
         VarHandle vh21 = MethodHandles.collectCoordinates(vh00, -1, mh00);
-        // :: error: (methodhandles.collectarguments.pos)
+        // :: error: (methodhandles.collectcoordinates.pos)
         VarHandle vh23 = MethodHandles.collectCoordinates(vh01, 2, mh00);
+        // :: error: (methodhandles.collectcoordinates.type.mismatch)
+        VarHandle vh24 = MethodHandles.collectCoordinates(vh01, 0, mh02);
 
         // :: error: (unknown.input)
         MethodHandles.collectCoordinates(vhUnknown, 0, mh00);

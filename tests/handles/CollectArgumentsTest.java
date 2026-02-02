@@ -9,7 +9,7 @@ class CollectArgumentsTest {
     void testCollectArgumentsSimple(
         @Signature("()void") MethodHandle mh00,
         @Signature("(int)void") MethodHandle mh01,
-        @Signature("()int") MethodHandle mh02,
+        @Signature("()long") MethodHandle mh02,
         MethodHandle mhUnknown,
         int iUnknown
     ) throws Throwable {
@@ -25,6 +25,8 @@ class CollectArgumentsTest {
         MethodHandle mh21 = MethodHandles.collectArguments(mh00, -1, mh00);
         // :: error: (methodhandles.collectarguments.pos)
         MethodHandle mh23 = MethodHandles.collectArguments(mh01, 2, mh00);
+        // :: error: (methodhandles.collectarguments.type.mismatch)
+        MethodHandle mh24 = MethodHandles.collectArguments(mh01, 0, mh02);
 
         // :: error: (unknown.input)
         MethodHandles.collectArguments(mhUnknown, 0, mh00);
