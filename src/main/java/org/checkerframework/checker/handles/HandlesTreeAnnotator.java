@@ -83,6 +83,7 @@ import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.InvokeNode;
+import org.checkerframework.checker.handles.behavior.IteratedLoopNode;
 import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
 import org.checkerframework.checker.handles.behavior.PathElementNode;
@@ -597,6 +598,11 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractAccessor(node.getArguments().get(0)),
                 extractIntArgument(node.getArguments().get(1)),
                 staticArgumentTypes(node.getArguments().stream().skip(2))
+            );
+            case "iteratedLoop" -> new IteratedLoopNode(
+                extractSignature(node.getArguments().get(0), null),
+                extractSignature(node.getArguments().get(1), null),
+                extractSignature(node.getArguments().get(2))
             );
             case "permuteArguments" -> new PermuteArgumentsNode(
                 extractSignature(node.getArguments().get(0)),

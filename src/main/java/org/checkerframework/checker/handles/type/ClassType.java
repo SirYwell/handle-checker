@@ -29,9 +29,14 @@ public record ClassType(TypeMirror type, @Nullable Type addition) implements Typ
         return addition() == null || addition().isSameType(add, types);
     }
 
+    /// Subtyping with conversion => assignable
+    /// Also: erase before checking
     @Override
     public boolean isSubtype(final Type supertype, final Types types) {
-        throw new UnsupportedOperationException("todo");
+        if (!(supertype instanceof ClassType(var t, _))) {
+            return false;
+        }
+        return types.isAssignable(types.erasure(this.type()), types.erasure(t));
     }
 
     @Override

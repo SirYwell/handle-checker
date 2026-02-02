@@ -30,6 +30,12 @@ public enum CollectionSupport {
         return list;
     }
 
+    public static <T> List<T> appendAll(List<T> list, Collection<? extends T> ts) {
+        list = new ArrayList<>(list);
+        list.addAll(ts);
+        return list;
+    }
+
     public static <T> List<T> prepend(List<T> list, T t) {
         var result = new ArrayList<T>(list.size() + 1);
         result.add(t);
