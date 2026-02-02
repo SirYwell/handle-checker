@@ -39,12 +39,14 @@ public record InsertArgumentsNode(SignatureNode target, IntNode pos, List<ClassT
             final List<ClassType> classTypes = adapter.typeList(t);
             for (final int p : pos) {
                 if (p < 0 || p + staticArgumentTypes.size() > classTypes.size()) {
-                    context.error("methodhandles.insert.pos.range");
+                    context.error("methodhandles.insert.pos.range", p, classTypes.size() - staticArgumentTypes.size());
                     return Stream.empty();
                 }
                 for (int i = 0; i < staticArgumentTypes.size(); i++) {
-                    if (!types.isAssignable(staticArgumentTypes.get(i).type(), classTypes.get(i + p).type())) {
-                        context.error("methodhandles.insert.type.mismatch");
+                    ClassType actual = staticArgumentTypes.get(i);
+                    ClassType expected = classTypes.get(i + p);
+                    if (!types.isAssignable(actual.type(), expected.type())) {
+                        context.error("methodhandles.insert.type.mismatch", expected, i + p, actual);
                         return Stream.empty();
                     }
                 }
