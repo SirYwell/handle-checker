@@ -10,9 +10,9 @@ class FindVarHandleTest {
     @Accessor("(VarHandles;int)") VarHandle mh00 = lookup.findVarHandle(VarHandles.class, "intField", int.class);
     @Accessor("(VarHandles;VarHandles)") VarHandle mh01 = lookup.findVarHandle(VarHandles.class, "varHandlesField", VarHandles.class);
 
-    // :: error: (methodhandles.findvarhandle.receiver.not.declared)
+    // :: error: (methodhandles.findfield.owner.reference)
     VarHandle mh10 = lookup.findVarHandle(void.class, "containerField", VarHandles.class);
-    // :: error: (methodhandles.findvarhandle.field.void)
+    // :: error: (methodhandles.findfield.field.void)
     VarHandle mh11 = lookup.findVarHandle(VarHandles.class, "varHandlesField", void.class);
   }
 

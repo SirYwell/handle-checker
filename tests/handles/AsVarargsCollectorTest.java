@@ -1,6 +1,6 @@
-import java.lang.invoke.MethodHandle;
-
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
 
 class AsVarargsCollectorTest {
 
@@ -24,7 +24,7 @@ class AsVarargsCollectorTest {
         MethodHandle mh22 = mh00.asVarargsCollector(short[].class);
         // :: error: (methodhandles.asvarargscollector.type)
         MethodHandle mh23 = mh01.asVarargsCollector(Object[].class);
-        // :: error: (methodhandles.asvarargscollector.array)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandle mh24 = mh01.asVarargsCollector(Object.class);
         // :: error: (methodhandles.asvarargscollector.type)
         MethodHandle mh25 = mh02.asVarargsCollector(String[].class);
@@ -32,9 +32,9 @@ class AsVarargsCollectorTest {
         // :: error: (methodhandles.asvarargscollector.parameter.count)
         MethodHandle mh30 = mh03.asVarargsCollector(Object[].class);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.asvarargscollector.type)
         mhUnknown.asVarargsCollector(Object[].class);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.expected.arraytype)
         mh00.asVarargsCollector(cUnknown);
     }
 }

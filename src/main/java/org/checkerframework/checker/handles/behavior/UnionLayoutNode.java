@@ -1,5 +1,7 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
@@ -8,24 +10,32 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
-import java.util.stream.Stream;
 
-public record UnionLayoutNode(List<LayoutNode> members) implements LayoutNode {
+public record UnionLayoutNode(List<BehaviorNode<LayoutType>> members) implements BehaviorNode<LayoutType> {
     @Override
-    public Stream<LayoutType> evaluate(EvaluationContext context) {
+    public EvaluationResult<LayoutType> evaluate(EvaluationContext context) {
         return collectLayouts(
             List.of(new LayoutType.UnionType(List.of(), null, new LongType(1L))),
             new ArrayDeque<>(members()),
             context
-        ).stream();
+        );
     }
 
-    private static List<LayoutType> collectLayouts(List<LayoutType.UnionType> current, Queue<LayoutNode> toAppend, EvaluationContext context) {
+    private static EvaluationResult<LayoutType> collectLayouts(
+        List<LayoutType.UnionType> current,
+        Queue<BehaviorNode<LayoutType>> toAppend,
+        EvaluationContext context
+    ) {
         if (toAppend.isEmpty()) {
-            return List.copyOf(current);
+            return NormalResult.layout(List.<LayoutType>copyOf(current).stream());
         }
         List<LayoutType.UnionType> result = new ArrayList<>();
-        List<LayoutType> head = toAppend.remove().evaluate(context).toList();
+        EvaluationResult<LayoutType> nextMemberResult = toAppend.remove().evaluate(context);
+        if (!(nextMemberResult instanceof NormalResult<LayoutType>)) {
+            // unknown results in unknown
+            return nextMemberResult;
+        }
+        List<LayoutType> head = nextMemberResult.toList();
         for (LayoutType.UnionType structType : current) {
             for (LayoutType h : head) {
                 LongType alignment = h.alignment().max(structType.alignment());

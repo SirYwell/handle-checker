@@ -1,15 +1,11 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
-import org.checkerframework.checker.handles.type.StringType;
 import org.checkerframework.checker.handles.type.Type;
-import org.checkerframework.checker.nullness.qual.Nullable;
 import org.checkerframework.framework.type.AnnotatedTypeMirror;
-import org.checkerframework.javacutil.AnnotationBuilder;
 
-import javax.lang.model.element.AnnotationMirror;
 import java.util.List;
-import java.util.stream.Stream;
 
 public record OptionalNode<T extends Type>(BehaviorNode<T> type) implements BehaviorNode<T> {
     @Override
@@ -19,7 +15,7 @@ public record OptionalNode<T extends Type>(BehaviorNode<T> type) implements Beha
     }
 
     @Override
-    public Stream<T> evaluate(final EvaluationContext context) {
+    public EvaluationResult<T> evaluate(final EvaluationContext context) {
         EvaluationContext c = adaptContext(context);
         return type().evaluate(c);
     }

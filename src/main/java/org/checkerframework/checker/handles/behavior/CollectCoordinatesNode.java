@@ -1,5 +1,8 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -11,16 +14,27 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record CollectCoordinatesNode(AccessorNode target, IntNode pos, SignatureNode filter) implements AccessorNode {
+public record CollectCoordinatesNode(
+    BehaviorNode<AccessorType> target,
+    BehaviorNode<IntType> pos,
+    BehaviorNode<SignatureType> filter
+) implements BehaviorNode<AccessorType> {
 
     @Override
-    public Stream<AccessorType> evaluate(final EvaluationContext context) {
-        List<AccessorType> target = target().evaluate(context).toList();
-        List<IntType> pos = pos().evaluate(context).toList();
-        List<SignatureType> filter = filter().evaluate(context).toList();
-        if (context.failIfAnyUnknown(target, pos, filter)) {
-            return Stream.empty();
+    public EvaluationResult<AccessorType> evaluate(final EvaluationContext context) {
+        EvaluationResult<AccessorType> targetResult = target().evaluate(context);
+        EvaluationResult<IntType> posResult = pos().evaluate(context);
+        EvaluationResult<SignatureType> filterResult = filter().evaluate(context);
+        if (EvaluationResult.anyIllegal(targetResult, posResult, filterResult)) {
+            return IllegalResult.ACCESSOR;
         }
+        if (EvaluationResult.anyUnknown(targetResult, posResult, filterResult)) {
+            context.error("methodhandles.collectcoordinates.type.mismatch");
+            return IllegalResult.ACCESSOR;
+        }
+        List<AccessorType> target = targetResult.toList();
+        List<IntType> pos = posResult.toList();
+        List<SignatureType> filter = filterResult.toList();
         Stream.Builder<AccessorType> result = Stream.builder();
         for (AccessorType t : target) {
             for (SignatureType f : filter) {
@@ -29,14 +43,14 @@ public record CollectCoordinatesNode(AccessorNode target, IntNode pos, Signature
                     int adjust = isVoid ? 0 : 1;
                     if (p.value() < 0 || p.value() > t.coordinateTypes().size() - adjust) {
                         context.error("methodhandles.collectcoordinates.pos");
-                        return Stream.of();
+                        return IllegalResult.ACCESSOR;
                     }
                     List<ClassType> coordinates = new ArrayList<>(t.coordinateTypes());
                     if (!isVoid) {
                         ClassType remove = coordinates.remove(p.value());
                         if (!remove.isSameType(f.returnType(), context.typeFactory().types)) {
                             context.error("methodhandles.collectcoordinates.type.mismatch");
-                            return Stream.empty();
+                            return IllegalResult.ACCESSOR;
                         }
                     }
                     coordinates.addAll(p.value(), f.parameterTypes());
@@ -44,6 +58,6 @@ public record CollectCoordinatesNode(AccessorNode target, IntNode pos, Signature
                 }
             }
         }
-        return result.build();
+        return NormalResult.accessor(result.build());
     }
 }

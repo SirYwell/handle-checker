@@ -1,5 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -7,32 +11,41 @@ import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import javax.lang.model.type.TypeKind;
 import java.util.List;
-import java.util.stream.Stream;
 
 import static org.checkerframework.checker.handles.behavior.ArrayElementGetterNode.componentType;
 
-public record ByteArrayViewVarHandleNode(ClassNode classNode) implements AccessorNode {
+public record ByteArrayViewVarHandleNode(BehaviorNode<ClassType> arrayType) implements BehaviorNode<AccessorType> {
 
     @Override
-    public Stream<AccessorType> evaluate(EvaluationContext context) {
+    public EvaluationResult<AccessorType> evaluate(EvaluationContext context) {
         ClassType byteArrayType = new ClassType(context.arrayType(context.primitiveType(TypeKind.BYTE)));
-        return byteStorageView(context, classNode(), byteArrayType);
+        return byteStorageView(context, arrayType(), byteArrayType);
     }
 
-    static Stream<AccessorType> byteStorageView(final EvaluationContext context,
-                                                final ClassNode classNode, final ClassType byteArrayType) {
-        List<ClassType> classType = classNode.evaluate(context).toList();
-        if (context.failIfAnyUnknown(classType)) {
-            return Stream.empty();
+    static EvaluationResult<AccessorType> byteStorageView(
+        EvaluationContext context,
+        BehaviorNode<ClassType> arrayType,
+        ClassType byteArrayType
+    ) {
+        EvaluationResult<ClassType> arrayTypeResult = arrayType.evaluate(context);
+        if (EvaluationResult.anyIllegal(arrayTypeResult)) {
+            return IllegalResult.ACCESSOR;
         }
+        if (arrayTypeResult instanceof UnknownResult<ClassType>) {
+            context.error("methodhandles.expected.numeric.arraytype");
+            return IllegalResult.ACCESSOR;
+        }
+        List<ClassType> classType = arrayTypeResult.toList();
         if (CollectionSupport.any(classType, ct -> ct.type().getKind() != TypeKind.ARRAY || invalidArrayType(ct))) {
-            context.checker().reportError(context.tree(), "methodhandles.numeric.arraytype");
-            return Stream.empty();
+            context.error("methodhandles.expected.numeric.arraytype");
+            return IllegalResult.ACCESSOR;
         }
         ClassType intType = new ClassType(context.primitiveType(TypeKind.INT));
-        return CollectionSupport.mapToStream(
-            classType,
-            ct -> new AccessorType(List.of(byteArrayType, intType), componentType(ct), false)
+        return NormalResult.accessor(
+            CollectionSupport.mapToStream(
+                classType,
+                ct -> new AccessorType(List.of(byteArrayType, intType), componentType(ct), false)
+            )
         );
     }
 

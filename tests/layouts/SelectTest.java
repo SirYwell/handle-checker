@@ -57,9 +57,9 @@ class SelectTest {
         // :: error: (layout.path.mismatch.index.group.out.of.bounds)
         MemoryLayout ml86 = ml03.select(MemoryLayout.PathElement.groupElement(2));
 
-        // :: error: (unknown.input)
+        // :: error: (layout.path.selecting.unknown)
         mlUnknown.select(MemoryLayout.PathElement.groupElement(0));
-        // :: error: (unknown.input)
+        // :: error: (layout.path.selecting.unknown)
         ml01.select(peUnknown);
     }
 }

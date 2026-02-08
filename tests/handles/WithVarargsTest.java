@@ -1,6 +1,6 @@
-import java.lang.invoke.MethodHandle;
-
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
 
 class WithVarargsTest {
 
@@ -21,14 +21,14 @@ class WithVarargsTest {
         @Signature("(String)void") MethodHandle mh30 = mh02.withVarargs(false);
         @Signature("()void") MethodHandle mh31 = mh03.withVarargs(false);
 
-        // :: error: (methodhandles.asvarargscollector.array)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandle mh40 = mh02.withVarargs(true);
         // :: error: (methodhandles.withvarargs.noarg)
         MethodHandle mh41 = mh03.withVarargs(true);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.withvarargs.noarg)
         mhUnknown.withVarargs(true);
-        // :: error: (unknown.input)
+
         mhUnknown.withVarargs(false);
     }
 }

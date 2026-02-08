@@ -1,20 +1,22 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.PathElementType;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
 public record ArrayElementVarHandleFromMemoryLayoutNode(
-    LayoutNode receiver,
-    List<PathElementNode> path
-) implements AccessorNode {
+    BehaviorNode<LayoutType> receiver,
+    List<BehaviorNode<PathElementType>> path
+) implements BehaviorNode<AccessorType> {
 
     @Override
-    public Stream<AccessorType> evaluate(EvaluationContext context) {
+    public EvaluationResult<AccessorType> evaluate(EvaluationContext context) {
         return new VarHandleNode(receiver(), path())
             .evaluate(context)
             .map(at -> new AccessorType(addArrayIndex(at.coordinateTypes()), at.variableType(), false));

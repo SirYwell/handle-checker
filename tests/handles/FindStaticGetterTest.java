@@ -1,7 +1,7 @@
+import org.checkerframework.checker.handles.qual.Signature;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-
-import org.checkerframework.checker.handles.qual.Signature;
 
 class FindStaticGetterTest {
   void testSimple(
@@ -10,9 +10,9 @@ class FindStaticGetterTest {
     @Signature("()int") MethodHandle mh00 = lookup.findStaticGetter(StaticGetters.class, "intField", int.class);
     @Signature("()StaticGetters") MethodHandle mh01 = lookup.findStaticGetter(StaticGetters.class, "gettersField", StaticGetters.class);
 
-    // :: error: (methodhandles.findstaticgetter.void)
+    // :: error: (methodhandles.findfield.owner.reference)
     MethodHandle mh10 = lookup.findStaticGetter(void.class, "containerField", StaticGetters.class);
-    // :: error: (methodhandles.findstaticgetter.void)
+    // :: error: (methodhandles.findfield.field.void)
     MethodHandle mh11 = lookup.findStaticGetter(StaticGetters.class, "gettersField", void.class);
   }
 

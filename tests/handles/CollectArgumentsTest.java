@@ -1,9 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
-import org.checkerframework.checker.handles.type.SignatureType;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
-import java.util.List;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class CollectArgumentsTest {
     void testCollectArgumentsSimple(
@@ -28,11 +26,11 @@ class CollectArgumentsTest {
         // :: error: (methodhandles.collectarguments.type.mismatch)
         MethodHandle mh24 = MethodHandles.collectArguments(mh01, 0, mh02);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.collectarguments.type.mismatch)
         MethodHandles.collectArguments(mhUnknown, 0, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.collectarguments.type.mismatch)
         MethodHandles.collectArguments(mh00, iUnknown, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.collectarguments.type.mismatch)
         MethodHandles.collectArguments(mh00, 0, mhUnknown);
     }
 }

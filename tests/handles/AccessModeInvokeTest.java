@@ -1,9 +1,8 @@
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.VarHandle;
-
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.VarHandle;
 
 class AccessModeInvokeTest {
     void testAccessModeInvokeSimple(
@@ -41,13 +40,12 @@ class AccessModeInvokeTest {
         vh01.set("x", 'a');
 
         // :: error: (methodhandle.astype)
-        // :: error: (methodhandles.invokeexact.unknown.target)
         vh03.getAndBitwiseOr(123, 321);
         vh03.getAndBitwiseOr(123, (char) 321);
         // :: error: (methodhandles.invokeexact.return.type)
         vh01.getAndBitwiseOr(123, (char) 321);
 
-        // :: error: (methodhandles.invokeexact.unknown.target)
+        // :: error: (receiver.unknown)
         vhUnknown.get();
     }
 }

@@ -1,8 +1,8 @@
+import org.checkerframework.checker.handles.qual.Accessor;
+
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
 import java.nio.ByteOrder;
-
-import org.checkerframework.checker.handles.qual.Accessor;
 
 class ByteArrayViewVarHandleTest {
     void testArrayElementGetterSimple(
@@ -17,14 +17,14 @@ class ByteArrayViewVarHandleTest {
         @Accessor("(byte[],int;char)") VarHandle vh03 =
             MethodHandles.byteArrayViewVarHandle(char[].class, ByteOrder.nativeOrder());
 
-        // :: error: (methodhandles.numeric.arraytype)
+        // :: error: (methodhandles.expected.numeric.arraytype)
         VarHandle mh11 = MethodHandles.byteArrayViewVarHandle(String[].class, ByteOrder.nativeOrder());
-        // :: error: (methodhandles.numeric.arraytype)
+        // :: error: (methodhandles.expected.numeric.arraytype)
         VarHandle mh12 = MethodHandles.byteArrayViewVarHandle(int[][].class, ByteOrder.nativeOrder());
-        // :: error: (methodhandles.numeric.arraytype)
+        // :: error: (methodhandles.expected.numeric.arraytype)
         VarHandle mh13 = MethodHandles.byteArrayViewVarHandle(byte[].class, ByteOrder.nativeOrder());
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.expected.numeric.arraytype)
         MethodHandles.byteArrayViewVarHandle(cUnknown, ByteOrder.nativeOrder());
     }
 }

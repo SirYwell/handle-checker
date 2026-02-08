@@ -1,6 +1,7 @@
-import java.lang.invoke.MethodHandle;
-
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class InvokeTest {
     void testInvoke(
@@ -15,19 +16,20 @@ class InvokeTest {
         int i00 = (int) mh01.invoke(123, 321d);
         double d00 = (double) mh02.invoke();
         // :: error: (methodhandle.astype)
-        // :: error: (methodhandles.invokeexact.unknown.target)
         int i01 = (int) mh02.invoke(123, 321);
         mh00.invoke(null);
         // :: error: (methodhandle.astype)
-        // :: error: (methodhandles.invokeexact.unknown.target)
         mh01.invoke("hello", 321d);
         mh03.invoke();
         mh03.invoke(1, 2, 3);
         mh04.invoke();
         mh04.invoke(1, 2, 3);
         mh04.invoke(1, 2, 3, "x", 9d);
-        // :: error: (methodhandles.invokeexact.unknown.target)
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.astype)
         mh05.invoke();
+
+        // :: error: (methodhandles.identity.void)
+        // :: error: (methodhandle.astype)
+        MethodHandles.identity(void.class).invoke();
     }
 }

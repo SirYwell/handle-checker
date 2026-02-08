@@ -41,7 +41,7 @@ class StructLayoutTest {
             ValueLayout.JAVA_INT_UNALIGNED
         );
 
-        // :: error: (unknown.input)
+        // :: error: (layout.alignment.mismatch)
         MemoryLayout.structLayout(mlUnknown, mlUnknown);
     }
 }

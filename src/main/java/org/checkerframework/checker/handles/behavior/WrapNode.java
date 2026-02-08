@@ -1,5 +1,7 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
@@ -8,14 +10,20 @@ import org.checkerframework.checker.handles.util.CollectionSupport;
 import javax.lang.model.type.PrimitiveType;
 import javax.lang.model.type.TypeKind;
 import java.util.List;
-import java.util.stream.Stream;
 
-public record WrapNode(SignatureNode receiver) implements SignatureNode {
+public record WrapNode(
+    BehaviorNode<SignatureType> receiver
+) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        List<SignatureType> receiver = receiver().evaluate(context).toList();
-        return CollectionSupport.mapToStream(receiver, sig -> wrap(sig, context));
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        EvaluationResult<SignatureType> receiverResult = receiver().evaluate(context);
+        if (!(receiverResult instanceof NormalResult<SignatureType>)) {
+            // unknown -> unknown
+            return receiverResult;
+        }
+        List<SignatureType> receiver = receiverResult.toList();
+        return NormalResult.signature(CollectionSupport.mapToStream(receiver, sig -> wrap(sig, context)));
     }
 
     private SignatureType wrap(final SignatureType sig, final EvaluationContext context) {

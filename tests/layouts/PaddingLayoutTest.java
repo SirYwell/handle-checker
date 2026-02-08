@@ -15,7 +15,7 @@ class PaddingLayoutTest {
         // :: error: (layout.padding.nonpositive.size)
         PaddingLayout pl11 = MemoryLayout.paddingLayout(-1);
 
-        // :: error: (unknown.input)
+        // :: error: (layout.padding.nonpositive.size)
         MemoryLayout.paddingLayout(iUnknown);
     }
 }

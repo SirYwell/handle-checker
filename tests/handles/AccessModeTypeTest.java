@@ -1,8 +1,8 @@
-import java.lang.invoke.MethodType;
-import java.lang.invoke.VarHandle;
-
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodType;
+import java.lang.invoke.VarHandle;
 
 class AccessModeTypeTest {
     void testAccessModeTypeSimple(
@@ -29,7 +29,6 @@ class AccessModeTypeTest {
         @Signature("(float,int,double,float,float)float") MethodType mt14 =
             vh01.accessModeType(VarHandle.AccessMode.COMPARE_AND_EXCHANGE_RELEASE);
 
-        // :: error: (unknown.input)
         vhUnknown.accessModeType(VarHandle.AccessMode.COMPARE_AND_EXCHANGE);
         vh00.accessModeType(amUnknown);
     }

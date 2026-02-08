@@ -1,29 +1,43 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
+import org.checkerframework.checker.handles.type.StringType;
 import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import java.util.List;
-import java.util.stream.Stream;
 
-public record FindStaticVarHandle(ClassNode receiver, StringNode name,
-                                  ClassNode fieldType) implements AccessorNode {
+public record FindStaticVarHandle(
+    BehaviorNode<ClassType> owner,
+    BehaviorNode<StringType> name,
+    BehaviorNode<ClassType> fieldType
+) implements BehaviorNode<AccessorType> {
     @Override
-    public Stream<AccessorType> evaluate(EvaluationContext context) {
-        List<ClassType> receiver = receiver().evaluate(context).toList();
-        List<ClassType> field = fieldType().evaluate(context).toList();
-        if (context.failIfAnyUnknown(receiver, field)) {
-            return Stream.empty();
+    public EvaluationResult<AccessorType> evaluate(EvaluationContext context) {
+        EvaluationResult<ClassType> ownerResult = owner().evaluate(context);
+        EvaluationResult<ClassType> fieldTypeResult = fieldType().evaluate(context);
+        if (EvaluationResult.anyIllegal(ownerResult, fieldTypeResult)) {
+            return IllegalResult.ACCESSOR;
         }
-        if (NodeSupport.anyNonDeclared(receiver)) {
-            context.error("methodhandles.findstaticvarhandle.receiver.not.declared");
-            return Stream.empty();
-        } else if (NodeSupport.anyVoid(field, context)) {
-            context.error("methodhandles.findstaticvarhandle.field.void");
-            return Stream.empty();
+        if (EvaluationResult.anyUnknown(ownerResult, fieldTypeResult)) {
+            context.error("methodhandles.findfield.void");
+            return IllegalResult.ACCESSOR;
         }
-        return CollectionSupport.mapToStream(field, ct -> new AccessorType(List.of(), ct, false));
+        List<ClassType> owners = ownerResult.toList();
+        List<ClassType> fieldTypes = fieldTypeResult.toList();
+        if (!NodeSupport.allReference(owners)) {
+            context.error("methodhandles.findfield.owner.reference");
+            return IllegalResult.ACCESSOR;
+        } else if (NodeSupport.anyVoid(fieldTypes, context)) {
+            context.error("methodhandles.findfield.field.void");
+            return IllegalResult.ACCESSOR;
+        }
+        return NormalResult.accessor(
+            CollectionSupport.mapToStream(fieldTypes, ct -> new AccessorType(List.of(), ct, false))
+        );
     }
 }

@@ -1,9 +1,9 @@
+import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Signature;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
-
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Signature;
 
 class FilterValueTest {
     void testFilterValueSimple(
@@ -33,11 +33,11 @@ class FilterValueTest {
         // :: error: (methodhandles.filtervalue.parameter.type.mismatch)
         VarHandle vh24 = MethodHandles.filterValue(vh00, mh04, mh02);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filtervalue.variable.type.mismatch)
         MethodHandles.filterValue(vhUnknown, mh01, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filtervalue.variable.type.mismatch)
         MethodHandles.filterValue(vh00, mhUnknown, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filtervalue.variable.type.mismatch)
         MethodHandles.filterValue(vh00, mh01, mhUnknown);
     }
 }

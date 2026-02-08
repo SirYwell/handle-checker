@@ -20,9 +20,9 @@ class WithByteAlignmentTest {
         // :: error: (layout.alignment.not.power.of.2)
         MemoryLayout ml12 = ValueLayout.JAVA_INT.withByteAlignment(3);
 
-        // :: error: (unknown.input)
+        // :: error: (layout.alignment.incompatible)
         mlUnknown.withByteAlignment(8);
-        // :: error: (unknown.input)
+        // :: error: (layout.alignment.incompatible)
         ValueLayout.JAVA_BYTE.withByteAlignment(lUnknown);
         // TODO non ValueLayout cases
     }

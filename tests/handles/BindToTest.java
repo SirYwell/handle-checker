@@ -1,6 +1,6 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodHandle;
 
 class BindToTest {
     void bindToObject1(@Signature("(Object)void") MethodHandle mh) {
@@ -41,7 +41,7 @@ class BindToTest {
         // :: error: (methodhandles.bindto.parameter.none)
         mh01.bindTo("");
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.bindto.incompatible)
         mhUnknown.bindTo(s);
     }
 }

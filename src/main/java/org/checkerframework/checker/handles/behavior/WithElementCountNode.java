@@ -1,5 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.LayoutType;
 import org.checkerframework.checker.handles.type.LongType;
@@ -7,28 +11,40 @@ import org.checkerframework.checker.handles.type.LongType;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record WithElementCountNode(LayoutNode receiver, LongNode count) implements LayoutNode {
+public record WithElementCountNode(
+    BehaviorNode<LayoutType> receiver,
+    BehaviorNode<LongType> count
+) implements BehaviorNode<LayoutType> {
     @Override
-    public Stream<LayoutType> evaluate(EvaluationContext context) {
-        List<LayoutType> receiver = receiver().evaluate(context).toList();
-        List<LongType> count = count().evaluate(context).toList();
-        if (context.failIfAnyUnknown(count)) {
-            return Stream.empty();
+    public EvaluationResult<LayoutType> evaluate(EvaluationContext context) {
+        EvaluationResult<LayoutType> receiverResult = receiver().evaluate(context);
+        EvaluationResult<LongType> countResult = count().evaluate(context);
+        if (EvaluationResult.anyIllegal(receiverResult, countResult)) {
+            return IllegalResult.LAYOUT;
         }
+        if (countResult instanceof UnknownResult<LongType>) {
+            context.error("layout.sequence.elementcount.negative");
+            return IllegalResult.LAYOUT;
+        }
+        if (receiverResult instanceof UnknownResult<LayoutType>) {
+            // overapproximate
+            return UnknownResult.LAYOUT;
+        }
+        List<LayoutType> receiver = receiverResult.toList();
+        List<LongType> count = countResult.toList();
         Stream.Builder<LayoutType> result = Stream.builder();
         for (LayoutType r : receiver) {
             if (!(r instanceof LayoutType.SequenceType sl)) {
-                context.error("layout.withelementcount.receiver.not.sequence");
-                return Stream.empty();
+                throw new IllegalStateException("not a sequence type");
             }
             for (LongType c : count) {
                 if (c.value() < 0) {
                     context.error("layout.sequence.elementcount.negative");
-                    return Stream.empty();
+                    return IllegalResult.LAYOUT;
                 }
                 result.add(sl.withElementCount(c));
             }
         }
-        return result.build();
+        return NormalResult.layout(result.build());
     }
 }

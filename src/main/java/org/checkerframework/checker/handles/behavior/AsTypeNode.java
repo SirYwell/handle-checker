@@ -1,5 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
@@ -15,24 +19,35 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 
-public record AsTypeNode(SignatureNode receiver, SignatureNode newType) implements SignatureNode {
+public record AsTypeNode(
+    BehaviorNode<SignatureType> receiver,
+    BehaviorNode<SignatureType> newType
+) implements BehaviorNode<SignatureType> {
+
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        List<SignatureType> receiver = receiver().evaluate(context).toList();
-        List<SignatureType> newType = newType().evaluate(context).toList();
-        if (context.failIfAnyUnknown(receiver, newType)) {
-            return Stream.empty();
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        EvaluationResult<SignatureType> receiverResult = receiver().evaluate(context);
+        EvaluationResult<SignatureType> newTypeResult = newType().evaluate(context);
+        if (EvaluationResult.anyIllegal(receiverResult, newTypeResult)) {
+            return IllegalResult.SIGNATURE;
         }
+        if (receiverResult instanceof UnknownResult<SignatureType>
+            || newTypeResult instanceof UnknownResult<SignatureType>) {
+            context.error("methodhandle.astype");
+            return IllegalResult.SIGNATURE;
+        }
+        List<SignatureType> receiver = receiverResult.toList();
+        List<SignatureType> newType = newTypeResult.toList();
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final SignatureType r : receiver) {
             for (final SignatureType n : newType) {
                 if (!asType(r, n, result, context)) {
-                    context.checker().reportError(context.tree(), "methodhandle.astype");
-                    return Stream.empty();
+                    context.error("methodhandle.astype");
+                    return IllegalResult.SIGNATURE;
                 }
             }
         }
-        return result.build();
+        return NormalResult.signature(result.build());
     }
 
     private boolean asType(final SignatureType receiver, final SignatureType newType,

@@ -12,9 +12,9 @@ class FindStaticVarHandleTest {
     @Accessor("(;StaticVarHandles)") VarHandle mh01 = lookup.findStaticVarHandle(StaticVarHandles.class, "varHandlesField", StaticVarHandles.class);
     @Accessor("(;List)") VarHandle mh02 = lookup.findStaticVarHandle(StaticVarHandles.class, "listField", List.class);
 
-    // :: error: (methodhandles.findstaticvarhandle.receiver.not.declared)
+    // :: error: (methodhandles.findfield.owner.reference)
     VarHandle mh10 = lookup.findStaticVarHandle(void.class, "containerField", StaticVarHandles.class);
-    // :: error: (methodhandles.findstaticvarhandle.field.void)
+    // :: error: (methodhandles.findfield.field.void)
     VarHandle mh11 = lookup.findStaticVarHandle(StaticVarHandles.class, "varHandlesField", void.class);
   }
 

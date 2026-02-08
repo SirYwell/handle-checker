@@ -1,14 +1,13 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.SignatureType;
 
-import java.util.stream.Stream;
-
-public record BindNode(SignatureNode signatureNode) implements SignatureNode {
+public record BindNode(BehaviorNode<SignatureType> receiver) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        return signatureNode().evaluate(context);
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        return receiver().evaluate(context);
     }
 }

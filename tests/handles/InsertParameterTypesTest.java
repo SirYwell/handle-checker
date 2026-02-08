@@ -1,6 +1,6 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodType;
 
 class InsertParameterTypesTest {
     void testInsertParameterTypesSimple(
@@ -26,11 +26,11 @@ class InsertParameterTypesTest {
         @Signature("(double,int,String,float)int") MethodType mt12 = mt10.insertParameterTypes(1, int.class, String.class);
         @Signature("(double,float,int,String)int") MethodType mt13 = mt10.insertParameterTypes(2, int.class, String.class);
 
-        // :: error: (unknown.input)
+        // :: error: (methodtype.parameter.index.outofbounds)
         mtUnknown.insertParameterTypes(0, int.class);
-        // :: error: (unknown.input)
+        // :: error: (methodtype.parameter.index.outofbounds)
         mt00.insertParameterTypes(iUnknown, int.class);
-        // :: error: (unknown.input)
+        // :: error: (disallowed.void)
         mt00.insertParameterTypes(0, cUnknown);
     }
 }

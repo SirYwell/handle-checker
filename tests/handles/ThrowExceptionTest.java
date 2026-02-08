@@ -1,7 +1,8 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
 import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class ThrowExceptionTest {
   void testThrowExceptionSimple(
@@ -11,9 +12,7 @@ class ThrowExceptionTest {
     @Signature("(IOException)Object") MethodHandle mh01 = MethodHandles.throwException(Object.class, IOException.class);
     @Signature("(Throwable)void") MethodHandle mh02 = MethodHandles.throwException(void.class, Throwable.class);
 
-    // :: error: (unknown.input)
     MethodHandles.throwException(void.class, cUnknown);
-    // :: error: (unknown.input)
     MethodHandles.throwException(cUnknown, Exception.class);
   }
 }

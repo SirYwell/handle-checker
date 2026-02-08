@@ -1,24 +1,12 @@
 package org.checkerframework.checker.handles;
 
-import java.lang.invoke.VarHandle;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Stream;
-import javax.lang.model.element.AnnotationMirror;
-import javax.lang.model.element.Element;
-import javax.lang.model.element.ExecutableElement;
-import javax.lang.model.type.TypeKind;
-
 import com.sun.source.tree.ExpressionTree;
 import com.sun.source.tree.IdentifierTree;
 import com.sun.source.tree.MemberSelectTree;
 import com.sun.source.tree.MethodInvocationTree;
-import com.sun.source.tree.MethodTree;
 import com.sun.source.tree.PrimitiveTypeTree;
 import org.checkerframework.checker.handles.behavior.AccessModeInvokeNode;
 import org.checkerframework.checker.handles.behavior.AccessModeTypeNode;
-import org.checkerframework.checker.handles.behavior.AccessorNode;
 import org.checkerframework.checker.handles.behavior.AppendParameterTypesNode;
 import org.checkerframework.checker.handles.behavior.ArrayConstructorNode;
 import org.checkerframework.checker.handles.behavior.ArrayElementGetterNode;
@@ -34,22 +22,15 @@ import org.checkerframework.checker.handles.behavior.AsVarargsCollectorNode;
 import org.checkerframework.checker.handles.behavior.BehaviorNode;
 import org.checkerframework.checker.handles.behavior.BindNode;
 import org.checkerframework.checker.handles.behavior.BindToNode;
-import org.checkerframework.checker.handles.behavior.BooleanNode;
 import org.checkerframework.checker.handles.behavior.ByteArrayViewVarHandleNode;
 import org.checkerframework.checker.handles.behavior.ByteBufferViewVarHandleNode;
 import org.checkerframework.checker.handles.behavior.CatchExceptionNode;
 import org.checkerframework.checker.handles.behavior.ChangeParameterTypeNode;
 import org.checkerframework.checker.handles.behavior.ChangeReturnTypeNode;
-import org.checkerframework.checker.handles.behavior.ClassNode;
 import org.checkerframework.checker.handles.behavior.CollectArgumentsNode;
 import org.checkerframework.checker.handles.behavior.CollectCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.ConstantNode;
 import org.checkerframework.checker.handles.behavior.CountedLoopNode;
-import org.checkerframework.checker.handles.behavior.DescriptorNode;
-import org.checkerframework.checker.handles.behavior.DirectAccessorNode;
-import org.checkerframework.checker.handles.behavior.DirectDescriptorNode;
-import org.checkerframework.checker.handles.behavior.DirectLayoutNode;
-import org.checkerframework.checker.handles.behavior.DirectSignatureNode;
 import org.checkerframework.checker.handles.behavior.DoWhileLoopNode;
 import org.checkerframework.checker.handles.behavior.DowncallHandleNode;
 import org.checkerframework.checker.handles.behavior.DropArgumentsNode;
@@ -65,7 +46,6 @@ import org.checkerframework.checker.handles.behavior.FilterValueNode;
 import org.checkerframework.checker.handles.behavior.FindConstructorNode;
 import org.checkerframework.checker.handles.behavior.FindGetterNode;
 import org.checkerframework.checker.handles.behavior.FindSetterNode;
-import org.checkerframework.checker.handles.behavior.FindSpecialNode;
 import org.checkerframework.checker.handles.behavior.FindStaticGetterNode;
 import org.checkerframework.checker.handles.behavior.FindStaticNode;
 import org.checkerframework.checker.handles.behavior.FindStaticSetterNode;
@@ -80,16 +60,13 @@ import org.checkerframework.checker.handles.behavior.IdentityNode;
 import org.checkerframework.checker.handles.behavior.InsertArgumentsNode;
 import org.checkerframework.checker.handles.behavior.InsertCoordinatesNode;
 import org.checkerframework.checker.handles.behavior.InsertParameterTypesNode;
-import org.checkerframework.checker.handles.behavior.IntNode;
 import org.checkerframework.checker.handles.behavior.InvokeExactNode;
 import org.checkerframework.checker.handles.behavior.InvokeNode;
 import org.checkerframework.checker.handles.behavior.IteratedLoopNode;
-import org.checkerframework.checker.handles.behavior.LayoutNode;
 import org.checkerframework.checker.handles.behavior.MethodTypeNode;
-import org.checkerframework.checker.handles.behavior.PathElementNode;
+import org.checkerframework.checker.handles.behavior.NormalNode;
 import org.checkerframework.checker.handles.behavior.PermuteArgumentsNode;
-import org.checkerframework.checker.handles.behavior.SignatureNode;
-import org.checkerframework.checker.handles.behavior.StringNode;
+import org.checkerframework.checker.handles.behavior.SpecialResultNode;
 import org.checkerframework.checker.handles.behavior.TableSwitchNode;
 import org.checkerframework.checker.handles.behavior.ThrowExceptionNode;
 import org.checkerframework.checker.handles.behavior.ToMethodHandleNode;
@@ -104,28 +81,29 @@ import org.checkerframework.checker.handles.behavior.WithInvokeExactBehaviorNode
 import org.checkerframework.checker.handles.behavior.WithVarargsNode;
 import org.checkerframework.checker.handles.behavior.WrapNode;
 import org.checkerframework.checker.handles.behavior.ZeroNode;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
-import org.checkerframework.checker.handles.context.ParseContext;
-import org.checkerframework.checker.handles.parser.AccessorParser;
-import org.checkerframework.checker.handles.parser.DescriptorParser;
 import org.checkerframework.checker.handles.parser.TypeParser;
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Descriptor;
-import org.checkerframework.checker.handles.qual.Signature;
 import org.checkerframework.checker.handles.qual.UnknownHandle;
+import org.checkerframework.checker.handles.qual.UnknownLayout;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.DescriptorType;
 import org.checkerframework.checker.handles.type.IntType;
+import org.checkerframework.checker.handles.type.LayoutType;
+import org.checkerframework.checker.handles.type.PathElementType;
 import org.checkerframework.checker.handles.type.SignatureType;
-import org.checkerframework.checker.handles.util.AnnotationSupport;
+import org.checkerframework.checker.handles.type.StringType;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.checkerframework.checker.nullness.qual.PolyNull;
 import org.checkerframework.common.reflection.ClassValChecker;
+import org.checkerframework.common.reflection.qual.ClassBound;
 import org.checkerframework.common.reflection.qual.ClassVal;
+import org.checkerframework.common.reflection.qual.UnknownClass;
 import org.checkerframework.common.value.ValueChecker;
 import org.checkerframework.common.value.qual.BoolVal;
+import org.checkerframework.common.value.qual.IntRange;
 import org.checkerframework.common.value.qual.IntVal;
 import org.checkerframework.common.value.qual.StringVal;
 import org.checkerframework.common.value.qual.UnknownVal;
@@ -135,15 +113,35 @@ import org.checkerframework.javacutil.ElementUtils;
 import org.checkerframework.javacutil.TreeUtils;
 import org.checkerframework.javacutil.TypesUtils;
 
+import javax.lang.model.element.AnnotationMirror;
+import javax.lang.model.element.Element;
+import javax.lang.model.element.ExecutableElement;
+import javax.lang.model.type.TypeKind;
+import java.lang.invoke.VarHandle;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
+
+import static org.checkerframework.checker.handles.util.AnnotatorSupport.extractType;
 import static org.checkerframework.javacutil.AnnotationUtils.getElementValueArray;
 
 class HandlesTreeAnnotator extends TreeAnnotator {
 
-    private static final DirectSignatureNode DEFAULT_SIGNATURE = new DirectSignatureNode(List.of());
-    private static final DirectAccessorNode DEFAULT_ACCESSOR = new DirectAccessorNode(List.of());
-    private static final DirectDescriptorNode DEFAULT_DESCRIPTOR = new DirectDescriptorNode(List.of());
-    private static final IntNode DEFAULT_INT = new IntNode(List.of());
-    private static final BooleanNode DEFAULT_BOOLEAN = new BooleanNode(List.of());
+    private static final BehaviorNode<SignatureType> UNKNOWN_SIGNATURE = new SpecialResultNode<>(UnknownResult.SIGNATURE);
+    private static final BehaviorNode<AccessorType> UNKNOWN_ACCESSOR = new SpecialResultNode<>(UnknownResult.ACCESSOR);
+    private static final BehaviorNode<DescriptorType> UNKNOWN_DESCRIPTOR = new SpecialResultNode<>(UnknownResult.DESCRIPTOR);
+    private static final BehaviorNode<ClassType> UNKNOWN_CLASS = new SpecialResultNode<>(UnknownResult.CLASS);
+    private static final BehaviorNode<IntType> UNKNOWN_INT = new SpecialResultNode<>(UnknownResult.INT);
+    private static final BehaviorNode<BooleanType> UNKNOWN_BOOL = new SpecialResultNode<>(UnknownResult.BOOL);
+    private static final BehaviorNode<StringType> UNKNOWN_STRING = new SpecialResultNode<>(UnknownResult.STRING);
+
+    private static final BehaviorNode<SignatureType> NO_SIGNATURE = new SpecialResultNode<>(IllegalResult.SIGNATURE);
+    private static final BehaviorNode<AccessorType> NO_ACCESSOR = new SpecialResultNode<>(IllegalResult.ACCESSOR);
+    private static final BehaviorNode<DescriptorType> NO_DESCRIPTOR = new SpecialResultNode<>(IllegalResult.DESCRIPTOR);
+    private static final BehaviorNode<ClassType> NO_CLASS = new SpecialResultNode<>(IllegalResult.CLASS);
+    private static final BehaviorNode<IntType> NO_INT = new SpecialResultNode<>(IllegalResult.INT);
+    private static final BehaviorNode<BooleanType> NO_BOOL = new SpecialResultNode<>(IllegalResult.BOOL);
 
     protected HandlesTreeAnnotator(final HandleAnnotatedTypeFactory handleAnnotatedTypeFactory) {
         super(handleAnnotatedTypeFactory);
@@ -177,7 +175,8 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "java.lang.invoke.VarHandle" -> handleVarHandleMethod(identifier, node);
             case "java.lang.invoke.MethodHandles.Lookup" -> handleLookupMethod(identifier, node);
             case "java.lang.foreign.FunctionDescriptor" -> handleFunctionDescriptorMethod(identifier, node);
-            case "java.lang.foreign.MemoryLayout", "java.lang.foreign.ValueLayout" -> handleMemoryLayoutMethod(identifier, node);
+            case "java.lang.foreign.MemoryLayout", "java.lang.foreign.ValueLayout" ->
+                handleMemoryLayoutMethod(identifier, node);
             case "java.lang.foreign.Linker" -> handleLinkerMethod(identifier, node);
             default -> null;
         };
@@ -205,12 +204,12 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         };
     }
 
-    private LayoutNode extractLayout(ExpressionTree expr) {
+    private BehaviorNode<LayoutType> extractLayout(ExpressionTree expr) {
         LayoutAnnotatedTypeFactory layoutFactory = factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
-        return layoutFactory.extractLayout(expr, new DirectLayoutNode(List.of()));
+        return layoutFactory.extractLayout(expr);
     }
 
-    private List<PathElementNode> mapPath(List<? extends ExpressionTree> arguments) {
+    private List<BehaviorNode<PathElementType>> mapPath(List<? extends ExpressionTree> arguments) {
         LayoutAnnotatedTypeFactory layoutFactory = factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
         return layoutFactory.mapPathElements(arguments);
     }
@@ -219,7 +218,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         return switch (identifier) {
             case "downcallHandle" -> {
                 int size = TreeUtils.elementFromUse(node).getParameters().size();
-                DescriptorNode descriptor = extractDescriptor(node.getArguments().get(size - 2), DEFAULT_DESCRIPTOR);
+                var descriptor = extractDescriptor(node.getArguments().get(size - 2));
                 yield new DowncallHandleNode(descriptor, size == 3);
             }
             default -> null;
@@ -229,7 +228,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     private BehaviorNode<?> handleFunctionDescriptorMethod(String identifier, MethodInvocationTree node) {
         return switch (identifier) {
             case "toMethodType" -> new ToMethodTypeNode(
-                extractDescriptor(receiver(node), DEFAULT_DESCRIPTOR)
+                extractDescriptor(receiver(node))
             );
             default -> null;
         };
@@ -261,15 +260,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractClassArgument(node, node.getArguments().getFirst()),
                 extractClassArgument(node, node.getArguments().getLast())
             );
-            case "findSpecial" -> new FindSpecialNode(
-                extractClassArgument(node, node.getArguments().getFirst()),
-                new StringNode(List.of()), // TODO
-                extractSignature(node.getArguments().get(2)),
-                extractClassArgument(node, node.getArguments().getLast())
-            );
             case "findStatic" -> new FindStaticNode(
                 extractClassArgument(node, node.getArguments().getFirst()),
-                new StringNode(List.of()), // TODO
+                UNKNOWN_STRING, // TODO
                 extractSignature(node.getArguments().getLast())
             );
             case "findStaticGetter" -> new FindStaticGetterNode(
@@ -282,17 +275,17 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             );
             case "findStaticVarHandle" -> new FindStaticVarHandle(
                 extractClassArgument(node, node.getArguments().getFirst()),
-                new StringNode(List.of()), // TODO
+                UNKNOWN_STRING, // TODO
                 extractClassArgument(node, node.getArguments().getLast())
             );
             case "findVarHandle" -> new FindVarHandle(
                 extractClassArgument(node, node.getArguments().getFirst()),
-                new StringNode(List.of()), // TODO
+                UNKNOWN_STRING, // TODO
                 extractClassArgument(node, node.getArguments().getLast())
             );
             case "findVirtual" -> new FindVirtualNode(
                 extractClassArgument(node, node.getArguments().getFirst()),
-                new StringNode(List.of()), // TODO
+                UNKNOWN_STRING, // TODO
                 extractSignature(node.getArguments().getLast())
             );
             default -> null;
@@ -334,10 +327,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
     private BehaviorNode<?> handleMethodTypeMethod(final String identifier, final MethodInvocationTree node) {
         return switch (identifier) {
             case "methodType" -> {
-                final List<ClassNode> arguments = mapArguments(node);
-                if (arguments.contains(null)) {
-                    yield null;
-                }
+                final List<BehaviorNode<ClassType>> arguments = mapArguments(node);
                 yield new MethodTypeNode(arguments);
             }
             case "appendParameterTypes" ->
@@ -357,9 +347,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             case "erase" -> new EraseNode(extractSignature(receiver(node)));
             case "generic" -> new GenericNode(extractSignature(receiver(node)));
             case "genericMethodType" -> {
-                BooleanNode finalArray;
+                BehaviorNode<BooleanType> finalArray;
                 if (node.getArguments().size() == 1) {
-                    finalArray = new BooleanNode(List.of(BooleanType.FALSE));
+                    finalArray = new NormalNode<>(BooleanType.class, List.of(BooleanType.FALSE));
                 } else {
                     finalArray = extractBooleanArgument(node.getArguments().getLast());
                 }
@@ -391,15 +381,15 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         return values.stream().map(VarHandle.AccessMode::valueOf).toList();
     }
 
-    private BooleanNode extractBooleanArgument(final ExpressionTree argument) {
+    private BehaviorNode<BooleanType> extractBooleanArgument(ExpressionTree argument) {
         final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(BoolVal.class);
         if (annotation == null) {
             if (type.hasAnnotation(UnknownVal.class)) {
-                return DEFAULT_BOOLEAN;
+                return UNKNOWN_BOOL;
             }
-            return null;
+            return NO_BOOL;
         }
         final List<Boolean> boolValues =
             getElementValueArray(annotation, factory().boolValValueMethod, Boolean.class);
@@ -407,26 +397,29 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         for (final Boolean boolValue : boolValues) {
             list.add(boolValue ? BooleanType.TRUE : BooleanType.FALSE);
         }
-        return new BooleanNode(list);
+        return new NormalNode<>(BooleanType.class, list);
     }
 
-    private IntNode extractIntArgument(final ExpressionTree argument) {
+    private BehaviorNode<IntType> extractIntArgument(final ExpressionTree argument) {
         final var factory = factory().getTypeFactoryOfSubchecker(ValueChecker.class);
         final AnnotatedTypeMirror type = factory.getAnnotatedType(argument);
         final AnnotationMirror annotation = type.getAnnotation(IntVal.class);
         if (annotation == null) {
-            return DEFAULT_INT;
+            if (type.hasAnnotation(UnknownVal.class) || type.hasAnnotation(IntRange.class)) {
+                return UNKNOWN_INT;
+            }
+            return NO_INT;
         }
         final List<Long> intValues =
             getElementValueArray(annotation, factory().intValValueMethod, Long.class);
         final List<IntType> list = new ArrayList<>();
         for (final Long intValue : intValues) {
             if (intValue < Integer.MIN_VALUE || intValue > Integer.MAX_VALUE) {
-                return DEFAULT_INT;
+                return NO_INT;
             }
             list.add(new IntType(intValue.intValue()));
         }
-        return new IntNode(list);
+        return new NormalNode<>(IntType.class, list);
     }
 
     private BehaviorNode<?> handleMethodHandleMethod(final String identifier, final MethodInvocationTree node) {
@@ -512,23 +505,17 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractStaticType(node.getArguments(), 1)
             );
             case "countedLoop" -> {
-                SignatureNode s0 = extractSignature(node.getArguments().get(0));
-                SignatureNode s1 = extractSignature(node.getArguments().get(1), null);
-                SignatureNode s2 = extractSignature(node.getArguments().get(2), null);
+                var s0 = extractSignature(node.getArguments().get(0));
+                var s1 = extractSignature(node.getArguments().get(1));
+                var s2 = extractSignature(node.getArguments().get(2));
                 if (node.getArguments().size() == 3) {
-                    if (s2 == null) {
-                        s2 = DEFAULT_SIGNATURE;
-                    }
                     yield new CountedLoopNode(new EmptyNode(new TypeNode(s0)), s0, s1, s2);
                 }
                 assert node.getArguments().size() == 4;
-                if (s1 == null) {
-                    s1 = DEFAULT_SIGNATURE;
-                }
                 yield new CountedLoopNode(s0, s1, s2, extractSignature(node.getArguments().getLast()));
             }
             case "doWhileLoop" -> new DoWhileLoopNode(
-                extractSignature(node.getArguments().get(0), null),
+                extractSignature(node.getArguments().get(0)),
                 extractSignature(node.getArguments().get(1)),
                 extractSignature(node.getArguments().get(2))
             );
@@ -570,9 +557,9 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractSignature(node.getArguments().get(2))
             );
             case "foldArguments" -> {
-                IntNode pos;
+                BehaviorNode<IntType> pos;
                 if (node.getArguments().size() == 2) {
-                    pos = new IntNode(List.of(new IntType(0)));
+                    pos = new NormalNode<>(IntType.class, List.of(new IntType(0)));
                 } else {
                     assert node.getArguments().size() == 3;
                     pos = extractIntArgument(node.getArguments().get(1));
@@ -600,8 +587,8 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 staticArgumentTypes(node.getArguments().stream().skip(2))
             );
             case "iteratedLoop" -> new IteratedLoopNode(
-                extractSignature(node.getArguments().get(0), null),
-                extractSignature(node.getArguments().get(1), null),
+                extractSignature(node.getArguments().get(0)),
+                extractSignature(node.getArguments().get(1)),
                 extractSignature(node.getArguments().get(2))
             );
             case "permuteArguments" -> new PermuteArgumentsNode(
@@ -622,7 +609,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 extractSignature(node.getArguments().getLast())
             );
             case "whileLoop" -> new WhileLoopNode(
-                extractSignature(node.getArguments().get(0), null),
+                extractSignature(node.getArguments().get(0)),
                 extractSignature(node.getArguments().get(1)),
                 extractSignature(node.getArguments().get(2))
             );
@@ -631,7 +618,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         };
     }
 
-    private List<IntNode> mapToInts(Stream<? extends ExpressionTree> expressions) {
+    private List<BehaviorNode<IntType>> mapToInts(Stream<? extends ExpressionTree> expressions) {
         return expressions.map(this::extractIntArgument).toList();
     }
 
@@ -641,69 +628,21 @@ class HandlesTreeAnnotator extends TreeAnnotator {
         return new ClassType(type.getUnderlyingType());
     }
 
-    private @PolyNull SignatureNode extractSignature(final ExpressionTree node,
-                                                     @PolyNull SignatureNode defaultValue) {
-        final AnnotatedTypeMirror type = factory().getAnnotatedType(node);
-        final AnnotationMirror annotation = type.getAnnotation(Signature.class);
-        if (annotation == null) {
-            if (type.hasAnnotation(UnknownHandle.class)) {
-                return DEFAULT_SIGNATURE;
-            }
-            return defaultValue;
-        }
-        final List<SignatureType> normalized = AnnotationSupport.extractSignature(
-            annotation,
-            new ParseContext(factory(), node)
-        ).toList();
-        return new DirectSignatureNode(normalized);
+    private BehaviorNode<SignatureType> extractSignature(ExpressionTree node) {
+        return extractType(factory(), node, UnknownHandle.class, UNKNOWN_SIGNATURE, NO_SIGNATURE, SignatureType.class);
     }
 
-    private @PolyNull AccessorNode extractAccessor(final ExpressionTree node,
-                                                   @PolyNull AccessorNode defaultValue) {
-        final AnnotatedTypeMirror type = factory().getAnnotatedType(node);
-        final AnnotationMirror annotation = type.getAnnotation(Accessor.class);
-        if (annotation == null) {
-            if (type.hasAnnotation(UnknownHandle.class)) {
-                return DEFAULT_ACCESSOR;
-            }
-            return defaultValue;
-        }
-        final var context = new EvaluationContext(factory(), type, node);
-        final List<String> raw =
-            getElementValueArray(annotation, factory().accessorValueMethod, String.class);
-        final List<AccessorType> normalized = raw.stream()
-            .map(value -> AccessorParser.INSTANCE.parse(value, context))
-            .toList();
-        return new DirectAccessorNode(normalized);
+    private BehaviorNode<AccessorType> extractAccessor(ExpressionTree node) {
+        return extractType(factory(), node, UnknownHandle.class, UNKNOWN_ACCESSOR, NO_ACCESSOR, AccessorType.class);
     }
 
-    private @PolyNull DescriptorNode extractDescriptor(final ExpressionTree node,
-                                                   @PolyNull DescriptorNode defaultValue) {
-        var factory = (LayoutAnnotatedTypeFactory) factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
-        final AnnotatedTypeMirror type = factory.getAnnotatedType(node);
-        final AnnotationMirror annotation = type.getAnnotation(Descriptor.class);
-        if (annotation == null) {
-            return defaultValue;
-        }
-        final var context = new EvaluationContext(factory(), type, node);
-        final List<String> raw =
-            getElementValueArray(annotation, factory.descriptorValueMethod, String.class);
-        final List<DescriptorType> normalized = raw.stream()
-            .map(value -> DescriptorParser.INSTANCE.parse(value, context))
-            .toList();
-        return new DirectDescriptorNode(normalized);
+    private BehaviorNode<DescriptorType> extractDescriptor(ExpressionTree node) {
+        var lf = factory().getTypeFactoryOfSubchecker(LayoutChecker.class);
+        return extractType(lf, node, UnknownLayout.class, UNKNOWN_DESCRIPTOR, NO_DESCRIPTOR, DescriptorType.class);
     }
 
-    private SignatureNode extractSignature(final ExpressionTree node) {
-        return extractSignature(node, DEFAULT_SIGNATURE);
-    }
-
-    private AccessorNode extractAccessor(final ExpressionTree node) {
-        return extractAccessor(node, DEFAULT_ACCESSOR);
-    }
-
-    private ClassNode extractClassArgument(final MethodInvocationTree node,
-                                           final ExpressionTree expressionTree) {
+    private BehaviorNode<ClassType> extractClassArgument(final MethodInvocationTree node,
+                                                         final ExpressionTree expressionTree) {
         final var classValATF = factory().getTypeFactoryOfSubchecker(ClassValChecker.class);
         final AnnotatedTypeMirror type = classValATF.getAnnotatedType(expressionTree);
         final AnnotationMirror annotation = type.getAnnotation(ClassVal.class);
@@ -713,11 +652,15 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                 && mst.getExpression() instanceof PrimitiveTypeTree ptt
                 && ptt.getPrimitiveTypeKind() == TypeKind.VOID
             ) {
-                return new ClassNode(
-                    List.of(new ClassType(
-                        factory().getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID))));
+                return new NormalNode<>(
+                    ClassType.class,
+                    List.of(new ClassType(factory().getProcessingEnv().getTypeUtils().getNoType(TypeKind.VOID)))
+                );
             }
-            return new ClassNode(List.of()); // TODO handle not present
+            if (type.hasAnnotation(UnknownClass.class) || type.hasAnnotation(ClassBound.class)) {
+                return UNKNOWN_CLASS;
+            }
+            return NO_CLASS;
         }
         final var context = new EvaluationContext(factory(), type, node);
         final List<ClassType> classTypes =
@@ -731,7 +674,7 @@ class HandlesTreeAnnotator extends TreeAnnotator {
                     }
                 })
                 .toList();
-        return new ClassNode(classTypes);
+        return new NormalNode<>(ClassType.class, classTypes);
     }
 
     private List<ClassType> staticArgumentTypes(final MethodInvocationTree node) {
@@ -745,21 +688,21 @@ class HandlesTreeAnnotator extends TreeAnnotator {
             .toList();
     }
 
-    private List<ClassNode> mapArguments(final MethodInvocationTree node) {
+    private List<BehaviorNode<ClassType>> mapArguments(final MethodInvocationTree node) {
         final Stream<? extends ExpressionTree> stream = node.getArguments().stream();
         return mapArguments(node, stream);
     }
 
-    private List<ClassNode> mapArguments(final MethodInvocationTree node,
-                                         final Stream<? extends ExpressionTree> stream) {
+    private List<BehaviorNode<ClassType>> mapArguments(final MethodInvocationTree node,
+                                                       final Stream<? extends ExpressionTree> stream) {
         return stream
             .map(e -> extractClassArgument(node, e))
             .toList();
     }
 
-    private List<@Nullable SignatureNode> mapToSignatures(final Stream<? extends ExpressionTree> stream) {
+    private List<BehaviorNode<SignatureType>> mapToSignatures(final Stream<? extends ExpressionTree> stream) {
         return stream
-            .map(arg -> extractSignature(arg, null))
+            .map(this::extractSignature)
             .toList();
     }
 

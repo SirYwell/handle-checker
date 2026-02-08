@@ -28,9 +28,11 @@ class VarHandleTest {
             MemoryLayout.PathElement.sequenceElement(0, 1)
         );
 
-        // :: error: (unknown.input)
+        // :: error: (layout.varhandle.selected.bigtype)
+        ml01.varHandle();
+        // :: error: (layout.varhandle.selected.bigtype)
         mlUnknown.varHandle();
-        // :: error: (unknown.input)
+        // :: error: (layout.varhandle.selected.bigtype)
         ml01.varHandle(peUnknown);
     }
 }

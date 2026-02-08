@@ -1,7 +1,7 @@
+import org.checkerframework.checker.handles.qual.Signature;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
-
-import org.checkerframework.checker.handles.qual.Signature;
 
 import static java.lang.invoke.MethodHandles.identity;
 
@@ -17,7 +17,7 @@ class IdentityTest {
     // :: error: (methodhandles.identity.void)
     MethodHandle mh11 = MethodHandles.identity(void.class);
 
-    // :: error: (unknown.input)
+    // :: error: (methodhandles.identity.void)
     MethodHandles.identity(cUnknown);
   }
 }

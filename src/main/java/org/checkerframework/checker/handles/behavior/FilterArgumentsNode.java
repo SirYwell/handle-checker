@@ -1,66 +1,74 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
 import org.checkerframework.checker.handles.type.SignatureType;
 import org.checkerframework.checker.handles.type.Type;
 import org.checkerframework.checker.handles.type.adapter.Adapter;
-import org.checkerframework.checker.nullness.qual.Nullable;
+import org.checkerframework.checker.handles.util.CollectionSupport;
 
 import javax.lang.model.type.TypeKind;
 import javax.lang.model.util.Types;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Stream;
 
-public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nullable SignatureNode> filters)
-    implements SignatureNode {
+public record FilterArgumentsNode(
+    BehaviorNode<SignatureType> target,
+    BehaviorNode<IntType> pos,
+    List<BehaviorNode<SignatureType>> filters
+) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
         return new FilterClassTypeEvaluator<>(target(), pos(), filters(), Adapter.SIGNATURE_TYPE_ADAPTER)
-            .evaluate(true, context);
+            .evaluate(context);
     }
 
-    record FilterClassTypeEvaluator<T extends Type, N extends BehaviorNode<T>>(N target, IntNode pos,
-                                                                               List<@Nullable SignatureNode> filters,
-                                                                               Adapter<T> adapter) {
+    record FilterClassTypeEvaluator<T extends Type>(
+        BehaviorNode<T> target,
+        BehaviorNode<IntType> pos,
+        List<BehaviorNode<SignatureType>> filters,
+        Adapter<T> adapter
+    ) {
 
-        Stream<T> evaluate(final boolean allowNull, final EvaluationContext context) {
-            List<@Nullable List<SignatureType>> filterTypes = new ArrayList<>();
-            for (final SignatureNode filter : filters()) {
-                if (filter == null) {
-                    if (!allowNull) {
-                        context.error("methodhandles.filter.null");
-                        return Stream.empty();
-                    }
-                    filterTypes.add(null);
-                    continue;
-                }
+        EvaluationResult<T> evaluate(final EvaluationContext context) {
+            EvaluationResult<T> targetResult = target().evaluate(context);
+            EvaluationResult<IntType> posResult = pos().evaluate(context);
+            List<EvaluationResult<SignatureType>> filtersResults = CollectionSupport.map(
+                filters(),
+                n -> n.evaluate(context)
+            );
+            if (EvaluationResult.anyIllegal(targetResult, posResult) || EvaluationResult.anyIllegal(filtersResults)) {
+                return adapter().fail();
+            }
+            if (EvaluationResult.anyUnknown(targetResult, posResult) || EvaluationResult.anyUnknown(filtersResults)) {
+                context.error("methodhandles.filterarguments.type.mismatch");
+                return adapter().fail();
+            }
+            List<List<SignatureType>> filterTypes = new ArrayList<>();
+            for (BehaviorNode<SignatureType> filter : filters()) {
                 var signature = filter.evaluate(context).toList();
-                if (context.failIfAnyUnknown(signature)) {
-                    return Stream.empty();
-                }
                 List<SignatureType> types = new ArrayList<>();
-                for (final SignatureType signatureType : signature) {
+                for (SignatureType signatureType : signature) {
                     if (signatureType.parameterTypes().size() != 1) {
-                        context.error("methodhandles.filterarguments.parameter.count");
-                        return Stream.empty();
+                        context.error("methodhandles.filter.parameter.count");
+                        return adapter().fail();
                     }
                     if (signatureType.returnType().type().getKind() == TypeKind.VOID) {
-                        context.error("methodhandles.filterarguments.return.void");
-                        return Stream.empty();
+                        context.error("methodhandles.filter.return.void");
+                        return adapter().fail();
                     }
                     types.add(signatureType);
                 }
                 filterTypes.add(types);
             }
-            final T[] array = target().evaluate(context).toArray(adapter()::array);
-            final int[] pos = pos().evaluate(context).mapToInt(IntType::value).toArray();
+            final T[] array = targetResult.toList().toArray(adapter()::array);
+            final int[] pos = posResult.toList().stream().mapToInt(IntType::value).toArray();
             if (pos.length == 0 || array.length == 0) {
                 context.error("unknown.input");
-                return Stream.empty();
+                return adapter().fail();
             }
             List<T> result = new ArrayList<>();
             final Types types = context.processingEnv().getTypeUtils();
@@ -69,7 +77,7 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
                     final List<ClassType> parameterTypes = adapter().typeList(sigLike);
                     if (p < 0 || p > parameterTypes.size()) { // p >= is valid for empty filter list
                         context.error("methodhandles.filterarguments.pos.range");
-                        return Stream.empty();
+                        return adapter().fail();
                     }
                     List<List<ClassType>> all = new ArrayList<>();
                     all.add(new ArrayList<>(parameterTypes));
@@ -78,17 +86,17 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
                         for (final List<ClassType> prevTypes : all) {
                             if (prevTypes.size() <= p) {
                                 context.error("methodhandles.filterarguments.pos.range");
-                                return Stream.empty();
+                                return adapter().fail();
                             }
                             if (filter == null) {
                                 newAll.add(prevTypes);
                                 continue;
                             }
-                            // add signatures with all the possible variants
+                            // add values with all the possible variants
                             for (final SignatureType filterType : filter) {
                                 if (!prevTypes.get(p).isSameType(filterType.returnType(), types)) {
                                     context.error("methodhandles.filterarguments.type.mismatch");
-                                    return Stream.empty();
+                                    return adapter().fail();
                                 }
                                 final List<ClassType> newTypes = new ArrayList<>(prevTypes);
                                 newTypes.set(p, filterType.parameterTypes().getFirst());
@@ -103,7 +111,7 @@ public record FilterArgumentsNode(SignatureNode target, IntNode pos, List<@Nulla
                     }
                 }
             }
-            return result.stream();
+            return adapter().normal(result.stream());
         }
     }
 }

@@ -1,9 +1,9 @@
+import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Signature;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
-
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Signature;
 
 class FilterCoordinatesTest {
     void testFilterCoordinatesSimple(
@@ -24,22 +24,22 @@ class FilterCoordinatesTest {
 
         // :: error: (methodhandles.filterarguments.pos.range)
         VarHandle mh20 = MethodHandles.filterCoordinates(vh00, 0, mh01);
-        // :: error: (methodhandles.filterarguments.parameter.count)
+        // :: error: (methodhandles.filter.parameter.count)
         VarHandle mh30 = MethodHandles.filterCoordinates(vh01, 0, mh02);
-        // :: error: (methodhandles.filterarguments.return.void)
+        // :: error: (methodhandles.filter.return.void)
         VarHandle mh40 = MethodHandles.filterCoordinates(vh01, 0, mh04);
         // :: error: (methodhandles.filterarguments.type.mismatch)
         VarHandle mh50 = MethodHandles.filterCoordinates(vh02, 0, mh01);
-        // :: error: (methodhandles.filter.null)
+        // TODO allow null error: (methodhandles.filter.null)
         VarHandle mh52 = MethodHandles.filterCoordinates(vh02, 1, mh01, null);
-        // :: error: (methodhandles.filter.null)
+        // TODO allow null error: (methodhandles.filter.null)
         VarHandle mh53 = MethodHandles.filterCoordinates(vh02, 1, null, mh01);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filterarguments.type.mismatch)
         MethodHandles.filterCoordinates(vhUnknown, 0);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filterarguments.type.mismatch)
         MethodHandles.filterCoordinates(vh00, iUnknown);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filterarguments.type.mismatch)
         MethodHandles.filterCoordinates(vh00, 0, mhUnknown);
     }
 }

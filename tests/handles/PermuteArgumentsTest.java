@@ -1,8 +1,8 @@
+import org.checkerframework.checker.handles.qual.Signature;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
-
-import org.checkerframework.checker.handles.qual.Signature;
 
 class PermuteArgumentsTest {
     void testFilterArgumentsSimple(
@@ -33,11 +33,11 @@ class PermuteArgumentsTest {
         // :: error: (methodhandles.permute.type.mismatch)
         MethodHandle mh55 = MethodHandles.permuteArguments(mh03, MethodType.methodType(float.class, int.class, float.class), 1, 1, 1);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.permute.type.mismatch)
         MethodHandles.permuteArguments(mhUnknown, MethodType.methodType(void.class, int.class), 0);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.permute.type.mismatch)
         MethodHandles.permuteArguments(mh00, mtUnknown);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.permute.type.mismatch)
         MethodHandles.permuteArguments(mh01, mh01.type(), iUnknown);
     }
 }

@@ -1,6 +1,6 @@
-import java.lang.invoke.MethodHandle;
-
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
 
 class AsCollectorTest {
 
@@ -28,24 +28,24 @@ class AsCollectorTest {
         @Signature("(String)void") MethodHandle mh40 = mh03.asCollector(String[].class, 1);
         @Signature("(float,float)void") MethodHandle mh41 = mh03.asCollector(float[].class, 2);
 
-        // :: error: (methodhandles.ascollector.arraytype)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandle mh50 = mh00.asCollector(Object.class, 0);
-        // :: error: (methodhandles.ascollector.length.negative)
+        // :: error: (methodhandle.ascollector.length.outofbounds)
         MethodHandle mh51 = mh00.asCollector(Object[].class, -1);
-        // :: error: (methodhandles.ascollector.pos.range)
+        // :: error: (methodhandle.ascollector.pos.outofbounds)
         MethodHandle mh52 = mh00.asCollector(1, Object[].class, 0);
-        // :: error: (methodhandles.ascollector.pos.range)
+        // :: error: (methodhandle.ascollector.pos.outofbounds)
         MethodHandle mh53 = mh00.asCollector(-1, Object[].class, 0);
-        // :: error: (methodhandles.ascollector.pos.range)
+        // :: error: (methodhandle.ascollector.pos.outofbounds)
         MethodHandle mh54 = mh02.asCollector(3, String[].class, 0);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.ascollector.trailing.array)
         mhUnknown.asCollector(0, int[].class, 0);
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.ascollector.pos.outofbounds)
         mh00.asCollector(iUnknown, Object[].class, 0);
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.ascollector.length.outofbounds)
         mh00.asCollector(0, Object[].class, iUnknown);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.expected.arraytype)
         mh00.asCollector(0, cUnknown, 0);
 
         // TODO more depends on actual specification/implementation mismatch

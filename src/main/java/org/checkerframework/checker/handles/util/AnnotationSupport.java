@@ -86,6 +86,24 @@ public enum AnnotationSupport {
         throw new IllegalArgumentException("Unsupported annotation type: " + annotation);
     }
 
+    public static <T extends Type> Stream<T> extractType(AnnotationMirror annotation, Context context, Class<T> cls) {
+        Stream<? extends Type> stream;
+        if (cls == SignatureType.class) {
+            stream = extractSignature(annotation, context);
+        } else if (cls == AccessorType.class) {
+            stream = extractAccessor(annotation, context);
+        } else if (cls == LayoutType.class) {
+            stream = extractLayout(annotation, context);
+        } else if (cls == DescriptorType.class) {
+            stream = extractDescriptor(annotation, context);
+        } else if (cls == PathElementType.class) {
+            stream = extractPathElement(annotation, context);
+        } else {
+            throw new IllegalArgumentException("Unsupported annotation type: " + annotation);
+        }
+        return stream.map(cls::cast);
+    }
+
     private static <T extends Type> Stream<T> parse(final Context context, final List<String> list, Parser<T> parser) {
         return list.stream().map(s -> parser.parse(s, context));
     }
@@ -110,7 +128,7 @@ public enum AnnotationSupport {
         return toAnnotation(accessors, context, PathElement.class);
     }
 
-    private static AnnotationMirror toAnnotation(final Stream<? extends Type> accessors, final Context context,
+    public static AnnotationMirror toAnnotation(final Stream<? extends Type> accessors, final Context context,
                                                  final Class<? extends Annotation> anno) {
         return new AnnotationBuilder(context.processingEnv(), anno)
             .setValue("value", accessors.map(Type::toString).toList())
@@ -150,5 +168,21 @@ public enum AnnotationSupport {
         return new AnnotationBuilder(context.processingEnv(), a)
             .setValue("value", list)
             .build();
+    }
+
+    public static Class<? extends Annotation> annotationClass(Class<? extends Type> cls) {
+        if (cls == SignatureType.class) {
+            return Signature.class;
+        } else if (cls == AccessorType.class) {
+            return Accessor.class;
+        } else if (cls == LayoutType.class) {
+            return Layout.class;
+        } else if (cls == DescriptorType.class) {
+            return Descriptor.class;
+        } else if (cls == PathElementType.class) {
+            return PathElement.class;
+        } else {
+            throw new UnsupportedOperationException("unexpected type: " + cls);
+        }
     }
 }

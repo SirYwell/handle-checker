@@ -1,9 +1,8 @@
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodType;
-import java.lang.invoke.VarHandle;
-
 import org.checkerframework.checker.handles.qual.Accessor;
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.VarHandle;
 
 class ToMethodHandleTest {
     void testToMethodHandleSimple(
@@ -30,7 +29,6 @@ class ToMethodHandleTest {
         @Signature("(float,int,double,float,float)float") MethodHandle mt14 =
             vh01.toMethodHandle(VarHandle.AccessMode.COMPARE_AND_EXCHANGE_RELEASE);
 
-        // :: error: (unknown.input)
         vhUnknown.toMethodHandle(VarHandle.AccessMode.GET);
 
         vh00.toMethodHandle(amUnknown);

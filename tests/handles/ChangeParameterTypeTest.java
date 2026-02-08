@@ -1,6 +1,6 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodType;
 
 class ChangeParameterTypeTest {
     void testChangeParameterTypeSimple(
@@ -11,7 +11,7 @@ class ChangeParameterTypeTest {
     ) {
         @Signature("(double)void") MethodType mt01 = mt00.changeParameterType(0, double.class);
 
-        // :: error: (methodtype.parameter.void)
+        // :: error: (methodtype.changeparameter.void)
         MethodType mt02 = mt00.changeParameterType(0, void.class);
 
         // :: error: (methodtype.parameter.index)
@@ -21,9 +21,9 @@ class ChangeParameterTypeTest {
         // :: error: (methodtype.parameter.index)
         MethodType mt11 = mt10.changeParameterType(0, int.class);
 
-        // :: error: (unknown.input)
+        // :: error: (methodtype.changeparameter.index.outofbounds)
         mtUnknown.changeParameterType(0, int.class);
-        // :: error: (unknown.input)
+        // :: error: (methodtype.changeparameter.void)
         mt00.changeParameterType(0, cUnknown);
     }
 }

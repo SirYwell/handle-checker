@@ -1,6 +1,6 @@
-import java.lang.invoke.MethodHandle;
-
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
 
 class AsSpreaderTest {
 
@@ -26,22 +26,22 @@ class AsSpreaderTest {
         @Signature("(Object[])void") MethodHandle mh32 = mh02.asSpreader(0, Object[].class, 4);
         @Signature("(Object[],String)void") MethodHandle mh33 = mh00.asSpreader(0, Object[].class, 0);
 
-        // :: error: (methodhandles.asspreader.arraytype)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandle mh50 = mh00.asSpreader(Object.class, 0);
-        // :: error: (methodhandles.asspreader.pos.range)
+        // :: error: (methodhandle.asspreader.pos.outofbounds)
         MethodHandle mh51 = mh00.asSpreader(Object[].class, -1);
-        // :: error: (methodhandles.asspreader.pos.range)
+        // :: error: (methodhandle.asspreader.pos.outofbounds)
         MethodHandle mh52 = mh00.asSpreader(2, Object[].class, 0);
-        // :: error: (methodhandles.asspreader.pos.range)
+        // :: error: (methodhandle.asspreader.pos.outofbounds)
         MethodHandle mh53 = mh00.asSpreader(-1, Object[].class, 0);
-        // :: error: (methodhandles.asspreader.pos.range)
+        // :: error: (methodhandle.asspreader.pos.outofbounds)
         MethodHandle mh54 = mh03.asSpreader(int[].class, 1);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.asspreader.length.outofbounds)
         mhUnknown.asSpreader(int[].class, 2);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.expected.arraytype)
         mh03.asSpreader(cUnknown, 0);
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.asspreader.length.outofbounds)
         mh03.asSpreader(int[].class, iUnknown);
     }
 }

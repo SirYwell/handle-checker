@@ -11,13 +11,13 @@ class PathElementTest {
 
         MemoryLayout.@PathElement("[]") PathElement pe10 = MemoryLayout.PathElement.sequenceElement();
         MemoryLayout.@PathElement("[1]") PathElement pe11 = MemoryLayout.PathElement.sequenceElement(1);
-        // :: error: (layout.sequence.index.negative)
+        // :: error: (pathelement.sequence.byindex.outofbounds)
         MemoryLayout.PathElement pe12 = MemoryLayout.PathElement.sequenceElement(-2);
         MemoryLayout.@PathElement("[2:3]") PathElement pe13 = MemoryLayout.PathElement.sequenceElement(2, 3);
         MemoryLayout.@PathElement("[2:-3]") PathElement pe14 = MemoryLayout.PathElement.sequenceElement(2, -3);
-        // :: error: (layout.sequence.range.step.zero)
+        // :: error: (pathelement.sequence.byrange.zerostep)
         MemoryLayout.PathElement pe15 = MemoryLayout.PathElement.sequenceElement(2, 0);
-        // :: error: (layout.sequence.range.start.negative)
+        // :: error: (pathelement.sequence.byrange.outofbounds)
         MemoryLayout.PathElement pe16 = MemoryLayout.PathElement.sequenceElement(-1, 1);
 
         MemoryLayout.@PathElement("{#0}") PathElement pe20 = MemoryLayout.PathElement.groupElement(0);
@@ -27,13 +27,13 @@ class PathElementTest {
         // :: error: (layout.group.index.negative)
         MemoryLayout.PathElement pe24 = MemoryLayout.PathElement.groupElement(-1);
 
-        // :: error: (unknown.input)
+        // :: error: (layout.group.index.negative)
         MemoryLayout.PathElement.groupElement(lUnknown);
-        // :: error: (unknown.input)
+        // :: error: (pathelement.sequence.byindex.outofbounds)
         MemoryLayout.PathElement.sequenceElement(lUnknown);
-        // :: error: (unknown.input)
+        // :: error: (pathelement.sequence.byrange.outofbounds)
         MemoryLayout.PathElement.sequenceElement(lUnknown, 1);
-        // :: error: (unknown.input)
+        // :: error: (pathelement.sequence.byrange.zerostep)
         MemoryLayout.PathElement.sequenceElement(0, lUnknown);
 
 

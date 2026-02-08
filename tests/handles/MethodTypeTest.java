@@ -1,6 +1,6 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodType;
 
 class MethodTypeTest {
   void testMethodTypeSimple(
@@ -13,9 +13,8 @@ class MethodTypeTest {
     // :: error: (methodtype.parameter.void)
     MethodType mt20 = MethodType.methodType(void.class, void.class);
 
-    // :: error: (unknown.input)
     MethodType.methodType(cUnknown);
-    // :: error: (unknown.input)
+    // :: error: (methodtype.parameter.void)
     MethodType.methodType(void.class, cUnknown);
   }
 }

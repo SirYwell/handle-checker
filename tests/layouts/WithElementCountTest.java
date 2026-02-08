@@ -1,8 +1,6 @@
 import org.checkerframework.checker.handles.qual.Layout;
 
-import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.SequenceLayout;
-import java.lang.foreign.ValueLayout;
 
 class WithElementCountTest {
 
@@ -19,7 +17,7 @@ class WithElementCountTest {
         SequenceLayout sl50 = sl00.withElementCount(-1);
 
         slUnknown.withElementCount(10);
-        // :: error: (unknown.input)
+        // :: error: (layout.sequence.elementcount.negative)
         sl00.withElementCount(lUnknown);
     }
 }

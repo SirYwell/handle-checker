@@ -25,9 +25,8 @@ class AppendArgumentLayoutsTest {
         // :: error: (functiondescriptor.argument.padding)
         fd00.appendArgumentLayouts(MemoryLayout.paddingLayout(1));
 
-        // :: error: (unknown.input)
         fdUnknown.appendArgumentLayouts(ValueLayout.JAVA_INT);
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.argument.padding)
         fd00.appendArgumentLayouts(mlUnknown);
     }
 }

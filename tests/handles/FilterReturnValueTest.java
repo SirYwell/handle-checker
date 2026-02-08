@@ -1,7 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class FilterReturnValueTest {
     void testFilterReturnValueSimple(
@@ -25,9 +25,9 @@ class FilterReturnValueTest {
         // :: error: (methodhandles.filterreturnvalue.parameter.count)
         MethodHandle mh23 = MethodHandles.filterReturnValue(mh00, mh02);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filterreturnvalue.type.mismatch)
         MethodHandles.filterReturnValue(mhUnknown, mh01);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.filterreturnvalue.type.mismatch)
         MethodHandles.filterReturnValue(mh00, mhUnknown);
     }
 }

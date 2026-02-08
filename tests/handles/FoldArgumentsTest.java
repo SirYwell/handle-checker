@@ -1,7 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class FoldArgumentsTest {
     void testFoldArgumentsSimple(
@@ -22,18 +22,18 @@ class FoldArgumentsTest {
 
         // :: error: (methodhandles.foldarguments.pos.negative)
         MethodHandle mh20 = MethodHandles.foldArguments(mh01, -2, mh00);
-        // :: error: (methodhandles.foldarguments.pos.range)
+        // :: error: (methodhandles.foldarguments.pos.outofbounds)
         MethodHandle mh21 = MethodHandles.foldArguments(mh03, 2, mh02);
         // :: error: (methodhandles.foldarguments.type.return)
         MethodHandle mh22 = MethodHandles.foldArguments(mh03, 0, mh02);
         // :: error: (methodhandles.foldarguments.type.parameter)
         MethodHandle mh23 = MethodHandles.foldArguments(mh03, 0, mh05);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.foldarguments.pos.outofbounds)
         MethodHandles.foldArguments(mhUnknown, 0, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.foldarguments.pos.outofbounds)
         MethodHandles.foldArguments(mh00, iUnknown, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.foldarguments.pos.outofbounds)
         MethodHandles.foldArguments(mh00, 0, mhUnknown);
     }
 }

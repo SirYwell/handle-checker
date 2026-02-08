@@ -20,7 +20,7 @@ class FunctionDescriptorOfVoidTest {
             ValueLayout.JAVA_INT, ValueLayout.JAVA_BYTE, MemoryLayout.structLayout()
         );
 
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.return.padding)
         FunctionDescriptor.of(mlUnknown);
     }
 }

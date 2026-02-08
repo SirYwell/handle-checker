@@ -1,5 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
@@ -8,21 +12,29 @@ import org.checkerframework.javacutil.TypesUtils;
 import java.util.List;
 import java.util.stream.Stream;
 
-public record BindToNode(SignatureNode signatureNode, ClassType staticBindToType) implements SignatureNode {
+public record BindToNode(
+    BehaviorNode<SignatureType> receiver,
+    ClassType staticBindToType
+) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        List<SignatureType> receiver = signatureNode().evaluate(context).toList();
-        if (context.failIfAnyUnknown(receiver)) {
-            return Stream.empty();
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        EvaluationResult<SignatureType> receiverResult = receiver().evaluate(context);
+        if (receiverResult instanceof IllegalResult<SignatureType>) {
+            return IllegalResult.SIGNATURE;
         }
+        if (receiverResult instanceof UnknownResult<SignatureType>) {
+            context.error("methodhandles.bindto.incompatible");
+            return IllegalResult.SIGNATURE;
+        }
+        List<SignatureType> receiver = receiverResult.toList();
         Stream.Builder<SignatureType> result = Stream.builder();
         for (SignatureType signatureType : receiver) {
             if (!bindTo(signatureType, context, result)) {
-                return Stream.empty();
+                return IllegalResult.SIGNATURE;
             }
         }
-        return result.build();
+        return NormalResult.signature(result.build());
     }
 
     private boolean bindTo(SignatureType signature, EvaluationContext context, Stream.Builder<SignatureType> result) {

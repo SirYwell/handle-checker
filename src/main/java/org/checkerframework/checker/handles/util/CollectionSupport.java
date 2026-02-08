@@ -66,8 +66,12 @@ public enum CollectionSupport {
     }
 
     public static <T, R> Stream<R> mapOrEmpty(Stream<T> stream, Predicate<T> predicate, Function<T, R> mapper) {
+        return mapOrEmpty(stream::iterator, predicate, mapper);
+    }
+
+    public static <T, R> Stream<R> mapOrEmpty(Iterable<T> iterable, Predicate<T> predicate, Function<T, R> mapper) {
         Stream.Builder<R> result = Stream.builder();
-        for (T t : (Iterable<T>) stream::iterator) {
+        for (T t : iterable) {
             if (!predicate.test(t)) {
                 return Stream.empty();
             }

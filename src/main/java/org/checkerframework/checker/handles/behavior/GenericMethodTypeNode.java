@@ -1,5 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.BooleanType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -13,32 +17,46 @@ import javax.lang.model.type.DeclaredType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Stream;
 
-public record GenericMethodTypeNode(IntNode paramCount, BooleanNode finalArray) implements SignatureNode {
+public record GenericMethodTypeNode(
+    BehaviorNode<IntType> paramCount,
+    BehaviorNode<BooleanType> finalArray
+) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        List<IntType> paramCount = paramCount().evaluate(context).toList();
-        List<BooleanType> finalArray = finalArray().evaluate(context).toList();
-        if (context.failIfAnyUnknown(paramCount, finalArray)) {
-            return Stream.empty();
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        EvaluationResult<IntType> paramCountResult = paramCount().evaluate(context);
+        EvaluationResult<BooleanType> finalArrayResult = finalArray().evaluate(context);
+        if (EvaluationResult.anyIllegal(paramCountResult, finalArrayResult)) {
+            return IllegalResult.SIGNATURE;
         }
-        final DeclaredType objectTypeMirror = TypesUtils.getObjectTypeMirror(context.processingEnv());
-        final ArrayType arrayObjectType =
+        if (paramCountResult instanceof UnknownResult<IntType>) {
+            context.error("methodtype.genericmethodtype.count.outofbounds");
+            return IllegalResult.SIGNATURE;
+        }
+        List<BooleanType> finalArray;
+        if (finalArrayResult instanceof UnknownResult<BooleanType>) {
+            // actually known as the set is finite
+            finalArray = List.of(BooleanType.values());
+        } else {
+            finalArray = finalArrayResult.toList();
+        }
+        List<IntType> paramCount = paramCountResult.toList();
+        DeclaredType objectTypeMirror = TypesUtils.getObjectTypeMirror(context.processingEnv());
+        ArrayType arrayObjectType =
             TypesUtils.createArrayType(objectTypeMirror, context.processingEnv().getTypeUtils());
-        final ClassType objectType = new ClassType(objectTypeMirror);
+        ClassType objectType = new ClassType(objectTypeMirror);
         final ClassType arrayType = new ClassType(arrayObjectType);
-        final boolean hasTrue = CollectionSupport.any(finalArray, it -> it == BooleanType.TRUE);
-        final int paramLimit = hasTrue ? 254 : 255;
-        if (CollectionSupport.any(paramCount, it -> it.value() < 0 || it.value() > paramLimit)) {
-            context.checker().reportError(context.tree(), "methodtype.parameter.count");
-            return Stream.empty();
+        if (CollectionSupport.any(paramCount, it -> it.value() < 0)) {
+            context.error("methodtype.genericmethodtype.count.outofbounds");
+            return IllegalResult.SIGNATURE;
         }
-        return CollectionSupport.crossProduct(
-            paramCount,
-            finalArray,
-            (it, bt) -> createGeneric(it, bt, objectType, arrayType)
+        return NormalResult.signature(
+            CollectionSupport.crossProduct(
+                paramCount,
+                finalArray,
+                (it, bt) -> createGeneric(it, bt, objectType, arrayType)
+            )
         );
     }
 

@@ -30,11 +30,11 @@ class InsertArgumentLayoutsTest {
         // :: error: (functiondescriptor.argument.index)
         fd00.insertArgumentLayouts(1, ValueLayout.JAVA_INT);
 
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.argument.index)
         fdUnknown.insertArgumentLayouts(0, ValueLayout.JAVA_INT);
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.argument.index)
         fd00.insertArgumentLayouts(iUnknown, ValueLayout.JAVA_INT);
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.argument.padding)
         fd00.insertArgumentLayouts(0, mlUnknown);
     }
 }

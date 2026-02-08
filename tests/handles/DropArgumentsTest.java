@@ -1,7 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class DropArgumentsTest {
     void testDropArgumentsSimple(
@@ -34,13 +34,13 @@ class DropArgumentsTest {
         // :: error: (disallowed.void)
         MethodHandle mh43 = MethodHandles.dropArguments(mh00, 0, void.class);
 
-        // :: error: (unknown.input)
+        // :: error: (methodtype.parameter.index.outofbounds)
         MethodHandles.dropArguments(mhUnknown, 0, int.class);
-        // :: error: (unknown.input)
+        // :: error: (methodtype.parameter.index.outofbounds)
         MethodHandles.dropArguments(mh01, iUnknown, int.class);
-        // :: error: (unknown.input)
+        // :: error: (disallowed.void)
         MethodHandles.dropArguments(mh01, 0, cUnknown);
-        // :: error: (unknown.input)
+        // :: error: (disallowed.void)
         MethodHandles.dropArguments(mh01, 0, int.class, cUnknown);
     }
 }

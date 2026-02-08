@@ -1,7 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class TryFinallyTest {
     void testTryFinallySimple(
@@ -27,12 +27,12 @@ class TryFinallyTest {
         MethodHandle mh22 = MethodHandles.tryFinally(mh02, mh05);
         // :: error: (methodhandles.tryfinally.leading.throwable.parameter)
         MethodHandle mh23 = MethodHandles.tryFinally(mh02, mh02);
-        // :: error: (methodhandles.guardwithtest.return.mismatch)
+        // :: error: (methodhandles.tryfinally.return.mismatch)
         MethodHandle mh24 = MethodHandles.tryFinally(mh00, mh03);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.tryfinally.return.mismatch)
         MethodHandles.tryFinally(mhUnknown, mh01);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.tryfinally.return.mismatch)
         MethodHandles.tryFinally(mh00, mhUnknown);
     }
 }

@@ -1,7 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class GuardWithTestTest {
     void testGuardWithTestSimple(
@@ -27,11 +27,11 @@ class GuardWithTestTest {
         // :: error: (methodhandles.guardwithtest.parameters.test.mismtach)
         MethodHandle mh23 = MethodHandles.guardWithTest(mh05, mh03, mh03);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.guardwithtest.parameters.mismatch)
         MethodHandles.guardWithTest(mhUnknown, mh00, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.guardwithtest.parameters.mismatch)
         MethodHandles.guardWithTest(mh01, mhUnknown, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.guardwithtest.parameters.mismatch)
         MethodHandles.guardWithTest(mh01, mh00, mhUnknown);
     }
 }

@@ -1,7 +1,7 @@
+import org.checkerframework.checker.handles.qual.Accessor;
+
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
-
-import org.checkerframework.checker.handles.qual.Accessor;
 
 class DropCoordinatesTest {
     void testDropCoordinatesSimple(
@@ -34,11 +34,11 @@ class DropCoordinatesTest {
         // :: error: (disallowed.void)
         VarHandle vh43 = MethodHandles.dropCoordinates(vh00, 0, void.class);
 
-        // :: error: (unknown.input)
+        // :: error: (methodtype.parameter.index.outofbounds)
         MethodHandles.dropCoordinates(vhUnknown, 0, int.class);
-        // :: error: (unknown.input)
+        // :: error: (methodtype.parameter.index.outofbounds)
         MethodHandles.dropCoordinates(vh00, iUnknown, int.class);
-        // :: error: (unknown.input)
+        // :: error: (disallowed.void)
         MethodHandles.dropCoordinates(vh00, 0, cUnknown);
     }
 }

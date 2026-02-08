@@ -4,7 +4,7 @@ import static java.lang.Character.isJavaIdentifierPart;
 
 public class StringReader {
     private int pos;
-    private String value;
+    private final String value;
 
     public StringReader(String value) {
         this.pos = 0;

@@ -1,7 +1,8 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
 import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class CatchExceptionTest {
     void testCatchExceptionSimple(
@@ -29,11 +30,11 @@ class CatchExceptionTest {
         // :: error: (methodhandles.catchexception.leadingexception)
         MethodHandle mh33 = MethodHandles.catchException(mh04, Throwable.class, mh06);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.catchexception.mismatch)
         MethodHandles.catchException(mhUnknown, Exception.class, mh03);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.catchexception.mismatch)
         MethodHandles.catchException(mh04, Exception.class, mhUnknown);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.catchexception.mismatch)
         MethodHandles.catchException(mh04, Exception.class, mhUnknown);
     }
 }

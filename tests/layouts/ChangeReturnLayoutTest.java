@@ -20,7 +20,7 @@ class ChangeReturnLayoutTest {
         fd00.changeReturnLayout(MemoryLayout.paddingLayout(1));
 
         fdUnknown.changeReturnLayout(ValueLayout.JAVA_INT);
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.return.padding)
         fd00.changeReturnLayout(mlUnknown);
     }
 }

@@ -1,9 +1,9 @@
+import org.checkerframework.checker.handles.qual.Accessor;
+import org.checkerframework.checker.handles.qual.Signature;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
-
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Signature;
 
 class CollectCoordinatesTest {
     void testCollectCoordinatesSimple(
@@ -32,11 +32,11 @@ class CollectCoordinatesTest {
         // :: error: (methodhandles.collectcoordinates.type.mismatch)
         VarHandle vh24 = MethodHandles.collectCoordinates(vh01, 0, mh02);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.collectcoordinates.type.mismatch)
         MethodHandles.collectCoordinates(vhUnknown, 0, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.collectcoordinates.type.mismatch)
         MethodHandles.collectCoordinates(vh00, 0, mhUnknown);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.collectcoordinates.type.mismatch)
         MethodHandles.collectCoordinates(vh00, iUnknown, mh00);
     }
 }

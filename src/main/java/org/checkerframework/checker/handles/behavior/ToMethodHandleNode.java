@@ -1,16 +1,19 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
+import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 import java.lang.invoke.VarHandle;
 import java.util.List;
-import java.util.stream.Stream;
 
-public record ToMethodHandleNode(AccessorNode receiver, List<VarHandle.AccessMode> accessModes)
-    implements SignatureNode {
+public record ToMethodHandleNode(
+    BehaviorNode<AccessorType> receiver,
+    List<VarHandle.AccessMode> accessModes
+) implements BehaviorNode<SignatureType> {
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
         return new AccessModeTypeNode(receiver(), accessModes(), false).evaluate(context);
     }
 }

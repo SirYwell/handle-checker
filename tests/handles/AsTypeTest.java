@@ -1,8 +1,7 @@
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
-
 import org.checkerframework.checker.handles.qual.Signature;
+
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodType;
 
 class AsTypeTest {
     void testAsTypeSimple(
@@ -54,9 +53,9 @@ class AsTypeTest {
         // :: error: (methodhandle.astype)
         MethodHandle mh70 = mh01.asType(MethodType.methodType(void.class));
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.astype)
         mhUnknown.asType(MethodType.methodType(void.class));
-        // :: error: (unknown.input)
+        // :: error: (methodhandle.astype)
         mh00.asType(mtUnknown);
     }
 }

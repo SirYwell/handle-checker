@@ -1,5 +1,9 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
@@ -10,16 +14,31 @@ import java.lang.invoke.VarHandle;
 import java.util.List;
 import java.util.stream.Stream;
 
-/// Empty accessModes list means unknown
-public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMode> accessModes, boolean ignoreEmpty)
-    implements SignatureNode {
+/// Empty accessModes list means illegal
+public record AccessModeTypeNode(
+    BehaviorNode<AccessorType> receiver,
+    List<VarHandle.AccessMode> accessModes,
+    boolean ignoreEmpty
+) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final List<AccessorType> receiver = receiver().evaluate(context).toList();
-        if (!ignoreEmpty() && context.failIfAnyUnknown(receiver)) {
-            return Stream.empty();
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        EvaluationResult<AccessorType> r = receiver().evaluate(context);
+        if (!ignoreEmpty()) {
+            if (accessModes().isEmpty()) {
+                context.error("varhandle.accessmodetype.none");
+                return IllegalResult.SIGNATURE;
+            }
+            if (r instanceof IllegalResult<AccessorType>) {
+                return IllegalResult.SIGNATURE;
+            }
         }
+        if (r instanceof UnknownResult<AccessorType>) {
+            // overapproximate: any accessor has a method type
+            return UnknownResult.SIGNATURE;
+        }
+        // safe to call toList now
+        final List<AccessorType> receiver = r.toList();
         // if access mode is unknown, we'll just get all of them
         Stream.Builder<SignatureType> result = Stream.builder();
         for (final VarHandle.AccessMode accessMode : accessModes()) {
@@ -41,7 +60,7 @@ public record AccessModeTypeNode(AccessorNode receiver, List<VarHandle.AccessMod
                 result.add(new SignatureType(classTypes, retType));
             }
         }
-        return result.build();
+        return NormalResult.signature(result.build());
     }
 
     enum AccessType {

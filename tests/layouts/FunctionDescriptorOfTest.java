@@ -25,9 +25,9 @@ class FunctionDescriptorOfTest {
         // :: error: (functiondescriptor.return.padding)
         FunctionDescriptor.of(MemoryLayout.paddingLayout(1));
 
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.return.padding)
         FunctionDescriptor.of(mlUnknown);
-        // :: error: (unknown.input)
+        // :: error: (functiondescriptor.return.padding)
         FunctionDescriptor.of(ValueLayout.JAVA_INT, mlUnknown);
     }
 }

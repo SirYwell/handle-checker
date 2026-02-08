@@ -1,55 +1,78 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
+import org.checkerframework.checker.handles.behavior.result.IllegalResult;
+import org.checkerframework.checker.handles.behavior.result.NormalResult;
+import org.checkerframework.checker.handles.behavior.result.UnknownResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.SignatureType;
 
 import javax.lang.model.type.TypeMirror;
+import javax.lang.model.util.Types;
 import java.util.List;
-import java.util.stream.Stream;
 
-public record CatchExceptionNode(SignatureNode target, ClassNode exceptionType, SignatureNode handler)
-    implements SignatureNode {
+public record CatchExceptionNode(
+    BehaviorNode<SignatureType> target,
+    BehaviorNode<ClassType> exceptionType,
+    BehaviorNode<SignatureType> handler
+) implements BehaviorNode<SignatureType> {
 
     @Override
-    public Stream<SignatureType> evaluate(final EvaluationContext context) {
-        final List<SignatureType> targetSignatures = target().evaluate(context).toList();
-        final List<SignatureType> handlerSignatures = handler().evaluate(context).toList();
-        if (context.failIfAnyUnknown(targetSignatures, handlerSignatures, exceptionType().types())) {
-            return Stream.empty();
+    public EvaluationResult<SignatureType> evaluate(final EvaluationContext context) {
+        EvaluationResult<SignatureType> targetResult = target().evaluate(context);
+        EvaluationResult<ClassType> exceptionTypeResult = exceptionType().evaluate(context);
+        EvaluationResult<SignatureType> handlerResult = handler().evaluate(context);
+        if (EvaluationResult.anyIllegal(targetResult, handlerResult, exceptionTypeResult)) {
+            return IllegalResult.SIGNATURE;
         }
-        if (targetSignatures.size() != 1 || handlerSignatures.size() != 1
-            || !targetSignatures.getFirst().returnType().equals(handlerSignatures.getFirst().returnType())) {
-            context.checker().reportError(context.tree(), "methodhandles.catchexception.returntype");
-            return Stream.of();
+        if (targetResult instanceof UnknownResult || handlerResult instanceof UnknownResult) {
+            context.error("methodhandles.catchexception.mismatch");
+            return IllegalResult.SIGNATURE;
         }
-        for (final SignatureType handlerSignature : handlerSignatures) {
-            if (isInvalidHandlerSignature(handlerSignature, context)) {
-                context.checker().reportError(context.tree(), "methodhandles.catchexception.leadingexception");
-                return Stream.empty();
+        if (exceptionTypeResult instanceof UnknownResult<ClassType>) {
+            context.error("methodhandles.catchexception.exception.incompatible");
+            return IllegalResult.SIGNATURE;
+        }
+        Types types = context.typeFactory().types;
+        List<SignatureType> target = targetResult.toList();
+        List<ClassType> exceptionType = exceptionTypeResult.toList();
+        List<SignatureType> handler = handlerResult.toList();
+        for (SignatureType h : handler) {
+            if (isInvalidHandlerSignature(h, exceptionType, context)) {
+                context.error("methodhandles.catchexception.leadingexception");
+                return IllegalResult.SIGNATURE;
             }
-            for (final SignatureType targetSignature : targetSignatures) {
-                final List<ClassType> leadingSame =
-                    handlerSignature.parameterTypes().subList(1, handlerSignature.parameterTypes().size());
-                if (leadingSame.size() > targetSignature.parameterTypes().size()) {
-                    context.checker().reportError(context.tree(), "methodhandles.catchexception.mismatch");
-                    return Stream.of();
+            for (SignatureType t : target) {
+                if (!h.returnType().isSameType(t.returnType(), types)) {
+                    context.error("methodhandles.catchexception.returntype");
+                    return IllegalResult.SIGNATURE;
                 }
-                if (!targetSignature.parameterTypes().subList(0, leadingSame.size()).equals(leadingSame)) {
+                // TODO fix comparison?
+                List<ClassType> leadingSame = h.parameterTypes().subList(1, h.parameterTypes().size());
+                if (leadingSame.size() > t.parameterTypes().size()) {
                     context.checker().reportError(context.tree(), "methodhandles.catchexception.mismatch");
-                    return Stream.of();
+                    return IllegalResult.SIGNATURE;
+                }
+                if (!t.parameterTypes().subList(0, leadingSame.size()).equals(leadingSame)) {
+                    context.checker().reportError(context.tree(), "methodhandles.catchexception.mismatch");
+                    return IllegalResult.SIGNATURE;
                 }
             }
         }
-        return target().evaluate(context);
+        return NormalResult.signature(target.stream());
     }
 
-    private boolean isInvalidHandlerSignature(final SignatureType handlerSignature, final EvaluationContext context) {
-        if (handlerSignature.parameterTypes().isEmpty()) {
+    private boolean isInvalidHandlerSignature(
+        SignatureType handler,
+        List<ClassType> exceptionType,
+        EvaluationContext context
+    ) {
+        if (handler.parameterTypes().isEmpty()) {
             return true;
         }
-        final TypeMirror exType = handlerSignature.parameterTypes().getFirst().type();
-        for (final ClassType type : exceptionType().types()) {
+        TypeMirror exType = handler.parameterTypes().getFirst().type();
+        for (ClassType type : exceptionType) {
             if (!context.processingEnv().getTypeUtils().isSubtype(type.type(), exType)) {
                 return true;
             }

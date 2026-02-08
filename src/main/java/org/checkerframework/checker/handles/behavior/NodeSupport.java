@@ -13,9 +13,9 @@ import java.util.List;
 enum NodeSupport {
     ;
 
-    static boolean anyVoid(final List<ClassNode> classNodes, final EvaluationContext context) {
-        for (final ClassNode classNode : classNodes) {
-            if (anyVoid(classNode.types(), context)) {
+    static boolean anyVoid(final List<BehaviorNode<ClassType>> classNodes, final EvaluationContext context) {
+        for (final BehaviorNode<ClassType> classNode : classNodes) {
+            if (anyVoid(classNode.evaluate(context).toList(), context)) {
                 return true;
             }
         }
@@ -30,6 +30,15 @@ enum NodeSupport {
             }
         }
         return false;
+    }
+
+    static boolean allReference(Iterable<ClassType> types) {
+        for (final ClassType type : types) {
+            if (type.type().getKind() == TypeKind.VOID || type.type().getKind().isPrimitive()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     static boolean anyPadding(List<List<LayoutType>> layoutTypeListList, EvaluationContext context) {

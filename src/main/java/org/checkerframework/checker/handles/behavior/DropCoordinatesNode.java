@@ -1,26 +1,25 @@
 package org.checkerframework.checker.handles.behavior;
 
+import org.checkerframework.checker.handles.behavior.result.EvaluationResult;
 import org.checkerframework.checker.handles.context.EvaluationContext;
 import org.checkerframework.checker.handles.type.AccessorType;
 import org.checkerframework.checker.handles.type.ClassType;
 import org.checkerframework.checker.handles.type.IntType;
-import org.checkerframework.checker.handles.util.CollectionSupport;
+import org.checkerframework.checker.handles.type.adapter.Adapter;
 
 import java.util.List;
-import java.util.stream.Stream;
 
-public record DropCoordinatesNode(AccessorNode target, IntNode pos, List<ClassNode> argTypes) implements AccessorNode {
+public record DropCoordinatesNode(
+    BehaviorNode<AccessorType> target,
+    BehaviorNode<IntType> pos,
+    List<BehaviorNode<ClassType>> argTypes
+) implements BehaviorNode<AccessorType> {
 
     @Override
-    public Stream<AccessorType> evaluate(final EvaluationContext context) {
-        List<AccessorType> target = target().evaluate(context).toList();
-        List<IntType> pos = pos().evaluate(context).toList();
-        List<List<ClassType>> argTypes = CollectionSupport.map(argTypes(), ClassNode::types);
-        if (context.failIfAnyUnknown(target, pos) || context.failIfAnyUnknown(argTypes)) {
-            return Stream.empty();
-        }
-        return new InsertParameterTypesNode.InsertClassTypesEvaluator<>(AccessorType::coordinateTypes,
-            (nl, o) -> new AccessorType(nl, o.variableType(), false))
-            .evaluate(target, pos, argTypes, context);
+    public EvaluationResult<AccessorType> evaluate(final EvaluationContext context) {
+        return new InsertParameterTypesNode.InsertClassTypesEvaluator<>(
+            Adapter.ACCESSOR_TYPE_ADAPTER,
+            (nl, o) -> new AccessorType(nl, o.variableType(), false)
+        ).evaluate(target(), pos(), argTypes(), context);
     }
 }

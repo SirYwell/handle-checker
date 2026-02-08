@@ -24,9 +24,9 @@ class SequenceLayoutTest {
         // :: error: (layout.sequence.negative.count)
         MemoryLayout.sequenceLayout(-1, ValueLayout.JAVA_INT);
 
-        // :: error: (unknown.input)
+        // :: error: (layout.sequence.unknown)
         MemoryLayout.sequenceLayout(1, mlUnknown);
-        // :: error: (unknown.input)
+        // :: error: (layout.sequence.unknown)
         MemoryLayout.sequenceLayout(lUnknown, ValueLayout.JAVA_BYTE);
     }
 }

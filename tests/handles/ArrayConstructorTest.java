@@ -1,6 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class ArrayConstructorTest {
     void testArrayConstructorSimple(
@@ -10,12 +11,12 @@ class ArrayConstructorTest {
         @Signature("(int)String[][]") MethodHandle mh01 = MethodHandles.arrayConstructor(String[][].class);
 
 
-        // :: error: (methodhandles.arraytype)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandle mh11 = MethodHandles.arrayConstructor(String.class);
-        // :: error: (methodhandles.arraytype)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandle mh12 = MethodHandles.arrayConstructor(int.class);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.expected.arraytype)
         MethodHandles.arrayConstructor(cUnknown);
     }
 }

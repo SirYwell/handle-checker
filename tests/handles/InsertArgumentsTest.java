@@ -1,6 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class InsertArgumentsTest {
   void testInsertArgumentsSimple(
@@ -22,9 +23,9 @@ class InsertArgumentsTest {
     // :: error: (methodhandles.insert.type.mismatch)
     MethodHandle mh22 = MethodHandles.insertArguments(mh01, 0, 321f);
 
-    // :: error: (unknown.input)
+    // :: error: (methodhandles.insert.pos.range)
     MethodHandles.insertArguments(mhUnknown, 0, "x");
-    // :: error: (unknown.input)
+    // :: error: (methodhandles.insert.pos.range)
     MethodHandles.insertArguments(mh01, iUnknown, 321);
   }
 }

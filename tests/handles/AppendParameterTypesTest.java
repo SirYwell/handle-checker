@@ -1,6 +1,6 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodType;
 
 class AppendParameterTypesTest {
   void testAppendParameterTypesSimple(
@@ -14,9 +14,8 @@ class AppendParameterTypesTest {
     // :: error: (methodtype.parameter.void)
     MethodType mt10 = mt00.appendParameterTypes(void.class);
 
-    // :: error: (unknown.input)
     mtUnknown.appendParameterTypes(int.class);
-    // :: error: (unknown.input)
+    // :: error: (methodtype.parameter.void)
     mt00.appendParameterTypes(cUnknown);
   }
 }

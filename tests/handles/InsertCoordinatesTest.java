@@ -1,7 +1,7 @@
+import org.checkerframework.checker.handles.qual.Accessor;
+
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
-
-import org.checkerframework.checker.handles.qual.Accessor;
 
 class InsertCoordinatesTest {
   void testInsertCoordinatesSimple(
@@ -23,9 +23,9 @@ class InsertCoordinatesTest {
     // :: error: (methodhandles.insert.type.mismatch)
     VarHandle vh22 = MethodHandles.insertCoordinates(vh01, 0, 321f);
 
-    // :: error: (unknown.input)
+    // :: error: (methodhandles.insert.pos.range)
     MethodHandles.insertCoordinates(vhUnknown, 0, 321d);
-    // :: error: (unknown.input)
+    // :: error: (methodhandles.insert.pos.range)
     MethodHandles.insertCoordinates(vh01, iUnknown, 42);
   }
 }

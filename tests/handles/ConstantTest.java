@@ -1,6 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class ConstantTest {
   void testConstantSimple(
@@ -23,7 +24,7 @@ class ConstantTest {
     // :: error: (methodhandles.constant.incompatible)
     MethodHandle mh15 = MethodHandles.constant(String.class, new Object());
 
-    // :: error: (unknown.input)
+    // :: error: (methodhandles.constant.incompatible)
     MethodHandles.constant(cUnknown, new Object());
   }
 }

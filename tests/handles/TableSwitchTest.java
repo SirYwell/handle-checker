@@ -1,7 +1,7 @@
-import org.checkerframework.checker.handles.qual.*;
+import org.checkerframework.checker.handles.qual.Signature;
 
-import java.lang.invoke.*;
-import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 
 class TableSwitchTest {
     void testTableSwitchSimple(
@@ -27,9 +27,9 @@ class TableSwitchTest {
         // :: error: (methodhandles.tableswitch.parameters.mismatch)
         MethodHandle mh24 = MethodHandles.tableSwitch(mh01, mh01, mh04);
 
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.tableswitch.leading.int.parameter)
         MethodHandles.tableSwitch(mhUnknown, mh00);
-        // :: error: (unknown.input)
+        // :: error: (methodhandles.tableswitch.leading.int.parameter)
         MethodHandles.tableSwitch(mh00, mhUnknown);
     }
 }
