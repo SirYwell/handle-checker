@@ -1,4 +1,4 @@
-import org.checkerframework.checker.handles.qual.Accessor;
+import de.sirywell.handlechecker.qual.Accessor;
 
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;

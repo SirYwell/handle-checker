@@ -1,4 +1,4 @@
-import org.checkerframework.checker.handles.qual.*;
+import de.sirywell.handlechecker.qual.Signature;
 
 import java.lang.invoke.*;
 import java.util.concurrent.Flow.Subscriber;

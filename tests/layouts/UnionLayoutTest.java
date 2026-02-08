@@ -1,4 +1,4 @@
-import org.checkerframework.checker.handles.qual.Layout;
+import de.sirywell.handlechecker.qual.Layout;
 
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.ValueLayout;

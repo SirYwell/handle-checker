@@ -1,8 +1,7 @@
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Signature;
 
 public class TypeParsingTest {
 

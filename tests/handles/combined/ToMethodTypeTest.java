@@ -1,7 +1,7 @@
 package combined;
 
-import org.checkerframework.checker.handles.qual.Descriptor;
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Descriptor;
+import de.sirywell.handlechecker.qual.Signature;
 
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemorySegment;

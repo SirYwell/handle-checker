@@ -1,6 +1,6 @@
 package interpretable;
 
-import org.checkerframework.checker.handles.qual.Interpretable;
+import de.sirywell.handlechecker.qual.Interpretable;
 
 public class Unrelated {
     // :: warning: (interpretable.unrelated)

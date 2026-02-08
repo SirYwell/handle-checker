@@ -1,6 +1,6 @@
 import java.lang.invoke.VarHandle;
 
-import org.checkerframework.checker.handles.qual.Accessor;
+import de.sirywell.handlechecker.qual.Accessor;
 
 class VarHandleCommonTest {
 

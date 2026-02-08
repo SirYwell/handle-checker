@@ -1,7 +1,7 @@
 package combined;
 
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Layout;
+import de.sirywell.handlechecker.qual.Accessor;
+import de.sirywell.handlechecker.qual.Layout;
 
 import java.lang.foreign.MemoryLayout;
 import java.lang.foreign.MemorySegment;

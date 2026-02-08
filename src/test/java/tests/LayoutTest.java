@@ -3,8 +3,7 @@ package tests;
 import java.io.File;
 import java.util.List;
 
-import org.checkerframework.checker.handles.HandleChecker;
-import org.checkerframework.checker.handles.LayoutChecker;
+import de.sirywell.handlechecker.LayoutChecker;
 import org.checkerframework.framework.test.CheckerFrameworkPerDirectoryTest;
 import org.junit.runners.Parameterized.Parameters;
 

@@ -1,6 +1,6 @@
 package interpretable;
 
-import org.checkerframework.checker.handles.qual.Interpretable;
+import de.sirywell.handlechecker.qual.Interpretable;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.VarHandle;

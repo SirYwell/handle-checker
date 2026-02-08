@@ -1,8 +1,8 @@
 package combined;
 
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Layout;
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Accessor;
+import de.sirywell.handlechecker.qual.Layout;
+import de.sirywell.handlechecker.qual.Signature;
 
 class AssignmentTest {
 

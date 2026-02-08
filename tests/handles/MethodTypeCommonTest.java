@@ -1,7 +1,7 @@
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodType;
 
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Signature;
 
 class MethodTypeCommonTest {
 

@@ -1,4 +1,4 @@
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Signature;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;

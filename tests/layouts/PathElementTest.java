@@ -1,4 +1,4 @@
-import org.checkerframework.checker.handles.qual.PathElement;
+import de.sirywell.handlechecker.qual.PathElement;
 
 import java.lang.foreign.MemoryLayout;
 

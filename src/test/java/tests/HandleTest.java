@@ -1,7 +1,7 @@
 import java.io.File;
 import java.util.List;
 
-import org.checkerframework.checker.handles.HandleChecker;
+import de.sirywell.handlechecker.HandleChecker;
 import org.checkerframework.framework.test.CheckerFrameworkPerDirectoryTest;
 import org.junit.runners.Parameterized.Parameters;
 

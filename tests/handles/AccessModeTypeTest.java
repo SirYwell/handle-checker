@@ -1,5 +1,5 @@
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Accessor;
+import de.sirywell.handlechecker.qual.Signature;
 
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;

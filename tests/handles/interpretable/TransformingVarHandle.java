@@ -5,8 +5,8 @@ import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.lang.invoke.VarHandle;
 
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Interpretable;
+import de.sirywell.handlechecker.qual.Accessor;
+import de.sirywell.handlechecker.qual.Interpretable;
 
 public class TransformingVarHandle {
     private static final @Accessor("(int[],int;String)") VarHandle ARRAY = init(fromHex(), toHex());

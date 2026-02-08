@@ -1,8 +1,6 @@
 import java.lang.invoke.MethodHandle;
-import java.lang.invoke.VarHandle;
 
-import org.checkerframework.checker.handles.qual.Accessor;
-import org.checkerframework.checker.handles.qual.Signature;
+import de.sirywell.handlechecker.qual.Signature;
 
 class MethodHandleCommonTest {
 

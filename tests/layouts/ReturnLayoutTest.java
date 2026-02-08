@@ -1,5 +1,5 @@
-import org.checkerframework.checker.handles.qual.Descriptor;
-import org.checkerframework.checker.handles.qual.Layout;
+import de.sirywell.handlechecker.qual.Descriptor;
+import de.sirywell.handlechecker.qual.Layout;
 
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.MemoryLayout;
