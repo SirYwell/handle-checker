@@ -12,7 +12,9 @@ import javax.lang.model.util.Elements;
 import javax.lang.model.util.Types;
 
 import com.sun.source.tree.ClassTree;
+import com.sun.source.tree.CompilationUnitTree;
 import com.sun.source.tree.MethodTree;
+import com.sun.source.util.TreePath;
 import de.sirywell.handlechecker.behavior.WithInvokeBehaviorNode;
 import de.sirywell.handlechecker.behavior.WithInvokeExactBehaviorNode;
 import de.sirywell.handlechecker.context.ParseContext;
@@ -100,6 +102,11 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
         }
         BaseTypeChecker checker = getTypeFactory().getChecker();
         ExecutableElement methodElement = TreeUtils.elementFromUse(n.getTree());
+        CompilationUnitTree cu = n.getTreePath().getCompilationUnit();
+        TreePath path = getTypeFactory().getTreeUtils().getPath(methodElement);
+        if (path == null || cu != path.getCompilationUnit()) {
+            return result;
+        }
         if (methodElement.getAnnotation(Interpretable.class) == null) {
             return result;
         }
@@ -137,7 +144,7 @@ public class HandleTransfer extends CFAbstractTransfer<HandleValue, HandleStore,
         final ClassTree classTree = getTypeFactory().getTreeUtils().getTree(
             (TypeElement) TreeUtils.elementFromUse(n.getTree()).getEnclosingElement());
         TreeUtils.elementFromUse(n.getTree()).getEnclosingElement();
-        handleAnalysis.performAnalysis(CFGBuilder.build(n.getTreePath().getCompilationUnit(), methodTree, classTree,
+        handleAnalysis.performAnalysis(CFGBuilder.build(cu, methodTree, classTree,
             getTypeFactory().getProcessingEnv()));
         if (handleAnalysis != getTypeFactory().removeAnalysis(methodElement)) {
             throw new IllegalStateException("inconsistent analysis stack");
