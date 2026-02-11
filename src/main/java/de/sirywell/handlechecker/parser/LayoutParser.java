@@ -103,7 +103,7 @@ public enum LayoutParser implements Parser<LayoutType> {
             while (true) {
                 LayoutType e = parseLayout(reader);
                 if (size % e.alignment().value() != 0) {
-                    throw new IllegalStateException("illegal alignment");
+                    throw new IllegalStateException("illegal alignment: " + size + ";" + e.alignment().value() + "; " + reader);
                 }
                 alin = Math.max(alin, e.alignment().value());
                 size += e.size().value();
