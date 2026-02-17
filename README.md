@@ -1,149 +1,73 @@
-# Template for a checker built on the Checker Framework
-
-This repository contains a template for a pluggable type-checker built on the Checker Framework.
-
-### How to use this template to build your own typechecker
-
-The example commands are for a
-checker to verify character encoding, such as UTF-8.
-
-0. Copy this repository's contents by clicking the
-   "Use this template" green button on its Github page.  Don't make a fork.
-
-1. Choose a name for your type system (e.g., "Character Encoding Checker"),
-and change every occurrence of "Handle" to "Character Encoding".
-This command does so:
-
-**Important note:** If you are using MacOSX (or any other BSD Unix derivative), then you must either
- * use `gsed` from coreutils instead of MacOS `sed`, or
- * anywhere the instructions say `sed -i`, instead use `sed -i ''`
-
-```
-LC_ALL=C find . -name .git -prune -o -type f -exec sed -i -e 's/Handle/Character Encoding/g' {} \;
-```
-
-2. Choose a name for the implementation class (e.g., "CharEncoding"), and
-change every occurrence of "Handle" to "CharEncoding".
-This includes in file names (rename several files including
-`src/main/java/org/checkerframework/checker/handles/HandleChecker.java`).
-These commands make the changes:
-
-```
-LC_ALL=C find . -name .git -prune -o -type f -exec sed -i -e 's/Handle/CharEncoding/g' {} \;
-find . -name '*Handle*' -exec bash -c 'mv $0 ${0/Handle/CharEncoding}' {} \;
-```
-
-3. Choose a directory/package name (e.g., "charencoding"), and
-Change every occurrence of "handles" to "charencoding".
-  This includes in file names (for example, rename directories
-  `src/main/java/org/checkerframework/checker/handles/` and `tests/handles/`).
-These commands make the changes:
-
-```
-LC_ALL=C find . -name .git -prune -o -type f -exec sed -i -e 's/handles/charencoding/g' {} \;
-for file in $(find . -name '*handles*'); do mv $file ${file/handles/charencoding}; done
-```
-
-4. Change the groupId of the `publishing` block in the `build.gradle` file
-  to an organization you belong to that can publish to Maven
-  Central. Change the name of the package containing the source (currently
-  `org.checkerframework.checker.handles`) so that it reflects your
-  organization's naming standards. Replace all instances of
-  `org.checkerframework.checker.handles` and
-  `org/checkerframework/checker/handles` with whatever name you have chosen.
-  These commands make the changes within files but do not rename directories:
-
-```
-LC_ALL=C find . -type f -exec sed -i -e 's/org\.checkerframework\.checker\.handles/my.organization.handles/g' {} \;
-LC_ALL=C find . -type f -exec sed -i -e 's:org/checkerframework/checker/handles:my/organization/handles:g' {} \;
-```
-
-
-5. Change the copyright info in the `LICENSE` file.  You may change the license as well, if you wish.
-
-6. Follow the ["How to create a new checker"
-  instructions](https://checkerframework.org/manual/#creating-a-checker)
-  in the Checker Framework Manual.
-  While following the instructions, you should change all occurrences of TODO
-  (and probably all occurrences of "Bottom") throughout the repository, and
-  modified this `README.md` file so that it describes your checker.
-
-7. Remove all text from the top of this `README.md` file, through this line.
-
-
-# The remainder of this README
-
-The remainder of this README is the user-facing documentation for the analysis
-you will build.
-
-You should remove, from your version, everything above and including this line.
-
-
 # Handle Checker
 
-A common problem when programming is TODO.
-This results in a run-time exception.
+When using [Method Handles](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/invoke/MethodHandle.html)
+or [Var Handles](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/invoke/VarHandle.html),
+you might encounter `WrongMethodTypeException`s at run time.
+Similarly, the use of helper methods from the `MethodHandles` class can be difficult to understand and validate manually.
 
-The Handle Checker guarantees, at compile time, that your code will
-not suffer that run-time exception.
+The Handle Checker guarantees, at compile time, that your code does not throw any `WrongMethodTypeException`s
+when directly invoking Method Handles or Var Handles.
+It also prevents a wide range of `IllegalArgumentException`s when using methods to obtain or transform Method Handles
+and Var Handles.
 
+To support Method Handles and Var Handles obtained through the Foreign Function & Memory API,
+this project also provides a second checker, the Layout Checker.
+This checker implements a type system for Memory Layouts, Function Descriptors, and Path Elements.
+You can use the Layout Checker separately.
+It prevents exceptions due to alignment constraints when constructing Memory Layouts.
 
-## How to run the checker
+## How to use the checker
 
+This project requires Java 25 to build.
 First, publish the checker to your local Maven repository by running
 `./gradlew publishToMavenLocal` in this repository.
 
-Then, if you use Gradle, add the following to the `build.gradle` file in
+Then, if you use Gradle, add the following to the `build.gradle.kts` file in
 the project you wish to type-check (using Maven is similar):
 
-```
+```kotlin
 repositories {
     mavenLocal()
     mavenCentral()
 }
 dependencies {
-    annotationProcessor 'io.github.eisop:handles-checker:0.1-SNAPSHOT'
+    val checkerVersion = "..."
+    compileOnly("io.github.eisop:checker:$checkerVersion")
+    annotationProcessor("io.github.eisop:checker:$checkerVersion")
+    val handleCheckerVersion = "0.1-SNAPSHOT"
+    compileOnly("io.github.eisop:handle-checker:$handleCheckerVersion")
+    annotationProcessor("io.github.eisop:handle-checker:$handleCheckerVersion")
 }
 ```
 
-Now, when you build your project, the Handle Checker will also run,
-informing you of any potential errors related to TODO.
+Alternatively, you can use the [checkerframework-gradle-plugin](https://github.com/kelloggm/checkerframework-gradle-plugin).
 
+You need to enable the annotation processor `de.sirywell.handlechecker.HandleChecker`, for example using the following snippet:
 
-## How to specify your code
+```kotlin
+tasks.withType<JavaCompile> {
+    options.isFork = true
+    options.compilerArgs = listOf("-processor", "de.sirywell.handlechecker.HandleChecker")
+    options.forkOptions.jvmArgs =
+        listOf(
+            "--add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.code=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.file=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.main=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.model=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.processing=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.tree=ALL-UNNAMED",
+            "--add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED",
+            "--add-opens=jdk.compiler/com.sun.tools.javac.comp=ALL-UNNAMED",
+        )
+}
+```
 
-At compile time, the HandleChecker estimates what values the program
-may compute at run time.  It issues a warning if the program may
-TODO.
-It works via a technique called pluggable typechecking.
+The JVM arguments are required by the Checker Framework.
 
-You need to specify the contracts of methods and fields in your code --
-that is, their requirements and their guarantees.  The HandleChecker
-ensures that your code is consistent with the contracts, and that the
-contracts guarantee that TODO.
+## How to use the checker
 
-You specify your code by writing *qualifiers* such as `@HandleBottom`
-on types, to indicate more precisely what values the type represents.
-Here is a list of the type qualifiers that are supported by
-the HandleChecker, with an explanation of each one:
-
-`@HandleUnknown`:
-The value might or might not be TODO. It is not safe to use for TODO.
-This is the default type, so programmers usually do not need to write it.
-
-`@HandleBottom`:
-The value is definitely TODO. It is safe to use for TODO.
-
-
-## How to build the checker
-
-Run these commands from the top-level directory.
-
-`./gradlew build`: build the checker
-
-`./gradlew publishToMavenLocal`: publish the checker to your local Maven repository.
-This is useful for testing before you publish it elsewhere, such as to Maven Central.
-
+Take a look at the wide range of test cases in the `test/` directory for inspiration.
 
 ## More information
 
